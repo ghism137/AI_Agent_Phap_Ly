@@ -7,7 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from eval.run_eval import EVAL_DIR, METRICS, expected_rule_output, numbers, score, summarize, ungrounded_numbers
+from eval.run_eval import (EVAL_DIR, METRICS, citation_valid, expected_rule_output, numbers, score, summarize,
+                           ungrounded_numbers)
 
 QUOTE = "1. Người lao động phải báo trước:\na) Ít nhất 45 ngày;\nc) Ít nhất 03 ngày làm việc;"
 LOOKUP = {"id": "L", "category": "lookup", "question": "Báo trước bao nhiêu ngày?",
@@ -79,6 +80,19 @@ class EvalTests(unittest.TestCase):
         out = {"id": "O", "category": "out_of_scope", "question": "q", "expect": {"refuse": True}}
         self.assertTrue(score(out, {"status": "insufficient_context", "citations": []})["refusal_correct"])
         self.assertFalse(score(out, answered("x"))["refusal_correct"])
+
+    def test_lookup_pushed_into_a_tool_counts_as_misuse(self):
+        self.assertTrue(score(LOOKUP, answered("Ít nhất 45 ngày."))["tool_not_misused"])
+        for wrong in ({"status": "tool_result", "tool_call": {"name": "lao_dong.overtime"}},
+                      {"status": "need_more_info", "missing": ["hours"]}):
+            self.assertFalse(score(LOOKUP, wrong)["tool_not_misused"])
+
+    def test_citation_valid_works_from_saved_context(self):
+        result = answered("x")
+        contents = {c["chunk_id"]: c["content"] for c in result["top_5_after_rerank"]}
+        self.assertTrue(citation_valid("answered", result["citations"], contents))
+        self.assertFalse(citation_valid("answered", result["citations"], {"c1": "khác"}))
+        self.assertFalse(citation_valid("insufficient_context", result["citations"], contents))
 
     def test_golden_file_is_well_formed(self):
         cases = json.loads((EVAL_DIR / "golden.json").read_text(encoding="utf-8"))["cases"]

@@ -30,6 +30,7 @@ METRICS = {  # metric -> categories it is computed on
     "calc_match": ("calculation",),
     "ask_back_correct": ("missing_facts",),
     "refusal_correct": ("out_of_scope",),
+    "tool_not_misused": ("lookup", "follow_up"),  # added after baseline (decision D7)
 }
 
 
@@ -92,6 +93,11 @@ def expected_rule_output(expect: dict) -> dict:
     return calculate(**expect["inputs"], **extra)
 
 
+def citation_valid(status: Any, citations: list[dict], contents: dict[str, str]) -> bool:
+    return status == "answered" and bool(citations) and all(
+        c["chunk_id"] in contents and c["quote"] and c["quote"] in contents[c["chunk_id"]] for c in citations)
+
+
 def score(case: dict, result: dict) -> dict[str, bool]:
     category, expect = case["category"], case["expect"]
     status, citations = result.get("status"), result.get("citations", [])
@@ -99,8 +105,7 @@ def score(case: dict, result: dict) -> dict[str, bool]:
     checks: dict[str, bool] = {}
     if category in METRICS["citation_valid"]:
         contents = {c["chunk_id"]: c["content"] for c in result.get("top_5_after_rerank", [])}
-        checks["citation_valid"] = status == "answered" and bool(citations) and all(
-            c["chunk_id"] in contents and c["quote"] and c["quote"] in contents[c["chunk_id"]] for c in citations)
+        checks["citation_valid"] = citation_valid(status, citations, contents)
         checks["citation_correct"] = status == "answered" and any(
             c.get("article") in expect["articles"] and expect["doc_hint"] in str(c.get("doc_name")) for c in citations)
     if category in METRICS["numbers_grounded"] and status in ("answered", "tool_result"):
@@ -119,6 +124,8 @@ def score(case: dict, result: dict) -> dict[str, bool]:
         checks["ask_back_correct"] = status == "need_more_info" and set(expect["missing"]) <= set(result.get("missing", []))
     if category == "out_of_scope":
         checks["refusal_correct"] = status != "answered" and not citations and not tool_call
+    if category in METRICS["tool_not_misused"]:  # a pure lookup must not be pushed into a tool
+        checks["tool_not_misused"] = not tool_call and status not in ("tool_result", "need_more_info")
     return checks
 
 
@@ -149,8 +156,11 @@ def run(cases: list[dict], pipeline: Any, llm: CountingLLM) -> list[dict]:
         record = {
             "id": case["id"], "category": case["category"], "status": result.get("status"), "error": error,
             "route": result.get("route"), "answer": result.get("answer"),
-            "citations": [{k: c.get(k) for k in ("doc_name", "article", "clause", "point", "quote")}
+            "citations": [{k: c.get(k) for k in ("chunk_id", "doc_name", "article", "clause", "point", "quote")}
                           for c in result.get("citations", [])],
+            # Top 5 texts let citation_valid be re-scored offline (decision D9).
+            "context": [{"chunk_id": c["chunk_id"], "content": c["content"]}
+                        for c in result.get("top_5_after_rerank", [])],
             "tool_call": result.get("tool_call"), "missing": result.get("missing"),
             "checks": score(case, result), "ungrounded_numbers": ungrounded_numbers(case, result),
             "known_baseline_failure": case.get("known_baseline_failure"),
@@ -166,13 +176,17 @@ def run(cases: list[dict], pipeline: Any, llm: CountingLLM) -> list[dict]:
 def rescore(name: str, cases: list[dict]) -> dict:
     """Recompute answer-text checks from a saved run without calling any service.
 
-    citation_valid needs the retrieved chunk texts, which are not saved, so it keeps its recorded value.
+    citation_valid is recomputed only for runs that saved the Top 5 texts ("context"); older runs
+    such as the baseline keep their recorded value.
     """
     path = EVAL_DIR / "results" / f"{name}.json"
     report = json.loads(path.read_text(encoding="utf-8"))
     by_id = {c["id"]: c for c in cases}
     for record in report["records"]:
         record["ungrounded_numbers"] = ungrounded_numbers(by_id[record["id"]], record)
+        if "context" in record and "citation_valid" in record["checks"]:
+            contents = {c["chunk_id"]: c["content"] for c in record["context"]}
+            record["checks"]["citation_valid"] = citation_valid(record["status"], record["citations"], contents)
         record["checks"].pop("numbers_grounded", None)
         if record["category"] in METRICS["numbers_grounded"] and record["status"] in ("answered", "tool_result"):
             record["checks"]["numbers_grounded"] = not record["ungrounded_numbers"]
