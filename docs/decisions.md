@@ -1,7 +1,8 @@
 # Quyết định của chủ dự án
 
 Ghi lại các quyết định đã chốt để các phiên làm việc sau không phải hỏi lại.
-Kế hoạch tổng thể: `agent_plan.md`. Quy tắc chung: `AGENTS.md` (luôn ưu tiên).
+Kế hoạch tổng thể: `docs/agent_plan.md`. Quy tắc chung: `AGENTS.md` (luôn ưu tiên).
+Cách chạy và vận hành: `docs/run.md`.
 
 ## 2026-10-16 — Trước Pha 0
 
@@ -49,6 +50,40 @@ Kế hoạch tổng thể: `agent_plan.md`. Quy tắc chung: `AGENTS.md` (luôn 
 - Chỉ tách `SYSTEM_INSTRUCTION` ra file riêng **khi pha đó thật sự phải sửa prompt**.
 - Làm thành một commit refactor thuần, không đổi nội dung, kèm test chứng minh chuỗi prompt giống hệt trước.
 - Thay đổi hành vi làm ở commit khác. Pha không cần sửa `prompt.py` thì không đụng vào.
+
+## 2026-10-16 — Sau khi duyệt Pha 0
+
+### D7. `tool_router` xét cả câu `legal_question`
+- Baseline: router chỉ gán `legal_tool` cho 3/10 câu cần tính toán, nên nhãn này không đủ làm cổng.
+- `tool_router` xét cả câu `legal_question`. LLM chọn tool theo JSON schema, có phương án "không cần tool".
+- Nhãn `legal_tool` của router chỉ còn là tín hiệu tham khảo, không phải cổng duy nhất.
+- Bộ câu hỏi vàng đo thêm tỷ lệ gọi tool **nhầm** trên câu tra cứu (chỉ số `tool_not_misused`),
+  đo cùng với "chọn đúng tool". Tra cứu thuần không được bị đẩy vào tool.
+
+### D8. Tên văn bản chính thức: bảng ánh xạ, không đổi schema
+- `doc_name` trong metadata là tên file (ví dụ `VBPLHN2026`), khiến LLM suy diễn sai
+  ("Bộ luật Lao động năm 2026", "Nghị định 52/2026/NĐ-CP").
+- **Không** đổi schema, **không** index lại. Làm bảng ánh xạ `doc_name` → tên văn bản chính thức,
+  áp dụng khi dựng prompt và khi Validator kiểm tra tên văn bản.
+- Chỉ **đề xuất** tên chính thức kèm bằng chứng trích từ dòng tiêu đề trong chính file dữ liệu, rồi chờ
+  chủ dự án xác nhận **từng dòng**. Không tự suy diễn hay điền tên từ trí nhớ.
+- Làm ở **đầu Pha 3** (Validator cần danh sách tên hợp lệ).
+- Thêm chỉ số mới bắt lỗi bịa tên văn bản: tên văn bản nêu trong câu trả lời phải thuộc bảng ánh xạ.
+  Đây là chỉ số **mới**; không sửa lại baseline cũ.
+
+### D9. Đóng băng script đánh giá
+- `be/eval/run_eval.py` đóng băng: không sửa cách chấm trừ khi chủ dự án đồng ý. So sánh giữa các pha
+  phải dùng đúng cách chấm đã dùng cho baseline.
+- Nếu buộc phải sửa: giữ cả số cũ và số mới trong file kết quả (như `summary_before_rescore`).
+- Từ lần chạy sau, file kết quả lưu nội dung chunk Top 5 để `citation_valid` chấm lại được offline.
+  Không chạy lại baseline chỉ vì việc này.
+- "12 tháng = 1 năm" và chuẩn hóa số đầy đủ thuộc Pha 3.
+- Các thay đổi đã được duyệt sau baseline (không đổi cách chấm của chỉ số cũ): lưu nội dung chunk,
+  thêm chỉ số `tool_not_misused` (D7). Chỉ số tên văn bản (D8) thêm ở Pha 3.
+
+### D10. Tài liệu
+- `agent_plan.md` được đưa vào `docs/` trong một commit riêng.
+- Lệnh bật Qdrant (`docker start legal-qdrant`) được ghi trong `docs/run.md`.
 
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
