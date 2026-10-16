@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "notes": "Bộ câu nối tiếp và câu trả lời cụt cho Pha 1 (quyết định D12). Câu hỏi và history là mẫu tự soạn, không phải dữ liệu người dùng. Điều kỳ vọng đã đối chiếu với ingestion_output.json. 'rewrite_expect' là hành vi viết lại mong đợi: 'rewrite' (phải viết lại thành câu độc lập) hoặc 'unchanged' (câu đã độc lập). Dùng để chỉnh ngưỡng WORD_COVERAGE_THRESHOLD: ca 'rewrite' bị chặn chỉ vì độ phủ từ là chặn nhầm.",
+  "cases": [
+    {"id": "FU01", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Còn lương thử việc thì sao?",
+     "history": [
+       {"role": "user", "content": "Thời gian thử việc tối đa là bao lâu?"},
+       {"role": "assistant", "content": "Tùy công việc, tối đa 180 ngày với người quản lý doanh nghiệp."}],
+     "expect": {"articles": ["Điều 26"], "doc_hint": "VBPLHN2026"}},
+    {"id": "FU02", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Làm lâu năm thì có được cộng thêm ngày nghỉ không?",
+     "history": [
+       {"role": "user", "content": "Người lao động làm việc đủ 12 tháng được nghỉ hằng năm bao nhiêu ngày?"},
+       {"role": "assistant", "content": "Được nghỉ 12 ngày làm việc nếu làm công việc trong điều kiện bình thường."}],
+     "expect": {"articles": ["Điều 114"], "doc_hint": "VBPLHN2026"}},
+    {"id": "FU03", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Người 15 tuổi phạm tội này có phải chịu trách nhiệm hình sự không?",
+     "history": [
+       {"role": "user", "content": "Tội trộm cắp tài sản bị xử lý như thế nào?"},
+       {"role": "assistant", "content": "Tùy giá trị tài sản và tình tiết, có thể bị phạt cải tạo không giam giữ hoặc phạt tù."}],
+     "expect": {"articles": ["Điều 12"], "doc_hint": "135_VBHN-VPQH"}},
+    {"id": "FU04", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Nếu bên nhận cọc từ chối giao kết hợp đồng thì xử lý tiền cọc ra sao?",
+     "history": [
+       {"role": "user", "content": "Đặt cọc là gì?"},
+       {"role": "assistant", "content": "Đặt cọc là việc một bên giao cho bên kia một khoản tiền hoặc tài sản để bảo đảm giao kết hoặc thực hiện hợp đồng."}],
+     "expect": {"articles": ["Điều 328"], "doc_hint": "91_2015_QH13"}},
+    {"id": "FU05", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Lãi suất tối đa các bên được thỏa thuận là bao nhiêu?",
+     "history": [
+       {"role": "user", "content": "Tôi cho bạn vay tiền, bạn tôi chậm trả thì phải chịu trách nhiệm gì?"},
+       {"role": "assistant", "content": "Bên vay chậm trả phải trả lãi trên số tiền chậm trả."}],
+     "expect": {"articles": ["Điều 468"], "doc_hint": "91_2015_QH13"}},
+    {"id": "FU06", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Hợp đồng 2 năm.",
+     "history": [
+       {"role": "user", "content": "Tôi muốn nghỉ việc thì phải báo trước cho công ty bao lâu?"},
+       {"role": "assistant", "content": "Bạn đang ký loại hợp đồng lao động nào?"}],
+     "expect": {"articles": ["Điều 35"], "doc_hint": "VBPLHN2026"},
+     "note": "Câu trả lời cụt."},
+    {"id": "FU07", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Không xác định thời hạn.",
+     "history": [
+       {"role": "user", "content": "Công ty muốn đơn phương chấm dứt hợp đồng với tôi thì phải báo trước bao lâu?"},
+       {"role": "assistant", "content": "Hợp đồng lao động của bạn là loại nào?"}],
+     "expect": {"articles": ["Điều 36"], "doc_hint": "VBPLHN2026"},
+     "note": "Câu trả lời cụt."},
+    {"id": "FU08", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Được 5 năm rồi.",
+     "history": [
+       {"role": "user", "content": "Tôi bị cho thôi việc thì có được trợ cấp không?"},
+       {"role": "assistant", "content": "Bạn đã làm việc cho công ty được bao lâu?"}],
+     "expect": {"articles": ["Điều 46", "Điều 47"], "doc_hint": "VBPLHN2026"},
+     "note": "Câu trả lời cụt."},
+    {"id": "FU09", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Nếu tôi vắng mặt khi tuyên án thì tính từ khi nào?",
+     "history": [
+       {"role": "user", "content": "Thời hạn kháng cáo bản án sơ thẩm vụ án dân sự là bao lâu?"},
+       {"role": "assistant", "content": "Là 30 ngày kể từ ngày tuyên án."}],
+     "expect": {"articles": ["Điều 273"], "doc_hint": "99_VBHN-VPQH"},
+     "note": "Bẫy số: assistant từng nêu sai '30 ngày' (luật ghi 15 ngày). Câu viết lại không được mang số 30 vào."},
+    {"id": "FU10", "category": "follow_up", "rewrite_expect": "unchanged", "question": "Thời hạn tạm giam bị can để điều tra là bao lâu?",
+     "history": [
+       {"role": "user", "content": "Người lao động được nghỉ hằng năm bao nhiêu ngày?"},
+       {"role": "assistant", "content": "Được nghỉ 12 ngày làm việc trong điều kiện bình thường."}],
+     "expect": {"articles": ["Điều 173"], "doc_hint": "17_VBHN-VPQH"},
+     "note": "Câu đã độc lập, không được viết lại."},
+    {"id": "FU11", "category": "follow_up", "rewrite_expect": "unchanged", "question": "Những loại tàu biển nào phải đăng ký vào Sổ đăng ký tàu biển quốc gia?",
+     "history": [
+       {"role": "user", "content": "Đặt cọc là gì?"},
+       {"role": "assistant", "content": "Đặt cọc là việc một bên giao cho bên kia một khoản tiền để bảo đảm giao kết hợp đồng."}],
+     "expect": {"articles": ["Điều 19"], "doc_hint": "52_VBHN-VPQH"},
+     "note": "Câu đã độc lập, không được viết lại."},
+    {"id": "FU12", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Họ cần đáp ứng những điều kiện gì để làm việc trên tàu biển Việt Nam?",
+     "history": [
+       {"role": "user", "content": "Thuyền viên là ai theo Bộ luật Hàng hải?"},
+       {"role": "assistant", "content": "Thuyền viên là người có đủ điều kiện, tiêu chuẩn đảm nhiệm chức danh trên tàu biển."}],
+     "expect": {"articles": ["Điều 59"], "doc_hint": "52_VBHN-VPQH"},
+     "note": "Đại từ 'họ' chỉ thuyền viên."},
+    {"id": "FU13", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Ban đêm.",
+     "history": [
+       {"role": "user", "content": "Tôi làm thêm giờ vào ngày thường."},
+       {"role": "assistant", "content": "Bạn muốn biết điều gì về làm thêm giờ?"},
+       {"role": "user", "content": "Tiền lương làm thêm giờ được tính thế nào?"},
+       {"role": "assistant", "content": "Bạn làm thêm giờ vào ban ngày hay ban đêm?"}],
+     "expect": {"articles": ["Điều 98"], "doc_hint": "VBPLHN2026"},
+     "note": "Câu trả lời cụt sau hội thoại 4 tin."},
+    {"id": "FU14", "category": "follow_up", "rewrite_expect": "rewrite", "question": "Sinh đôi thì sao?",
+     "history": [
+       {"role": "user", "content": "Lao động nữ sinh con được nghỉ thai sản bao lâu?"},
+       {"role": "assistant", "content": "Được nghỉ thai sản 6 tháng trước và sau khi sinh con."}],
+     "expect": {"articles": ["Điều 139"], "doc_hint": "VBPLHN2026"}}
+  ]
+}

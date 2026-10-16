@@ -162,6 +162,8 @@ def run(cases: list[dict], pipeline: Any, llm: CountingLLM) -> list[dict]:
             "context": [{"chunk_id": c["chunk_id"], "content": c["content"]}
                         for c in result.get("top_5_after_rerank", [])],
             "tool_call": result.get("tool_call"), "missing": result.get("missing"),
+            # Rewrite of a golden sample question (Phase 1); used to tune the word-coverage threshold offline.
+            "rewrite": result.get("rewrite"), "rewrite_expect": case.get("rewrite_expect"),
             "checks": score(case, result), "ungrounded_numbers": ungrounded_numbers(case, result),
             "known_baseline_failure": case.get("known_baseline_failure"),
             "latency_s": round(time.perf_counter() - started, 2), "llm_calls": llm.calls - before,
@@ -212,9 +214,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="latest", help="Result name under eval/results/")
     parser.add_argument("--compare", help="Result name to compare against, e.g. baseline")
     parser.add_argument("--rescore", metavar="NAME", help="Re-score a saved result offline (no service calls)")
+    parser.add_argument("--golden", default="golden.json", help="Question file under eval/, e.g. golden_followup.json")
     args = parser.parse_args(argv)
 
-    cases = json.loads((EVAL_DIR / "golden.json").read_text(encoding="utf-8"))["cases"]
+    cases = json.loads((EVAL_DIR / args.golden).read_text(encoding="utf-8"))["cases"]
     if args.rescore:
         report = rescore(args.rescore, cases)
         print_summary(report["summary"], report["summary_before_rescore"])
@@ -235,7 +238,8 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     records = run(cases, pipeline, llm)
     summary = summarize(records)
-    report = {"name": args.out, "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "model": llm.llm.model,
+    report = {"name": args.out, "golden": args.golden, "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
+              "model": llm.llm.model,
               "cases": len(records), "llm_calls": llm.calls, "elapsed_s": round(time.perf_counter() - started, 1),
               "summary": summary, "records": records}
     out = EVAL_DIR / "results" / f"{args.out}.json"

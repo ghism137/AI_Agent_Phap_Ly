@@ -94,8 +94,26 @@ class EvalTests(unittest.TestCase):
         self.assertFalse(citation_valid("answered", result["citations"], {"c1": "khác"}))
         self.assertFalse(citation_valid("insufficient_context", result["citations"], contents))
 
+    def test_rewrite_report_separates_number_blocks_from_wrong_word_blocks(self):
+        from eval.rewrite_report import blocked, candidates, wrongly_blocked
+
+        def record(rid, expect, coverage, numbers=()):
+            check = {"ungrounded_numbers": list(numbers), "ungrounded_quantities": [], "word_coverage": coverage,
+                     "unknown_words": []}
+            return {"id": rid, "rewrite_expect": expect, "rewrite": {"status": "x", "check": check}}
+
+        rows = candidates([record("a", "rewrite", 0.8), record("b", "rewrite", 1.0, ["45"]),
+                           record("c", "rewrite", 0.95), {"id": "d", "rewrite": {"status": "no_history"}}])
+        self.assertEqual([r["id"] for r in rows], ["a", "b", "c"])
+        self.assertEqual([wrongly_blocked(r, 0.9) for r in rows], [True, False, False])
+        self.assertEqual([blocked(r, 0.9) for r in rows], [True, True, False])
+
     def test_golden_file_is_well_formed(self):
         cases = json.loads((EVAL_DIR / "golden.json").read_text(encoding="utf-8"))["cases"]
+        followups = json.loads((EVAL_DIR / "golden_followup.json").read_text(encoding="utf-8"))["cases"]
+        self.assertTrue(all(c["category"] == "follow_up" and c["history"] and c["rewrite_expect"] in
+                            ("rewrite", "unchanged") for c in followups))
+        cases = cases + followups
         self.assertEqual(len({c["id"] for c in cases}), len(cases))
         categories = {c for cats in METRICS.values() for c in cats}
         for case in cases:
