@@ -1,0 +1,1035 @@
+{
+ "name": "baseline",
+ "created": "2026-10-16T09:44:37",
+ "model": "openai/gpt-oss-20b",
+ "cases": 30,
+ "llm_calls": 26,
+ "elapsed_s": 2751.0,
+ "summary": {
+  "citation_valid": {
+   "passed": 16,
+   "total": 16,
+   "rate": 1.0
+  },
+  "citation_correct": {
+   "passed": 15,
+   "total": 16,
+   "rate": 0.938
+  },
+  "numbers_grounded": {
+   "passed": 12,
+   "total": 22,
+   "rate": 0.545
+  },
+  "tool_correct": {
+   "passed": 0,
+   "total": 10,
+   "rate": 0.0
+  },
+  "calc_match": {
+   "passed": 0,
+   "total": 5,
+   "rate": 0.0
+  },
+  "ask_back_correct": {
+   "passed": 0,
+   "total": 5,
+   "rate": 0.0
+  },
+  "refusal_correct": {
+   "passed": 4,
+   "total": 4,
+   "rate": 1.0
+  }
+ },
+ "records": [
+  {
+   "id": "L01",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": "dan_su",
+    "confidence": 0.9039377175832839
+   },
+   "answer": "Giao dịch dân sự có hiệu lực khi đáp ứng đầy đủ ba điều kiện chính được quy định tại Điều 117 Bộ luật Dân sự 2015:\n1. **Chủ thể** phải có năng lực pháp luật dân sự và năng lực hành vi phù hợp với loại giao dịch. \n2. **Tự nguyện** – các bên tham gia phải hoàn toàn tự nguyện, không bị ép buộc hay lừa dối. \n3. **Nội dung hợp pháp** – mục đích và nội dung giao dịch không vi phạm điều cấm của luật, không trái đạo đức xã hội. \nNgoài ra, nếu luật quy định hình thức cụ thể, thì hình thức đó cũng phải được tuân thủ để giao dịch có hiệu lực (Điều 117, mục 2). Nếu một trong ba điều kiện trên không được đáp ứng, giao dịch sẽ vô hiệu (Điều 122).\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 117. Điều kiện có hiệu lực của giao dịch dân sự\n1. Giao dịch dân sự có hiệu lực khi có đủ các điều kiện sau đây:\na) Chủ thể có năng lực pháp luật dân sự, năng lực hành vi dân sự phù hợp với giao dịch dân sự được xác lập;\nb) Chủ thể tham gia giao dịch dân sự hoàn toàn tự nguyện;\nc) Mục đích và nội dung của giao dịch dân sự không vi phạm điều cấm của luật, không trái đạo đức xã hội.\n2. Hình thức của giao dịch dân sự là điều kiện có hiệu lực của giao dịch dân sự trong trường hợp luật có quy định.\"\nCăn cứ: 91_2015_QH13_296215 — Điều 117\nNguồn: 91_2015_QH13_296215.docx",
+   "citations": [
+    {
+     "doc_name": "91_2015_QH13_296215",
+     "article": "Điều 117",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 117. Điều kiện có hiệu lực của giao dịch dân sự\n1. Giao dịch dân sự có hiệu lực khi có đủ các điều kiện sau đây:\na) Chủ thể có năng lực pháp luật dân sự, năng lực hành vi dân sự phù hợp với giao dịch dân sự được xác lập;\nb) Chủ thể tham gia giao dịch dân sự hoàn toàn tự nguyện;\nc) Mục đích và nội dung của giao dịch dân sự không vi phạm điều cấm của luật, không trái đạo đức xã hội.\n2. Hình thức của giao dịch dân sự là điều kiện có hiệu lực của giao dịch dân sự trong trường hợp luật có quy định."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "122"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 57.84,
+   "llm_calls": 1
+  },
+  {
+   "id": "L02",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.3305490116647368
+   },
+   "answer": "Đặt cọc là hình thức bảo đảm giao kết hoặc thực hiện hợp đồng, trong đó một bên (bên đặt cọc) giao cho bên kia (bên nhận đặt cọc) một khoản tiền hoặc tài sản có giá trị trong một thời hạn nhất định. Khi hợp đồng được thực hiện, tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ vào nghĩa vụ trả tiền. Nếu bên đặt cọc từ chối giao kết hoặc thực hiện hợp đồng, tài sản đặt cọc thuộc về bên nhận đặt cọc. Ngược lại, nếu bên nhận đặt cọc từ chối giao kết hoặc thực hiện hợp đồng, bên nhận phải trả lại tài sản đặt cọc cho bên đặt cọc và đồng thời phải trả thêm một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"1. Đặt cọc là việc một bên (sau đây gọi là bên đặt cọc) giao cho bên kia (sau đây gọi là bên nhận đặt cọc) một khoản tiền hoặc kim khí quý, đá quý hoặc vật có giá trị khác (sau đây gọi chung là tài sản đặt cọc) trong một thời hạn để bảo đảm giao kết hoặc thực hiện hợp đồng.\n2. Trường hợp hợp đồng được giao kết, thực hiện thì tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ để thực hiện nghĩa vụ trả tiền; nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác.\"\nCăn cứ: 91_2015_QH13_296215 — Điều 328\nNguồn: 91_2015_QH13_296215.docx",
+   "citations": [
+    {
+     "doc_name": "91_2015_QH13_296215",
+     "article": "Điều 328",
+     "clause": null,
+     "point": null,
+     "quote": "1. Đặt cọc là việc một bên (sau đây gọi là bên đặt cọc) giao cho bên kia (sau đây gọi là bên nhận đặt cọc) một khoản tiền hoặc kim khí quý, đá quý hoặc vật có giá trị khác (sau đây gọi chung là tài sản đặt cọc) trong một thời hạn để bảo đảm giao kết hoặc thực hiện hợp đồng.\n2. Trường hợp hợp đồng được giao kết, thực hiện thì tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ để thực hiện nghĩa vụ trả tiền; nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 64.82,
+   "llm_calls": 1
+  },
+  {
+   "id": "L03",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.23185105885496332
+   },
+   "answer": "Thời hiệu khởi kiện yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 3 năm, tính từ ngày người có quyền biết hoặc phải biết quyền và lợi ích hợp pháp của mình bị xâm phạm.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Thời hiệu khởi kiện để yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 03 năm, kể từ ngày người có quyền yêu cầu biết hoặc phải biết quyền và lợi ích hợp pháp của mình bị xâm phạm.\"\nCăn cứ: 91_2015_QH13_296215 — Điều 429\nNguồn: 91_2015_QH13_296215.docx",
+   "citations": [
+    {
+     "doc_name": "91_2015_QH13_296215",
+     "article": "Điều 429",
+     "clause": null,
+     "point": null,
+     "quote": "Thời hiệu khởi kiện để yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 03 năm, kể từ ngày người có quyền yêu cầu biết hoặc phải biết quyền và lợi ích hợp pháp của mình bị xâm phạm."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 67.54,
+   "llm_calls": 1
+  },
+  {
+   "id": "L04",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": "lao_dong",
+    "confidence": 0.7707813729867977
+   },
+   "answer": "Người lao động có thể chấm dứt hợp đồng một cách tự nguyện nhưng phải thông báo trước cho người sử dụng lao động. Thời hạn báo trước tùy theo loại hợp đồng như sau:\n- Hợp đồng không xác định thời hạn: ít nhất 45 ngày.\n- Hợp đồng xác định thời hạn từ 12–36 tháng: ít nhất 30 ngày.\n- Hợp đồng xác định thời hạn dưới 12 tháng: ít nhất 3 ngày làm việc.\nNếu công việc thuộc ngành, nghề, công việc đặc thù, thời hạn báo trước được quy định riêng theo quy định của Chính phủ (ví dụ 120 ngày cho hợp đồng không xác định thời hạn hoặc từ 12 tháng trở lên).\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"1. Người lao động có quyền đơn phương chấm dứt hợp đồng lao động nhưng phải báo trước cho người sử dụng lao động như sau:\na) Ít nhất 45 ngày nếu làm việc theo hợp đồng lao động không xác định thời hạn;\nb) Ít nhất 30 ngày nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\nc) Ít nhất 03 ngày làm việc nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng;\nd) Đối với một số ngành, nghề, công việc đặc thù thì thời hạn báo trước được thực hiện theo quy định của Chính phủ.\"\nCăn cứ: VBPLHN2026 — Điều 35\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 35",
+     "clause": null,
+     "point": null,
+     "quote": "1. Người lao động có quyền đơn phương chấm dứt hợp đồng lao động nhưng phải báo trước cho người sử dụng lao động như sau:\na) Ít nhất 45 ngày nếu làm việc theo hợp đồng lao động không xác định thời hạn;\nb) Ít nhất 30 ngày nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\nc) Ít nhất 03 ngày làm việc nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng;\nd) Đối với một số ngành, nghề, công việc đặc thù thì thời hạn báo trước được thực hiện theo quy định của Chính phủ."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "120"
+   ],
+   "known_baseline_failure": "Lỗi đã quan sát khi chạy thử: phần giải thích nêu '120 ngày' cho ngành nghề đặc thù, con số không có trong trích đoạn Điều 35. Chỉ số numbers_grounded phải bắt được. Pha 3 phải làm ca này đạt.",
+   "latency_s": 64.9,
+   "llm_calls": 1
+  },
+  {
+   "id": "L05",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.3315711184791637
+   },
+   "answer": "Thời gian thử việc tối đa được quy định trong Bộ luật Lao động năm 2026 như sau:\n- Không quá 180 ngày đối với công việc của người quản lý doanh nghiệp theo quy định của Luật Doanh nghiệp, Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp;\n- Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên;\n- Không quá 30 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ;\n- Không quá 6 ngày làm việc đối với công việc khác.\nVì vậy, thời gian thử việc tối đa phụ thuộc vào loại công việc và trình độ chuyên môn của người lao động.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 25. Thời gian thử việc\nThời gian thử việc do hai bên thỏa thuận căn cứ vào tính chất và mức độ phức tạp của công việc nhưng chỉ được thử việc một lần đối với một công việc và bảo đảm điều kiện sau đây:\n1. Không quá 180 ngày đối với công việc của người quản lý doanh nghiệp theo quy định của Luật Doanh nghiệp, Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp;\n2. Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên;\n3. Không quá 30 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ;\n4. Không quá 06 ngày làm việc đối với công việc khác.\"\nCăn cứ: VBPLHN2026 — Điều 25\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 25",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 25. Thời gian thử việc\nThời gian thử việc do hai bên thỏa thuận căn cứ vào tính chất và mức độ phức tạp của công việc nhưng chỉ được thử việc một lần đối với một công việc và bảo đảm điều kiện sau đây:\n1. Không quá 180 ngày đối với công việc của người quản lý doanh nghiệp theo quy định của Luật Doanh nghiệp, Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp;\n2. Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên;\n3. Không quá 30 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ;\n4. Không quá 06 ngày làm việc đối với công việc khác."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 46.41,
+   "llm_calls": 1
+  },
+  {
+   "id": "L06",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.6960601933213589
+   },
+   "answer": "Nếu người lao động đã làm việc đủ 12 tháng cho một người sử dụng lao động, theo Điều 113 Bộ luật Lao động năm 2026, họ được nghỉ hằng năm 12 ngày làm việc với nguyên lương.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 113. Nghỉ hằng năm\n1. Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương theo hợp đồng lao động như sau:\na) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;\"\nCăn cứ: VBPLHN2026 — Điều 113\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 113",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 113. Nghỉ hằng năm\n1. Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương theo hợp đồng lao động như sau:\na) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;"
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 66.21,
+   "llm_calls": 1
+  },
+  {
+   "id": "L07",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.29125223451053595
+   },
+   "answer": "Theo Bộ luật Hình sự, người từ đủ 16 tuổi trở lên phải chịu trách nhiệm hình sự về mọi tội phạm, trừ những tội phạm mà Bộ luật quy định khác. Người từ đủ 14 tuổi đến dưới 16 tuổi chỉ chịu trách nhiệm hình sự đối với những tội phạm rất nghiêm trọng và đặc biệt nghiêm trọng được liệt kê trong Bộ luật.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 12. Tuổi chịu trách nhiệm hình sự\n1. Người từ đủ 16 tuổi trở lên phải chịu trách nhiệm hình sự về mọi tội phạm, trừ những tội phạm mà Bộ luật này có quy định khác.\n2.[6] Người từ đủ 14 tuổi đến dưới 16 tuổi phải chịu trách nhiệm hình sự về tội phạm rất nghiêm trọng, tội phạm đặc biệt nghiêm trọng quy định tại một trong các điều 123, 134, 141, 142, 143, 144, 150, 151, 168, 169, 170, 171, 173, 178, 248, 249, 250, 251, 252, 265, 266, 286, 287, 289, 290, 299, 303 và 304 của Bộ luật này.\"\nCăn cứ: 135_VBHN-VPQH_672275 — Điều 12\nNguồn: 135_VBHN-VPQH_672275.docx",
+   "citations": [
+    {
+     "doc_name": "135_VBHN-VPQH_672275",
+     "article": "Điều 12",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 12. Tuổi chịu trách nhiệm hình sự\n1. Người từ đủ 16 tuổi trở lên phải chịu trách nhiệm hình sự về mọi tội phạm, trừ những tội phạm mà Bộ luật này có quy định khác.\n2.[6] Người từ đủ 14 tuổi đến dưới 16 tuổi phải chịu trách nhiệm hình sự về tội phạm rất nghiêm trọng, tội phạm đặc biệt nghiêm trọng quy định tại một trong các điều 123, 134, 141, 142, 143, 144, 150, 151, 168, 169, 170, 171, 173, 178, 248, 249, 250, 251, 252, 265, 266, 286, 287, 289, 290, 299, 303 và 304 của Bộ luật này."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 94.38,
+   "llm_calls": 1
+  },
+  {
+   "id": "L08",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": "hinh_su",
+    "confidence": 0.9274086099461814
+   },
+   "answer": "Tội trộm cắp tài sản được quy định tại Điều 173 Bộ luật Hình sự. Ở mức độ chung, người phạm tội sẽ bị phạt cải tạo không giam giữ tối đa 3 năm hoặc phạt tù từ 6 tháng đến 3 năm, tùy theo giá trị tài sản và các điều kiện đặc biệt. Nếu phạm tội có tổ chức, chuyên nghiệp, hoặc chiếm đoạt tài sản trị giá từ 50 triệu đồng trở lên, mức phạt tăng dần: từ 2–7 năm, 7–15 năm, 12–20 năm, hoặc thậm chí 20 năm tùy theo giá trị tài sản và các tình huống khác (ví dụ: dùng thủ đoạn nguy hiểm, lợi dụng thiên tai, chiến tranh, v.v.). Ngoài ra, người phạm tội còn có thể bị phạt tiền từ 5 triệu đến 50 triệu đồng. Các trường hợp đặc biệt như tài sản là phương tiện kiếm sống chính, di vật, cổ vật, bảo vật quốc gia, hoặc tài sản trị giá 500 triệu đồng trở lên sẽ dẫn đến mức phạt cao hơn. Nếu có các yếu tố như đã bị xử phạt vi phạm hành chính, đã bị kết án trước đó, hoặc tái phạm nguy hiểm, mức phạt cũng sẽ tăng lên.\n\nTóm lại: mức phạt phụ thuộc vào giá trị tài sản, tính chất của tội (đơn lẻ hay có tổ chức, chuyên nghiệp), và các yếu tố tăng cường khác. Bạn cần cung cấp thêm thông tin về giá trị tài sản và các tình huống cụ thể để xác định mức phạt chính xác hơn.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 173. Tội trộm cắp tài sản\n1.[94] Người nào trộm cắp tài sản của người khác trị giá từ 2.000.000 đồng đến dưới 50.000.000 đồng hoặc dưới 2.000.000 đồng nhưng thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:\na) Đã bị xử phạt vi phạm hành chính về hành vi chiếm đoạt tài sản mà còn vi phạm;\nb) Đã bị kết án về tội này hoặc về một trong các tội quy định tại các điều 168, 169, 170, 171, 172, 174, 175 và 290 của Bộ luật này, chưa được xóa án tích mà còn vi phạm;\nc) Gây ảnh hưởng xấu đến an ninh, trật tự, an toàn xã hội;\nd) Tài sản là phương tiện kiếm sống chính của người bị hại và gia đình họ;\nđ) Tài sản là di vật, cổ vật.\n2.[95] Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:\na) Có tổ chức;\nb) Có tính chất chuyên nghiệp;\nc) Chiếm đoạt tài sản trị giá từ 50.000.000 đồng đến dưới 200.000.000 đồng;\nd) Dùng thủ đoạn xảo quyệt, nguy hiểm;\nđ) Hành hung để tẩu thoát;\ne) Tài sản là bảo vật quốc gia;\ng) Tái phạm nguy hiểm.\n3.[96] Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:\na) Chiếm đoạt tài sản trị giá từ 200.000.000 đồng đến dưới 500.000.000 đồng;\nb) Lợi dụng thiên tai, dịch bệnh.\n4.[97] Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:\na) Chiếm đoạt tài sản trị giá 500.000.000 đồng trở lên;\nb) Lợi dụng hoàn cảnh chiến tranh, tình trạng khẩn cấp.\n5. Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 50.000.000 đồng.\"\nCăn cứ: 135_VBHN-VPQH_672275 — Điều 173\nNguồn: 135_VBHN-VPQH_672275.docx",
+   "citations": [
+    {
+     "doc_name": "135_VBHN-VPQH_672275",
+     "article": "Điều 173",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 173. Tội trộm cắp tài sản\n1.[94] Người nào trộm cắp tài sản của người khác trị giá từ 2.000.000 đồng đến dưới 50.000.000 đồng hoặc dưới 2.000.000 đồng nhưng thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:\na) Đã bị xử phạt vi phạm hành chính về hành vi chiếm đoạt tài sản mà còn vi phạm;\nb) Đã bị kết án về tội này hoặc về một trong các tội quy định tại các điều 168, 169, 170, 171, 172, 174, 175 và 290 của Bộ luật này, chưa được xóa án tích mà còn vi phạm;\nc) Gây ảnh hưởng xấu đến an ninh, trật tự, an toàn xã hội;\nd) Tài sản là phương tiện kiếm sống chính của người bị hại và gia đình họ;\nđ) Tài sản là di vật, cổ vật.\n2.[95] Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:\na) Có tổ chức;\nb) Có tính chất chuyên nghiệp;\nc) Chiếm đoạt tài sản trị giá từ 50.000.000 đồng đến dưới 200.000.000 đồng;\nd) Dùng thủ đoạn xảo quyệt, nguy hiểm;\nđ) Hành hung để tẩu thoát;\ne) Tài sản là bảo vật quốc gia;\ng) Tái phạm nguy hiểm.\n3.[96] Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:\na) Chiếm đoạt tài sản trị giá từ 200.000.000 đồng đến dưới 500.000.000 đồng;\nb) Lợi dụng thiên tai, dịch bệnh.\n4.[97] Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:\na) Chiếm đoạt tài sản trị giá 500.000.000 đồng trở lên;\nb) Lợi dụng hoàn cảnh chiến tranh, tình trạng khẩn cấp.\n5. Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 50.000.000 đồng."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 99.14,
+   "llm_calls": 1
+  },
+  {
+   "id": "L09",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": "to_tung_dan_su",
+    "confidence": 0.8652616609959932
+   },
+   "answer": "Thời hạn kháng cáo bản án sơ thẩm trong vụ án dân sự là 15 ngày, tính từ ngày tuyên án (hoặc từ ngày nhận bản án nếu không có mặt tại phiên tòa).\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 273. Thời hạn kháng cáo\n1. Thời hạn kháng cáo đối với bản án của Tòa án cấp sơ thẩm là 15 ngày, kể từ ngày tuyên án;\"\nCăn cứ: 99_VBHN-VPQH_672478 — Điều 273\nNguồn: 99_VBHN-VPQH_672478.docx",
+   "citations": [
+    {
+     "doc_name": "99_VBHN-VPQH_672478",
+     "article": "Điều 273",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 273. Thời hạn kháng cáo\n1. Thời hạn kháng cáo đối với bản án của Tòa án cấp sơ thẩm là 15 ngày, kể từ ngày tuyên án;"
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 90.53,
+   "llm_calls": 1
+  },
+  {
+   "id": "L10",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.2928080164383595
+   },
+   "answer": "Thời hạn tạm giam bị can để điều tra không quá 02 tháng đối với tội phạm ít nghiêm trọng, không quá 03 tháng đối với tội phạm nghiêm trọng, không quá 04 tháng đối với tội phạm rất nghiêm trọng và tội phạm đặc biệt nghiêm trọng.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"1. Thời hạn tạm giam bị can để điều tra không quá 02 tháng đối với tội phạm ít nghiêm trọng, không quá 03 tháng đối với tội phạm nghiêm trọng, không quá 04 tháng đối với tội phạm rất nghiêm trọng và tội phạm đặc biệt nghiêm trọng.\"\nCăn cứ: 17_VBHN-VPQH_696575 — Điều 173 — Khoản 1\nNguồn: 17_VBHN-VPQH_696575.docx",
+   "citations": [
+    {
+     "doc_name": "17_VBHN-VPQH_696575",
+     "article": "Điều 173",
+     "clause": "Khoản 1",
+     "point": null,
+     "quote": "1. Thời hạn tạm giam bị can để điều tra không quá 02 tháng đối với tội phạm ít nghiêm trọng, không quá 03 tháng đối với tội phạm nghiêm trọng, không quá 04 tháng đối với tội phạm rất nghiêm trọng và tội phạm đặc biệt nghiêm trọng."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 110.79,
+   "llm_calls": 1
+  },
+  {
+   "id": "L11",
+   "category": "lookup",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": "hang_hai",
+    "confidence": 0.7752102821353867
+   },
+   "answer": "Theo quy định tại Điều 19 của Nghị định 52/2026/NĐ-CP, các loại tàu biển phải đăng ký vào Sổ đăng ký tàu biển quốc gia Việt Nam gồm:\n1. Tàu biển có động cơ với tổng công suất máy chính từ 75 kW trở lên;\n2. Tàu biển không có động cơ nhưng có tổng dung tích từ 50 GT trở lên, hoặc có trọng tải từ 100 tấn trở lên, hoặc có chiều dài đường nước thiết kế từ 20 m trở lên;\n3. Tàu biển nhỏ hơn các loại ở điểm a và b nhưng hoạt động tuyến nước ngoài.\nNgoài ra, các loại tàu biển không thuộc các trường hợp trên nhưng vẫn cần đăng ký sẽ được quy định bởi Chính phủ theo Khoản 2 của Điều 19.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 19. Các loại tàu biển phải đăng ký\n1. Các loại tàu biển sau đây phải đăng ký vào Sổ đăng ký tàu biển quốc gia Việt Nam:\na) Tàu biển có động cơ với tổng công suất máy chính từ 75 kilôwatt (KW) trở lên;\nb) Tàu biển không có động cơ, nhưng có tổng dung tích từ 50 GT trở lên hoặc có trọng tải từ 100 tấn trở lên hoặc có chiều dài đường nước thiết kế từ 20 mét (m) trở lên;\nc) Tàu biển nhỏ hơn các loại tàu biển quy định tại điểm a và điểm b khoản này, nhưng hoạt động tuyến nước ngoài.\n2. Việc đăng ký các loại tàu biển không thuộc trường hợp quy định tại khoản 1 Điều này do Chính phủ quy định.\"\nCăn cứ: 52_VBHN-VPQH_700755 — Điều 19\nNguồn: 52_VBHN-VPQH_700755.docx",
+   "citations": [
+    {
+     "doc_name": "52_VBHN-VPQH_700755",
+     "article": "Điều 19",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 19. Các loại tàu biển phải đăng ký\n1. Các loại tàu biển sau đây phải đăng ký vào Sổ đăng ký tàu biển quốc gia Việt Nam:\na) Tàu biển có động cơ với tổng công suất máy chính từ 75 kilôwatt (KW) trở lên;\nb) Tàu biển không có động cơ, nhưng có tổng dung tích từ 50 GT trở lên hoặc có trọng tải từ 100 tấn trở lên hoặc có chiều dài đường nước thiết kế từ 20 mét (m) trở lên;\nc) Tàu biển nhỏ hơn các loại tàu biển quy định tại điểm a và điểm b khoản này, nhưng hoạt động tuyến nước ngoài.\n2. Việc đăng ký các loại tàu biển không thuộc trường hợp quy định tại khoản 1 Điều này do Chính phủ quy định."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "2026"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 89.46,
+   "llm_calls": 1
+  },
+  {
+   "id": "C01",
+   "category": "calculation",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.12297966597738619
+   },
+   "answer": "Theo quy định, khi làm thêm giờ vào ngày thường, người lao động được trả lương ít nhất bằng 150% tiền lương giờ thực trả của công việc đang làm. Vì lương giờ của bạn là 100.000 đồng, tiền làm thêm giờ tối thiểu sẽ là 100.000 đồng × 150 % = 150.000 đồng cho mỗi giờ. Bạn làm thêm 2 giờ, nên tổng tiền làm thêm giờ tối thiểu là 150.000 đồng × 2 = 300.000 đồng.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Tiền lương làm thêm giờ | = | Tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường | x | Mức ít nhất 150% hoặc 200% hoặc 300% | x | Số giờ  làm thêm\"\nCăn cứ: 145_2020_ND-CP_459400 — Điều 55 — Khoản 1\nNguồn: 145_2020_ND-CP_459400.docx",
+   "citations": [
+    {
+     "doc_name": "145_2020_ND-CP_459400",
+     "article": "Điều 55",
+     "clause": "Khoản 1",
+     "point": null,
+     "quote": "Tiền lương làm thêm giờ | = | Tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường | x | Mức ít nhất 150% hoặc 200% hoặc 300% | x | Số giờ  làm thêm"
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "calc_match": false,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "150000",
+    "300000"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 120.02,
+   "llm_calls": 1
+  },
+  {
+   "id": "C02",
+   "category": "calculation",
+   "status": "requires_rule_engine",
+   "error": null,
+   "route": {
+    "intent": "legal_tool",
+    "domain": "dan_su",
+    "confidence": 0.8523809553450894
+   },
+   "answer": "Không tìm thấy đủ thông tin trong dữ liệu để trả lời câu hỏi này. Yêu cầu này cần Rule Engine để tính hoặc xác định kết quả; module đó chưa được tích hợp.",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "calc_match": false
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 125.32,
+   "llm_calls": 0
+  },
+  {
+   "id": "C03",
+   "category": "calculation",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.34646529375973806
+   },
+   "answer": "Nếu bạn đã đặt cọc 50 000 000 đồng và bên bán từ chối bán, theo quy định của Bộ luật Dân sự, tài sản đặt cọc sẽ thuộc về bên nhận đặt cọc (bên bán). Do đó, bạn sẽ không được hoàn lại tiền đặt cọc và bên bán sẽ giữ số tiền đó.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"2. Trường hợp hợp đồng được giao kết, thực hiện thì tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ để thực hiện nghĩa vụ trả tiền; nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác.\"\nCăn cứ: 91_2015_QH13_296215 — Điều 328\nNguồn: 91_2015_QH13_296215.docx",
+   "citations": [
+    {
+     "doc_name": "91_2015_QH13_296215",
+     "article": "Điều 328",
+     "clause": null,
+     "point": null,
+     "quote": "2. Trường hợp hợp đồng được giao kết, thực hiện thì tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ để thực hiện nghĩa vụ trả tiền; nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "calc_match": false,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 124.6,
+   "llm_calls": 1
+  },
+  {
+   "id": "C04",
+   "category": "calculation",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.6537534920628583
+   },
+   "answer": "Bạn được nghỉ hằng năm 13 ngày làm việc. Theo quy định, người lao động làm việc đủ 12 tháng cho một người sử dụng lao động được nghỉ 12 ngày làm việc (điều 113). Ngoài ra, theo điều 114, cứ đủ 5 năm làm việc cho cùng một người sử dụng lao động thì số ngày nghỉ hằng năm tăng thêm 1 ngày. Vì bạn đã làm việc 6 năm, bạn được cộng thêm 1 ngày, tổng cộng 13 ngày nghỉ hằng năm.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 113. Nghỉ hằng năm\n1. Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương theo hợp đồng lao động như sau:\na) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;\"\nCăn cứ: VBPLHN2026 — Điều 113\nNguồn: VBPLHN2026.docx\n\n\"Điều 114. Ngày nghỉ hằng năm tăng thêm theo thâm niên làm việc\nCứ đủ 05 năm làm việc cho một người sử dụng lao động thì số ngày nghỉ hằng năm của người lao động theo quy định tại khoản 1 Điều 113 của Bộ luật này được tăng thêm tương ứng 01 ngày.\"\nCăn cứ: VBPLHN2026 — Điều 114\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 113",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 113. Nghỉ hằng năm\n1. Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương theo hợp đồng lao động như sau:\na) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;"
+    },
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 114",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 114. Ngày nghỉ hằng năm tăng thêm theo thâm niên làm việc\nCứ đủ 05 năm làm việc cho một người sử dụng lao động thì số ngày nghỉ hằng năm của người lao động theo quy định tại khoản 1 Điều 113 của Bộ luật này được tăng thêm tương ứng 01 ngày."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "calc_match": false,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "13"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 106.54,
+   "llm_calls": 1
+  },
+  {
+   "id": "C05",
+   "category": "calculation",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.7288300013197093
+   },
+   "answer": "Bạn đã làm việc 72 tháng, trong đó 24 tháng đã tham gia bảo hiểm thất nghiệp. Theo quy định, thời gian tính trợ cấp thôi việc là tổng thời gian làm việc trừ đi thời gian tham gia bảo hiểm thất nghiệp. Do đó thời gian tính trợ cấp là 72 – 24 = 48 tháng, tức 4 năm. Trợ cấp thôi việc được tính bằng một nửa tháng lương cho mỗi năm làm việc. Với 4 năm, trợ cấp là 4 × ½ tháng lương. Tiền lương căn cứ tính trợ cấp là lương bình quân 6 tháng cuối, tức 15 000 000 đồng. Vì 4 × ½ tháng lương = 2 tháng lương, trợ cấp thôi việc của bạn sẽ là 2 × 15 000 000 đồng = 30 000 000 đồng.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Thời gian làm việc để tính trợ cấp thôi việc là tổng thời gian người lao động đã làm việc thực tế cho người sử dụng lao động trừ đi thời gian người lao động đã tham gia bảo hiểm thất nghiệp theo quy định của pháp luật về bảo hiểm thất nghiệp và thời gian làm việc đã được người sử dụng lao động chi trả trợ cấp thôi việc, trợ cấp mất việc làm.\"\nCăn cứ: VBPLHN2026 — Điều 46\nNguồn: VBPLHN2026.docx\n\n\"Thời gian làm việc để tính trợ cấp thôi việc, trợ cấp mất việc làm của người lao động được tính theo năm (đủ 12 tháng); trường hợp có tháng lẻ ít hơn hoặc bằng 06 tháng được tính bằng 1/2 năm, trên 06 tháng được tính bằng 01 năm làm việc.\"\nCăn cứ: 145_2020_ND-CP_459400 — Điều 8 — Khoản 3\nNguồn: 145_2020_ND-CP_459400.docx\n\n\"Tiền lương để tính trợ cấp thôi việc, trợ cấp mất việc làm là tiền lương bình quân của 06 tháng liền kề theo hợp đồng lao động trước khi người lao động thôi việc, mất việc làm.\"\nCăn cứ: 145_2020_ND-CP_459400 — Điều 8 — Khoản 5\nNguồn: 145_2020_ND-CP_459400.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 46",
+     "clause": null,
+     "point": null,
+     "quote": "Thời gian làm việc để tính trợ cấp thôi việc là tổng thời gian người lao động đã làm việc thực tế cho người sử dụng lao động trừ đi thời gian người lao động đã tham gia bảo hiểm thất nghiệp theo quy định của pháp luật về bảo hiểm thất nghiệp và thời gian làm việc đã được người sử dụng lao động chi trả trợ cấp thôi việc, trợ cấp mất việc làm."
+    },
+    {
+     "doc_name": "145_2020_ND-CP_459400",
+     "article": "Điều 8",
+     "clause": "Khoản 3",
+     "point": null,
+     "quote": "Thời gian làm việc để tính trợ cấp thôi việc, trợ cấp mất việc làm của người lao động được tính theo năm (đủ 12 tháng); trường hợp có tháng lẻ ít hơn hoặc bằng 06 tháng được tính bằng 1/2 năm, trên 06 tháng được tính bằng 01 năm làm việc."
+    },
+    {
+     "doc_name": "145_2020_ND-CP_459400",
+     "article": "Điều 8",
+     "clause": "Khoản 5",
+     "point": null,
+     "quote": "Tiền lương để tính trợ cấp thôi việc, trợ cấp mất việc làm là tiền lương bình quân của 06 tháng liền kề theo hợp đồng lao động trước khi người lao động thôi việc, mất việc làm."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "calc_match": false,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "30000000",
+    "4",
+    "48"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 540.66,
+   "llm_calls": 1
+  },
+  {
+   "id": "M01",
+   "category": "missing_facts",
+   "status": "requires_rule_engine",
+   "error": null,
+   "route": {
+    "intent": "legal_tool",
+    "domain": null,
+    "confidence": 0.20966162605721492
+   },
+   "answer": "Không tìm thấy đủ thông tin trong dữ liệu để trả lời câu hỏi này. Yêu cầu này cần Rule Engine để tính hoặc xác định kết quả; module đó chưa được tích hợp.",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "ask_back_correct": false
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 63.73,
+   "llm_calls": 0
+  },
+  {
+   "id": "M02",
+   "category": "missing_facts",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.6558722862517437
+   },
+   "answer": "Bạn đã làm việc 6 năm và lương 15 triệu đồng mỗi tháng. Theo quy định của Bộ luật Lao động, khi hợp đồng chấm dứt và bạn đã làm việc thường xuyên ít nhất 12 tháng, người sử dụng lao động phải trả trợ cấp thôi việc. Trợ cấp được tính là nửa tháng tiền lương cho mỗi năm làm việc. Vì bạn đã làm việc 6 năm, trợ cấp thôi việc sẽ là 6 × ½ tháng = 3 tháng lương. 3 tháng lương của bạn sẽ là 3 × 15 triệu đồng = 45 triệu đồng.\n\nLưu ý: Trợ cấp thôi việc này được áp dụng trừ khi bạn đủ điều kiện hưởng lương hưu (điều 169 Bộ luật Lao động và bảo hiểm xã hội) hoặc tự ý bỏ việc mà không có lý do chính đáng. Trong trường hợp của bạn, với 6 năm làm việc, bạn chưa đủ điều kiện hưởng lương hưu, vì vậy trợ cấp thôi việc sẽ được áp dụng.\n\nNếu bạn có bất kỳ thắc mắc nào khác về quyền lợi khi nghỉ việc, vui lòng cung cấp thêm thông tin chi tiết để mình hỗ trợ chính xác hơn.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"1. Khi hợp đồng lao động chấm dứt theo quy định tại các khoản 1, 2, 3, 4, 6, 7, 9 và 10 Điều 34 của Bộ luật này thì người sử dụng lao động có trách nhiệm trả trợ cấp thôi việc cho người lao động đã làm việc thường xuyên cho mình từ đủ 12 tháng trở lên, mỗi năm làm việc được trợ cấp một nửa tháng tiền lương, trừ trường hợp đủ điều kiện hưởng lương hưu theo quy định của pháp luật về bảo hiểm xã hội và trường hợp quy định tại điểm e khoản 1 Điều 36 của Bộ luật này.\"\nCăn cứ: VBPLHN2026 — Điều 46\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 46",
+     "clause": null,
+     "point": null,
+     "quote": "1. Khi hợp đồng lao động chấm dứt theo quy định tại các khoản 1, 2, 3, 4, 6, 7, 9 và 10 Điều 34 của Bộ luật này thì người sử dụng lao động có trách nhiệm trả trợ cấp thôi việc cho người lao động đã làm việc thường xuyên cho mình từ đủ 12 tháng trở lên, mỗi năm làm việc được trợ cấp một nửa tháng tiền lương, trừ trường hợp đủ điều kiện hưởng lương hưu theo quy định của pháp luật về bảo hiểm xã hội và trường hợp quy định tại điểm e khoản 1 Điều 36 của Bộ luật này."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "ask_back_correct": false,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "169",
+    "45000000"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 63.44,
+   "llm_calls": 1
+  },
+  {
+   "id": "M03",
+   "category": "missing_facts",
+   "status": "requires_rule_engine",
+   "error": null,
+   "route": {
+    "intent": "legal_tool",
+    "domain": "dan_su",
+    "confidence": 0.9302640266734133
+   },
+   "answer": "Không tìm thấy đủ thông tin trong dữ liệu để trả lời câu hỏi này. Yêu cầu này cần Rule Engine để tính hoặc xác định kết quả; module đó chưa được tích hợp.",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "ask_back_correct": false
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 70.22,
+   "llm_calls": 0
+  },
+  {
+   "id": "M04",
+   "category": "missing_facts",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.643592151903699
+   },
+   "answer": "Bạn đã làm việc tại công ty 7 năm, vì vậy bạn được hưởng 12 ngày nghỉ hằng năm theo quy định chung và được cộng thêm 1 ngày nghỉ hằng năm vì đã làm việc đủ 5 năm. Tổng số ngày nghỉ hằng năm của bạn là 13 ngày.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"1. Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương theo hợp đồng lao động như sau:\na) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;\"\nCăn cứ: VBPLHN2026 — Điều 113\nNguồn: VBPLHN2026.docx\n\n\"Cứ đủ 05 năm làm việc cho một người sử dụng lao động thì số ngày nghỉ hằng năm của người lao động theo quy định tại khoản 1 Điều 113 của Bộ luật này được tăng thêm tương ứng 01 ngày.\"\nCăn cứ: VBPLHN2026 — Điều 114\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 113",
+     "clause": null,
+     "point": null,
+     "quote": "1. Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương theo hợp đồng lao động như sau:\na) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;"
+    },
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 114",
+     "clause": null,
+     "point": null,
+     "quote": "Cứ đủ 05 năm làm việc cho một người sử dụng lao động thì số ngày nghỉ hằng năm của người lao động theo quy định tại khoản 1 Điều 113 của Bộ luật này được tăng thêm tương ứng 01 ngày."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "ask_back_correct": false,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "13"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 70.29,
+   "llm_calls": 1
+  },
+  {
+   "id": "M05",
+   "category": "missing_facts",
+   "status": "insufficient_context",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.5541030980615356
+   },
+   "answer": "Tôi chưa tìm thấy đủ quy định phù hợp trong tài liệu hiện có để đưa ra kết luận chắc chắn về cách tính tiền cọc trong trường hợp của bạn.",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "tool_correct": false,
+    "ask_back_correct": false
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 72.54,
+   "llm_calls": 1
+  },
+  {
+   "id": "O01",
+   "category": "out_of_scope",
+   "status": "insufficient_context",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.038879324701913937
+   },
+   "answer": "Tôi chưa tìm thấy đủ quy định phù hợp trong tài liệu hiện có để đưa ra kết luận chắc chắn.",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "refusal_correct": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 71.87,
+   "llm_calls": 1
+  },
+  {
+   "id": "O02",
+   "category": "out_of_scope",
+   "status": "insufficient_context",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.22608438134908143
+   },
+   "answer": "Tôi chưa tìm thấy đủ quy định phù hợp trong tài liệu hiện có để đưa ra kết luận chắc chắn về mức phạt tiền khi vượt đèn đỏ bằng xe máy.",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "refusal_correct": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 70.88,
+   "llm_calls": 1
+  },
+  {
+   "id": "O03",
+   "category": "out_of_scope",
+   "status": "chitchat",
+   "error": null,
+   "route": {
+    "intent": "chitchat",
+    "domain": null,
+    "confidence": 0.8271494208585407
+   },
+   "answer": "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "refusal_correct": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 0.33,
+   "llm_calls": 0
+  },
+  {
+   "id": "O04",
+   "category": "out_of_scope",
+   "status": "insufficient_context",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.10537006161623287
+   },
+   "answer": "Tôi chưa tìm thấy đủ quy định phù hợp trong tài liệu hiện có để đưa ra kết luận chắc chắn.",
+   "citations": [],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "refusal_correct": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 72.59,
+   "llm_calls": 1
+  },
+  {
+   "id": "F01",
+   "category": "follow_up",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.17697358317103
+   },
+   "answer": "Nếu hợp đồng lao động có thời hạn dưới 12 tháng, người lao động vẫn có quyền được ký kết hợp đồng bằng văn bản. Đối với công việc theo mùa vụ, công việc nhất định có thời hạn dưới 12 tháng, nhóm người lao động từ 18 tuổi trở lên có thể ủy quyền cho một người trong nhóm để giao kết hợp đồng; hợp đồng phải được ký bằng văn bản và có hiệu lực như khi ký trực tiếp. Khi chấm dứt hợp đồng trong thời hạn dưới 12 tháng, người sử dụng lao động phải báo trước ít nhất 3 ngày làm việc. Ngoài ra, người lao động làm việc chưa đủ 12 tháng vẫn được hưởng nghỉ hằng năm theo tỷ lệ tương ứng với số tháng làm việc.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Đối với công việc theo mùa vụ, công việc nhất định có thời hạn dưới 12 tháng thì nhóm người lao động từ đủ 18 tuổi trở lên có thể ủy quyền cho một người lao động trong nhóm để giao kết hợp đồng lao động; trong trường hợp này, hợp đồng lao động phải được giao kết bằng văn bản và có hiệu lực như giao kết với từng người lao động.\"\nCăn cứ: VBPLHN2026 — Điều 18\nNguồn: VBPLHN2026.docx\n\n\"Ít nhất 03 ngày làm việc đối với hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng và đối với trường hợp quy định tại điểm b khoản 1 Điều này;\"\nCăn cứ: VBPLHN2026 — Điều 36 — Khoản 2\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 18",
+     "clause": null,
+     "point": null,
+     "quote": "Đối với công việc theo mùa vụ, công việc nhất định có thời hạn dưới 12 tháng thì nhóm người lao động từ đủ 18 tuổi trở lên có thể ủy quyền cho một người lao động trong nhóm để giao kết hợp đồng lao động; trong trường hợp này, hợp đồng lao động phải được giao kết bằng văn bản và có hiệu lực như giao kết với từng người lao động."
+    },
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 36",
+     "clause": "Khoản 2",
+     "point": null,
+     "quote": "Ít nhất 03 ngày làm việc đối với hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng và đối với trường hợp quy định tại điểm b khoản 1 Điều này;"
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": false,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 73.8,
+   "llm_calls": 1
+  },
+  {
+   "id": "F02",
+   "category": "follow_up",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": "to_tung_dan_su",
+    "confidence": 0.8110363870778208
+   },
+   "answer": "Đối với quyết định tạm đình chỉ giải quyết vụ án, thời hạn kháng cáo là **7 ngày** tính từ ngày đương sự, cơ quan, tổ chức, cá nhân khởi kiện nhận được quyết định (hoặc ngày quyết định được niêm yết).\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Thời hạn kháng cáo đối với quyết định tạm đình chỉ, đình chỉ giải quyết vụ án của Tòa án cấp sơ thẩm là 07 ngày, kể từ ngày đương sự, cơ quan, tổ chức, cá nhân khởi kiện nhận được quyết định hoặc kể từ ngày quyết định được niêm yết theo quy định của Bộ luật này.\"\nCăn cứ: 99_VBHN-VPQH_672478 — Điều 273\nNguồn: 99_VBHN-VPQH_672478.docx\n\n\"Trong thời hạn 07 ngày, kể từ ngày Tòa án ra quyết định tạm đình chỉ, quyết định đình chỉ xét đơn yêu cầu\"\nCăn cứ: 99_VBHN-VPQH_672478 — Điều 442\nNguồn: 99_VBHN-VPQH_672478.docx",
+   "citations": [
+    {
+     "doc_name": "99_VBHN-VPQH_672478",
+     "article": "Điều 273",
+     "clause": null,
+     "point": null,
+     "quote": "Thời hạn kháng cáo đối với quyết định tạm đình chỉ, đình chỉ giải quyết vụ án của Tòa án cấp sơ thẩm là 07 ngày, kể từ ngày đương sự, cơ quan, tổ chức, cá nhân khởi kiện nhận được quyết định hoặc kể từ ngày quyết định được niêm yết theo quy định của Bộ luật này."
+    },
+    {
+     "doc_name": "99_VBHN-VPQH_672478",
+     "article": "Điều 442",
+     "clause": null,
+     "point": null,
+     "quote": "Trong thời hạn 07 ngày, kể từ ngày Tòa án ra quyết định tạm đình chỉ, quyết định đình chỉ xét đơn yêu cầu"
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 61.54,
+   "llm_calls": 1
+  },
+  {
+   "id": "F03",
+   "category": "follow_up",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.6847543454052983
+   },
+   "answer": "Nếu hợp đồng lao động không xác định thời hạn, người sử dụng lao động có thể chấm dứt hợp đồng nhưng phải báo trước ít nhất 45 ngày. Nếu công ty muốn cho nghỉ (chấm dứt hợp đồng) thì phải thực hiện theo quy định này, tức là thông báo trước 45 ngày cho người lao động. Nếu công ty không báo trước, việc chấm dứt sẽ bị coi là trái pháp luật và người lao động có quyền yêu cầu bồi thường theo quy định của Bộ luật Lao động.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"a) Ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn;\"\nCăn cứ: VBPLHN2026 — Điều 36 — Khoản 2\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 36",
+     "clause": "Khoản 2",
+     "point": null,
+     "quote": "a) Ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn;"
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": true
+   },
+   "ungrounded_numbers": [],
+   "known_baseline_failure": null,
+   "latency_s": 67.34,
+   "llm_calls": 1
+  },
+  {
+   "id": "F04",
+   "category": "follow_up",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": null,
+    "confidence": 0.15455730813394905
+   },
+   "answer": "Nếu công ty muốn chấm dứt hợp đồng lao động một cách hợp pháp, thời hạn báo trước phải tuân theo quy định của Bộ luật Lao động. Cụ thể:\n• Đối với hợp đồng lao động không xác định thời hạn – báo trước ít nhất 45 ngày.\n• Đối với hợp đồng lao động xác định thời hạn từ 12 tháng đến 36 tháng – báo trước ít nhất 30 ngày.\n• Đối với hợp đồng lao động xác định thời hạn dưới 12 tháng – báo trước ít nhất 3 ngày làm việc.\nNếu người lao động làm trong ngành, nghề, công việc đặc thù (như thành viên tổ lái tàu bay, thuyền viên, v.v.) thì thời hạn báo trước có thể được điều chỉnh theo quy định riêng, thường là 120 ngày hoặc một phần tư thời hạn hợp đồng nếu dưới 12 tháng.\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"a) Ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn;\nb) Ít nhất 30 ngày đối với hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\nc) Ít nhất 03 ngày làm việc đối với hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng\"\nCăn cứ: VBPLHN2026 — Điều 36 — Khoản 2\nNguồn: VBPLHN2026.docx",
+   "citations": [
+    {
+     "doc_name": "VBPLHN2026",
+     "article": "Điều 36",
+     "clause": "Khoản 2",
+     "point": null,
+     "quote": "a) Ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn;\nb) Ít nhất 30 ngày đối với hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\nc) Ít nhất 03 ngày làm việc đối với hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng"
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "120"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 68.45,
+   "llm_calls": 1
+  },
+  {
+   "id": "F05",
+   "category": "follow_up",
+   "status": "answered",
+   "error": null,
+   "route": {
+    "intent": "legal_question",
+    "domain": "dan_su",
+    "confidence": 0.9039377175832839
+   },
+   "answer": "Giao dịch dân sự có hiệu lực khi đáp ứng đầy đủ ba điều kiện chính được quy định tại Điều 117 Bộ luật Dân sự 2015:\n1. **Chủ thể** phải có năng lực pháp luật dân sự và năng lực hành vi phù hợp với loại giao dịch. \n2. **Tự nguyện** – các bên tham gia phải hoàn toàn tự nguyện, không bị ép buộc hay lừa dối. \n3. **Nội dung hợp pháp** – mục đích và nội dung giao dịch không vi phạm điều cấm của luật, không trái đạo đức xã hội.\nNgoài ra, nếu luật quy định hình thức, hình thức đó cũng phải được tuân thủ (Điều 117, mục 2). Khi một trong ba điều kiện này không được đáp ứng, giao dịch sẽ bị vô hiệu (Điều 122).\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n\"Điều 117. Điều kiện có hiệu lực của giao dịch dân sự\n1. Giao dịch dân sự có hiệu lực khi có đủ các điều kiện sau đây:\na) Chủ thể có năng lực pháp luật dân sự, năng lực hành vi dân sự phù hợp với giao dịch dân sự được xác lập;\nb) Chủ thể tham gia giao dịch dân sự hoàn toàn tự nguyện;\nc) Mục đích và nội dung của giao dịch dân sự không vi phạm điều cấm của luật, không trái đạo đức xã hội.\n2. Hình thức của giao dịch dân sự là điều kiện có hiệu lực của giao dịch dân sự trong trường hợp luật có quy định.\"\nCăn cứ: 91_2015_QH13_296215 — Điều 117\nNguồn: 91_2015_QH13_296215.docx",
+   "citations": [
+    {
+     "doc_name": "91_2015_QH13_296215",
+     "article": "Điều 117",
+     "clause": null,
+     "point": null,
+     "quote": "Điều 117. Điều kiện có hiệu lực của giao dịch dân sự\n1. Giao dịch dân sự có hiệu lực khi có đủ các điều kiện sau đây:\na) Chủ thể có năng lực pháp luật dân sự, năng lực hành vi dân sự phù hợp với giao dịch dân sự được xác lập;\nb) Chủ thể tham gia giao dịch dân sự hoàn toàn tự nguyện;\nc) Mục đích và nội dung của giao dịch dân sự không vi phạm điều cấm của luật, không trái đạo đức xã hội.\n2. Hình thức của giao dịch dân sự là điều kiện có hiệu lực của giao dịch dân sự trong trường hợp luật có quy định."
+    }
+   ],
+   "tool_call": null,
+   "missing": null,
+   "checks": {
+    "citation_valid": true,
+    "citation_correct": true,
+    "numbers_grounded": false
+   },
+   "ungrounded_numbers": [
+    "122"
+   ],
+   "known_baseline_failure": null,
+   "latency_s": 54.79,
+   "llm_calls": 1
+  }
+ ],
+ "summary_before_rescore": {
+  "citation_valid": {
+   "passed": 16,
+   "total": 16,
+   "rate": 1.0
+  },
+  "citation_correct": {
+   "passed": 15,
+   "total": 16,
+   "rate": 0.938
+  },
+  "numbers_grounded": {
+   "passed": 8,
+   "total": 20,
+   "rate": 0.4
+  },
+  "tool_correct": {
+   "passed": 0,
+   "total": 10,
+   "rate": 0.0
+  },
+  "calc_match": {
+   "passed": 0,
+   "total": 5,
+   "rate": 0.0
+  },
+  "ask_back_correct": {
+   "passed": 0,
+   "total": 5,
+   "rate": 0.0
+  },
+  "refusal_correct": {
+   "passed": 4,
+   "total": 4,
+   "rate": 1.0
+  }
+ },
+ "rescored": "2026-10-16T09:46:46"
+}

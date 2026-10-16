@@ -21,3 +21,7 @@ be/.env
 # Windows
 Thumbs.db
 be/embeddings_output/embeddings.npy
+
+# Eval runs: keep only the committed baseline
+be/eval/results/*
+!be/eval/results/baseline.json

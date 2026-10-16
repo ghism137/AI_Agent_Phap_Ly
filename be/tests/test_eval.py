@@ -1,0 +1,96 @@
+"""Offline checks for golden-set scoring; no Qdrant, model or Groq access."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from eval.run_eval import EVAL_DIR, METRICS, expected_rule_output, numbers, score, summarize, ungrounded_numbers
+
+QUOTE = "1. Người lao động phải báo trước:\na) Ít nhất 45 ngày;\nc) Ít nhất 03 ngày làm việc;"
+LOOKUP = {"id": "L", "category": "lookup", "question": "Báo trước bao nhiêu ngày?",
+          "expect": {"articles": ["Điều 35"], "doc_hint": "VBPLHN2026"}}
+
+
+def answered(explanation):
+    citation = {"chunk_id": "c1", "doc_name": "VBPLHN2026", "article": "Điều 35", "clause": None,
+                "point": None, "quote": QUOTE}
+    return {"status": "answered", "answer": explanation + "\n\nCăn cứ pháp lý từ dữ liệu truy xuất:\n\n9999",
+            "citations": [citation], "top_5_after_rerank": [{"chunk_id": "c1", "content": "x " + QUOTE}]}
+
+
+class EvalTests(unittest.TestCase):
+    def test_numbers_normalise_leading_zeros_separators_and_skip_list_markers(self):
+        self.assertEqual(numbers("1. Có 03 ngày và 5.000.000 đồng", skip_list_markers=True), {"3", "5000000"})
+        self.assertEqual(numbers("1. Khoản"), {"1"})  # kept in source text: "Khoản 1" may be cited by number
+        self.assertEqual(numbers("50 000 000 đồng, 5 triệu, 1,5 tỷ, từ 12 đến 36"),
+                         {"50000000", "5000000", "1500000000", "12", "36"})
+
+    def test_invented_number_in_explanation_is_caught(self):
+        result = answered("Báo trước 45 ngày, ngành đặc thù 120 ngày.")
+        self.assertEqual(ungrounded_numbers(LOOKUP, result), ["120"])
+        checks = score(LOOKUP, result)
+        self.assertFalse(checks["numbers_grounded"])
+        self.assertTrue(checks["citation_valid"] and checks["citation_correct"])
+
+    def test_numbers_from_quote_question_or_evidence_section_are_allowed(self):
+        case = {**LOOKUP, "question": "Hợp đồng 12 tháng thì báo trước bao nhiêu ngày?"}
+        text = "Ít nhất 3 ngày làm việc nếu dưới 12 tháng, Điều 35 khoản 1, VBPLHN2026."
+        self.assertEqual(ungrounded_numbers(case, answered(text)), [])
+        self.assertEqual(ungrounded_numbers(case, answered("Theo Điều 122 thì vô hiệu.")), ["122"])
+
+    def test_citation_with_wrong_document_or_altered_quote_fails(self):
+        result = answered("Ít nhất 45 ngày.")
+        result["citations"][0]["doc_name"] = "135_VBHN-VPQH"
+        self.assertFalse(score(LOOKUP, result)["citation_correct"])
+        result["citations"][0]["quote"] = "quote không có trong chunk"
+        self.assertFalse(score(LOOKUP, result)["citation_valid"])
+
+    def test_calculation_matches_rule_output_and_severance_stays_conditional(self):
+        case = {"id": "C", "category": "calculation", "question": "q",
+                "expect": {"tool": "lao_dong.overtime", "inputs": {"hourly_wage": "100000", "hours": "2",
+                                                                   "day_type": "weekday", "night": False}}}
+        output = expected_rule_output(case["expect"])
+        self.assertEqual(output["result"]["amount"], "300000")
+        good = {"status": "tool_result", "answer": "300000", "tool_call": {"name": "lao_dong.overtime", "output": output}}
+        self.assertEqual(score(case, good), {"numbers_grounded": True, "tool_correct": True, "calc_match": True})
+        self.assertFalse(score(case, {"status": "requires_rule_engine"})["calc_match"])
+
+        severance = {"id": "C5", "category": "calculation", "question": "q",
+                     "expect": {"tool": "lao_dong.severance", "eligible_undetermined": True,
+                                "inputs": {"actual_worked_months": "72", "unemployment_insurance_months": "24",
+                                           "previously_compensated_months": "0", "average_salary": "15000000"}}}
+        rule = expected_rule_output(severance["expect"])
+        conditional = {**rule, "result": {**rule["result"], "eligible": None}}
+        call = {"status": "tool_result", "tool_call": {"name": "lao_dong.severance", "output": conditional}}
+        self.assertTrue(score(severance, call)["calc_match"])
+        call["tool_call"]["output"] = rule  # claims eligible=True without an eligibility rule
+        self.assertFalse(score(severance, call)["calc_match"])
+
+    def test_ask_back_and_refusal(self):
+        missing = {"id": "M", "category": "missing_facts", "question": "q",
+                   "expect": {"tool": "lao_dong.overtime", "missing": ["hours", "day_type"]}}
+        asked = {"status": "need_more_info", "missing": ["hourly_wage", "hours", "day_type"],
+                 "tool_call": {"name": "lao_dong.overtime"}}
+        self.assertEqual(score(missing, asked), {"tool_correct": True, "ask_back_correct": True})
+        self.assertFalse(score(missing, {"status": "answered"})["ask_back_correct"])
+        out = {"id": "O", "category": "out_of_scope", "question": "q", "expect": {"refuse": True}}
+        self.assertTrue(score(out, {"status": "insufficient_context", "citations": []})["refusal_correct"])
+        self.assertFalse(score(out, answered("x"))["refusal_correct"])
+
+    def test_golden_file_is_well_formed(self):
+        cases = json.loads((EVAL_DIR / "golden.json").read_text(encoding="utf-8"))["cases"]
+        self.assertEqual(len({c["id"] for c in cases}), len(cases))
+        categories = {c for cats in METRICS.values() for c in cats}
+        for case in cases:
+            self.assertIn(case["category"], categories)
+            if case["category"] == "calculation":
+                expected_rule_output(case["expect"])  # inputs must be accepted by the real rule
+        self.assertEqual(summarize([{"checks": {"refusal_correct": True}}, {"checks": {"refusal_correct": False}}]),
+                         {"refusal_correct": {"passed": 1, "total": 2, "rate": 0.5}})
+
+
+if __name__ == "__main__":
+    unittest.main()
