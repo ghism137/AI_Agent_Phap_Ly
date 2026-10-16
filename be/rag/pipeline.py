@@ -1,4 +1,4 @@
-"""Reflection -> routing -> Qdrant Top 20 -> rerank Top 5 -> grounded Gemini answer."""
+"""Reflection (+ follow-up rewrite) -> routing -> Qdrant Top 20 -> rerank Top 5 -> grounded LLM answer."""
 
 from __future__ import annotations
 
@@ -8,17 +8,18 @@ import sys
 from typing import Any
 
 from rag.prompt import INSUFFICIENT, RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, build_prompt, render_answer
-from rag.reflection import reflect_question, retrieve_with_reflection
+from rag.reflection import reflect_question, retrieve_with_reflection, rewrite_followup
 
 
 class RagPipeline:
     def __init__(self, router: Any, retriever: Any, llm: Any) -> None:
         self.router, self.retriever, self.llm = router, retriever, llm
 
-    def answer(self, question: str, **filters: Any) -> dict[str, Any]:
-        query = reflect_question(question)
+    def answer(self, question: str, history: list[dict[str, Any]] | None = None, **filters: Any) -> dict[str, Any]:
+        rewrite = rewrite_followup(reflect_question(question), history, self.llm)
+        query = rewrite["question"]
         retrieved = retrieve_with_reflection(query, self.router, self.retriever, **filters)
-        base = {**retrieved, "original_question": question}
+        base = {**retrieved, "original_question": question, "rewrite": rewrite}
         if retrieved["route"]["intent"] == "chitchat":
             return {**base, "answer": "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?",
                     "citations": [], "status": "chitchat"}

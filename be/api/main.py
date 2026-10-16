@@ -32,7 +32,7 @@ _state: dict[str, Any] = {}
 
 class ChatRequest(BaseModel):
     message: str
-    history: list[dict[str, Any]] = []  # accepted for the FE contract; the pipeline is single-turn
+    history: list[dict[str, Any]] = []  # sanitised by rag.reflection.clean_history; never logged
 
 
 def _error(status: int, message: str) -> HTTPException:
@@ -120,7 +120,7 @@ def index_info() -> dict[str, Any]:
 def chat(req: ChatRequest) -> dict[str, Any]:
     try:
         with _lock:
-            result = get_pipeline().answer(req.message)
+            result = get_pipeline().answer(req.message, history=req.history)
     except ValueError as exc:  # empty question, missing .env / GROQ_API_KEY
         raise _error(400, str(exc)) from None
     except RuntimeError as exc:  # Groq failure (details already logged by GroqClient)
