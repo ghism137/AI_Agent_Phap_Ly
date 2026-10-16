@@ -85,6 +85,30 @@ Cách chạy và vận hành: `docs/run.md`.
 - `agent_plan.md` được đưa vào `docs/` trong một commit riêng.
 - Lệnh bật Qdrant (`docker start legal-qdrant`) được ghi trong `docs/run.md`.
 
+### D11. Bản an toàn và nhánh (2026-10-16, chờ xác nhận một phần)
+- Nhánh `phase-0` trên GitHub đã bị xóa theo yêu cầu (mức (a)); nhánh ở máy giữ nguyên.
+- Bản an toàn là `mainV3` / `dacs/main` tại commit `d2a8d36`; quay về bằng `git checkout mainV3`.
+- Chủ dự án muốn làm xong 7 pha rồi mới gộp. Vì vậy các nhánh **xếp chồng**: `phase-1` tách từ `phase-0`, ...
+  (thay cho "mỗi pha tách từ `mainV3`" ở D5). **Chưa xác nhận:** có push nhánh pha lên GitHub nữa không,
+  và có gắn tag `stable-before-agent` vào `d2a8d36` không. Cho tới khi xác nhận: không push.
+
+## 2026-10-16 — Duyệt kế hoạch Pha 1
+
+### D12. Viết lại câu nối tiếp
+- Kiểm tra "có căn cứ" cho con số và mốc thời gian chỉ tính tin của **người dùng** (câu hiện tại và tin user
+  trong history). Số chỉ có trong tin assistant là không có căn cứ (assistant có thể từng nêu sai).
+- `rejected_ungrounded` hoặc `llm_error`: dùng nguyên văn "câu user trước đó + câu hiện tại"; không có tin user
+  trước đó thì dùng câu hiện tại. Trường `fallback` ghi rõ cách nào đã dùng.
+- Câu nối tiếp và câu trả lời cụt bổ sung nằm ở file riêng `be/eval/golden_followup.json`; không sửa
+  `golden.json`. Báo cáo hai file tách biệt.
+- Gửi history tới Groq: tối đa 6 tin, đã cắt khối căn cứ, giới hạn độ dài mỗi tin; không ghi history vào log
+  hay file kết quả eval, ngoài các câu hỏi mẫu của bộ câu hỏi vàng.
+- Kiểm tra từ ngữ: bỏ qua từ nối và từ chức năng; ngưỡng ban đầu 90%, chỉnh dựa trên `golden_followup.json`.
+  Báo cáo tỷ lệ bị chặn và liệt kê ca bị chặn nhầm để chủ dự án xem trước khi chốt ngưỡng.
+- Chạy đánh giá đầy đủ cuối Pha 1; trong lúc phát triển chỉ chạy tập con.
+- Thay đổi script đánh giá đi kèm (không đổi cách chấm, đã kiểm chứng số baseline giữ nguyên): tùy chọn
+  `--golden`, lưu thông tin viết lại của câu mẫu, và `eval/rewrite_report.py` (phân tích ngưỡng offline).
+
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
 nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:

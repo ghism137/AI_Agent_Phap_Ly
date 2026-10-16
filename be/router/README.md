@@ -32,8 +32,9 @@ không phải xác suất đúng đã hiệu chỉnh.
 - Chitchat rõ ràng trả danh sách chunk rỗng. Chitchat không chắc vẫn retrieval.
 - `legal_tool` chỉ định tuyến và lấy căn cứ; chưa có thực thi rule/tool pháp lý.
 
-Reflection ở đây là kiểm tra routing và mở rộng retrieval, chưa viết lại câu hỏi
-hoặc kiểm chứng câu trả lời của LLM (Groq). Hai chatbot prototype chưa nối vào luồng này.
+Reflection ở đây là kiểm tra routing và mở rộng retrieval. Việc viết lại câu hỏi
+nối tiếp theo history nằm trong `rag/reflection.py` (`rewrite_followup`, xem
+`rag/README.md`); chưa kiểm chứng câu trả lời của LLM (Groq).
 Không tạo mới hoặc thay đổi citation/nội dung chunk.
 
 Test offline (không tải model, không gọi Qdrant/Groq):
