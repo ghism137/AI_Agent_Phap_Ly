@@ -33,10 +33,10 @@ không phải xác suất đúng đã hiệu chỉnh.
 - `legal_tool` chỉ định tuyến và lấy căn cứ; chưa có thực thi rule/tool pháp lý.
 
 Reflection ở đây là kiểm tra routing và mở rộng retrieval, chưa viết lại câu hỏi
-hoặc kiểm chứng câu trả lời Gemini. Hai chatbot prototype chưa nối vào luồng này.
+hoặc kiểm chứng câu trả lời của LLM (Groq). Hai chatbot prototype chưa nối vào luồng này.
 Không tạo mới hoặc thay đổi citation/nội dung chunk.
 
-Test offline (không tải model, không gọi Qdrant/Gemini):
+Test offline (không tải model, không gọi Qdrant/Groq):
 
 ```powershell
 python -m unittest discover -s tests -p test_router.py -v

@@ -1,9 +1,9 @@
 # Chạy RAG
 
-Tại thư mục gốc project:
+Tại thư mục `be/` (dùng venv ở thư mục gốc repo):
 
 ```powershell
-python -m pip install -r requiremnts.txt
+python -m pip install -r requirements.txt
 python -m rag.pipeline "Điều kiện có hiệu lực của hợp đồng dân sự là gì?" --collection legal_chunks
 ```
 
@@ -11,18 +11,18 @@ Lệnh cần Qdrant có collection đã index và hai model BGE-M3/reranker.
 Model có thể được tải lần đầu. Không cần tạo lại chunk hay re-index chỉ để dùng RAG.
 Bỏ câu hỏi khỏi lệnh để CLI hỏi tại terminal.
 
-Tạo hoặc sửa file `.env` ở thư mục gốc (tham khảo `.env.example`):
+Tạo hoặc sửa file `be/.env`:
 
 ```dotenv
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GROQ_API_KEY=
+GROQ_MODEL=openai/gpt-oss-20b
+QDRANT_URL=http://localhost:6333
 ```
 
-Điền key thật sau `GEMINI_API_KEY=` trong `.env` trên máy của bạn. Không commit file
-này. Nếu đã có `.env`, giữ nguyên cấu hình khác. `GOOGLE_API_KEY` trong file cũng
-được hỗ trợ. Key chỉ đọc từ file, không lấy từ biến môi trường shell hay nội suy
-`${...}`. Model được cấu hình trong cùng file. Pipeline gửi câu hỏi và context đủ
-citation trong Top 5 tới Gemini khi bạn chạy lệnh.
+Điền key thật sau `GROQ_API_KEY=` trong `be/.env` trên máy của bạn. Không commit file
+này. Key chỉ đọc từ file, không lấy từ biến môi trường shell hay nội suy `${...}`.
+Model được cấu hình trong cùng file. Pipeline gửi câu hỏi và context đủ citation
+trong Top 5 tới Groq khi bạn chạy lệnh.
 
 Luồng thực thi:
 
@@ -31,22 +31,25 @@ Luồng thực thi:
 2. Router phân loại intent/domain. Confidence thấp không tự hard-filter domain.
 3. Retriever lấy tối đa 20 chunk từ Qdrant; reranker chọn tối đa 5.
 4. Prompt Builder chọn các chunk có tên văn bản, Điều và nguồn trong Top 5.
-5. Gemini đánh giá đủ căn cứ và chọn trích đoạn nguyên văn qua JSON có schema.
+5. Groq trả JSON theo schema `{sufficient, answer, evidence}`: đánh giá đủ căn cứ,
+   viết phần giải thích `answer` và chọn trích đoạn nguyên văn làm `evidence`.
 6. Code đối chiếu chunk_id và từng trích đoạn với context, rồi gắn tên văn bản,
-   Điều, Khoản/Điểm nếu có, nguồn từ metadata. Không cho Gemini viết citation.
+   Điều, Khoản/Điểm nếu có, nguồn từ metadata. Không cho LLM viết citation.
 
-Đây là câu trả lời dựa trên trích đoạn, không phải phần diễn giải tự do của LLM.
-Kiểm tra code bảo đảm nguồn và nguyên văn; đánh giá mức đủ/liên quan của căn cứ
-vẫn dựa vào Gemini, chưa thay thế Legal Validator về hiệu lực/xung đột pháp luật.
+Kiểm tra code bảo đảm nguồn và nguyên văn của phần trích dẫn. Phần giải thích
+`answer` do LLM viết và **chưa được kiểm chứng** (ví dụ có thể chứa con số không
+có trong trích đoạn); đánh giá mức đủ/liên quan của căn cứ vẫn dựa vào LLM, chưa
+thay thế Legal Validator về hiệu lực/xung đột pháp luật.
 Không suy ra tên văn bản chính thức từ tên file; nếu `doc_name` hiện là số hiệu
 hoặc tên file, citation sẽ giữ đúng giá trị metadata đó.
 
-Thiếu context/citation, Gemini báo thiếu căn cứ hoặc đầu ra không hợp lệ thì trả:
+Thiếu context/citation hoặc đầu ra không hợp lệ thì trả:
 “Không tìm thấy đủ thông tin trong dữ liệu để trả lời câu hỏi này.”
+LLM báo thiếu căn cứ thì trả phần `answer` của LLM, không kèm citation.
 Chitchat trả lời chào cố định. `legal_tool` thông báo cần Rule Engine; pipeline
 chưa thực thi tính toán hoặc quyết định kết quả pháp lý.
 
-Xem query, route, Top 20, Top 5, chunk đã gửi Gemini, chunk bị loại vì thiếu
+Xem query, route, Top 20, Top 5, chunk đã gửi LLM, chunk bị loại vì thiếu
 metadata, câu trả lời và citation:
 
 ```powershell
@@ -54,14 +57,12 @@ python -m rag.pipeline "Câu hỏi của bạn" --collection legal_chunks --json
 ```
 
 Các filter `--domain`, `--doc-type`, `--year`, `--status` giống CLI retrieval.
-`--domain` là filter chủ động do người dùng chọn. Chạy chatbot Flask/các script
-prototype cũ chưa sử dụng pipeline này.
+`--domain` là filter chủ động do người dùng chọn.
 
 Kiểm tra offline (không gửi dữ liệu, không tải model):
 
 ```powershell
 python -m unittest discover -s tests -p test_rag.py -v
-python -m unittest discover -s tests -p test_gemini.py -v
 ```
 
-Adapter sử dụng [structured outputs của Gemini](https://ai.google.dev/gemini-api/docs/structured-output).
+Adapter dùng [structured outputs (JSON schema) của Groq](https://console.groq.com/docs/structured-outputs).
