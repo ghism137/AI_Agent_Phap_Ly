@@ -9,13 +9,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from ingestion.chunker import default_data_root
 from ingestion.cleaner import clean_text
 from ingestion.legal_parser import parse_structure, to_chunk_records
 from ingestion.loader import LegalDocument, discover_documents, load_document
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = PROJECT_ROOT / "DATA"
+DATA_ROOT = default_data_root(PROJECT_ROOT)
 
 
 class LegalParserTests(unittest.TestCase):

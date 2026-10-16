@@ -31,7 +31,8 @@ class RagTests(unittest.TestCase):
         self.router.route.return_value = {"intent": "legal_question", "domain": None, "confidence": 0.2}
         self.retriever.search.return_value = ([chunk()], [chunk()])
         self.llm.generate.return_value = {
-            "sufficient": True, "evidence": [{"chunk_id": "c1", "quote": chunk()["content"]}],
+            "sufficient": True, "answer": "Giải thích thử nghiệm.",
+            "evidence": [{"chunk_id": "c1", "quote": chunk()["content"]}],
         }
         self.pipeline = RagPipeline(self.router, self.retriever, self.llm)
 
@@ -63,7 +64,8 @@ class RagTests(unittest.TestCase):
             context = json.loads(prompt)["retrieved_context"]
             self.assertEqual([item["chunk_id"] for item in context], [f"c{i}" for i in range(19, 14, -1)])
             self.assertIn("retrieved_context", kwargs["system_instruction"])
-            return {"sufficient": True, "evidence": [{"chunk_id": "c19", "quote": context[0]["content"]}]}
+            return {"sufficient": True, "answer": "Giải thích thử nghiệm.",
+                    "evidence": [{"chunk_id": "c19", "quote": context[0]["content"]}]}
         self.router.route.side_effect = route
         self.llm.generate.side_effect = generate
         store = SimpleNamespace(collection_name="test", client=SimpleNamespace(query_points=query_points))
@@ -96,18 +98,24 @@ class RagTests(unittest.TestCase):
         self.llm.generate.assert_not_called()
 
     def test_model_declares_context_insufficient(self):
-        self.llm.generate.return_value = {"sufficient": False, "evidence": []}
+        self.llm.generate.return_value = {"sufficient": False, "answer": "Chưa đủ căn cứ.", "evidence": []}
         result = self.pipeline.answer("question")
-        self.assertEqual(result["answer"], INSUFFICIENT)
+        self.assertEqual(result["answer"], "Chưa đủ căn cứ.")
+        self.assertEqual(result["status"], "insufficient_context")
         self.assertEqual(result["citations"], [])
 
     def test_invented_source_or_modified_quote_fails_closed(self):
+        # Each case carries a valid "answer" so it reaches the evidence check it targets.
+        ok = {"sufficient": True, "answer": "Trả lời."}
         cases = [None, "bad json", {},
-                 {"sufficient": True, "evidence": []},
-                 {"sufficient": True, "evidence": [{"chunk_id": "outside-top-five", "quote": chunk()["content"]}]},
-                 {"sufficient": True, "evidence": [{"chunk_id": "c1", "quote": "Nội dung bị sửa"}]},
-                 {"sufficient": True, "evidence": [{"chunk_id": "c1", "quote": " "}]},
-                 {"sufficient": True, "evidence": [{"chunk_id": "c1", "quote": chunk()["content"], "article": "Điều 999"}]},
+                 {"sufficient": True, "evidence": [{"chunk_id": "c1", "quote": chunk()["content"]}]},
+                 {**ok, "evidence": []},
+                 {**ok, "evidence": [{"chunk_id": "outside-top-five", "quote": chunk()["content"]}]},
+                 {**ok, "evidence": [{"chunk_id": "c1", "quote": "Nội dung bị sửa"}]},
+                 {**ok, "evidence": [{"chunk_id": "c1", "quote": " "}]},
+                 {**ok, "evidence": [{"chunk_id": "c1", "quote": chunk()["content"], "article": "Điều 999"}]},
+                 {**ok, "answer": " ", "evidence": [{"chunk_id": "c1", "quote": chunk()["content"]}]},
+                 {"sufficient": False, "answer": "Không đủ.", "evidence": [{"chunk_id": "c1", "quote": chunk()["content"]}]},
                  {"sufficient": True, "evidence": [], "answer": "citation do model bịa"}]
         for response in cases:
             with self.subTest(response=response):

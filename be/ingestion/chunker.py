@@ -13,11 +13,13 @@ from .loader import discover_documents, load_document
 
 
 def default_data_root(project_root: Path) -> Path:
-    for name in ("VBPLdatafull", "DATA"):
-        candidate = project_root / name
-        if candidate.is_dir():
-            return candidate
-    raise FileNotFoundError("Could not find VBPLdatafull/ or DATA/ under project root")
+    # Code lives in be/ while DATA/ stays at the repository root, so check both.
+    for base in (project_root, project_root.parent):
+        for name in ("VBPLdatafull", "DATA"):
+            candidate = base / name
+            if candidate.is_dir():
+                return candidate
+    raise FileNotFoundError("Could not find VBPLdatafull/ or DATA/ under the project or repository root")
 
 
 def build_chunks(data_root: Path, limit: int | None = None) -> tuple[list[dict[str, object]], list[str]]:

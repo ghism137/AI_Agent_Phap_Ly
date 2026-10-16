@@ -9,3 +9,4 @@ qdrant-client
 groq
 fastapi
 uvicorn
+python-docx
