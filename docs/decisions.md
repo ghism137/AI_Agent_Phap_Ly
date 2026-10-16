@@ -1,0 +1,58 @@
+# Quyết định của chủ dự án
+
+Ghi lại các quyết định đã chốt để các phiên làm việc sau không phải hỏi lại.
+Kế hoạch tổng thể: `agent_plan.md`. Quy tắc chung: `AGENTS.md` (luôn ưu tiên).
+
+## 2026-10-16 — Trước Pha 0
+
+### D1. LLM chính thức là Groq
+- Code chạy Groq (`be/llm/groq.py`), nên coi Groq là chính thức.
+- Xóa `tests/test_gemini.py` mồ côi, không khôi phục `llm/gemini.py`.
+- AGENTS.md và `rag/README.md` được cập nhật trong một commit chỉ sửa tài liệu, để chủ dự án duyệt.
+
+### D2. Sửa `test_rag` bằng cách cập nhật test, giữ nguyên hành vi
+- Mock thiếu trường `answer` (schema đổi ở commit `b727c2d`). Thêm vào mock, không đổi `render_answer`.
+- Phần `answer` do LLM viết hiện chưa được kiểm chứng. Lỗi "120 ngày" (con số không có trong trích đoạn)
+  được đưa vào bộ câu hỏi vàng (ca `L04`) như một ca **đã biết là sai ở baseline**, không giấu khỏi số liệu.
+  **Pha 3 phải làm ca này chuyển sang đạt.**
+
+### D3. Bộ câu hỏi vàng chạy với dịch vụ thật, có điều kiện
+- Chỉ dùng câu hỏi mẫu tự soạn, không dùng dữ liệu người dùng thật.
+- Chạy baseline đầy đủ **một lần**, lưu kết quả vào file để so sánh.
+- Có retry/backoff khi chạm giới hạn Groq; temperature thấp nhất có thể (hiện là 0).
+- Có chế độ chạy tập con (`--ids`, `--category`) để kiểm tra nhanh khi phát triển.
+- Báo cáo số lần gọi API đã dùng.
+
+### D4. Trợ cấp thôi việc / mất việc, bảo hiểm, phép năm
+**Pha 2 (làm ngay):**
+- Bỏ mọi giá trị mặc định ngầm. `years_with_employer` của phép năm thành tham số bắt buộc, thiếu thì hỏi lại.
+- Dữ kiện **thực tế** (thâm niên, lương, loại hợp đồng, lý do chấm dứt chọn từ danh sách đóng):
+  agent hỏi thẳng người dùng.
+- Không hỏi người dùng **kết luận pháp lý** ("bạn có được trợ cấp không?") và không để LLM tự quyết `eligible`.
+- Khi chưa có rule xác định điều kiện hưởng: tool trả kết quả **có điều kiện** — số tiền "nếu đủ điều kiện
+  theo Điều 46/47", `eligible` ở trạng thái chưa xác định; câu trả lời nói rõ điều đó, trích căn cứ từ RAG,
+  không khẳng định đã được hưởng.
+- Tỷ lệ đóng bảo hiểm: không bắt người dùng nhập. Đưa vào bảng cấu hình có nguồn luật và ngày hiệu lực,
+  chờ xác nhận ở Pha 2b.
+
+**Pha 2b (tách riêng, trước khi viết code):**
+- Rule xác định `eligible` (ánh xạ lý do chấm dứt → điều kiện hưởng) và bảng tỷ lệ bảo hiểm:
+  chỉ liệt kê đề xuất kèm Điều/Khoản căn cứ để chủ dự án duyệt. **Chưa duyệt thì không viết rule.**
+
+### D5. Quy trình Git
+- Mỗi pha một nhánh tách từ `mainV3` (`phase-0`, `phase-1`, ...).
+- Được push **nhánh** lên remote `dacs` (https://github.com/tupeueong/Dacs) để duyệt.
+- Không push thẳng vào `mainV3`, không force push, không tự merge.
+- Trước khi push: kiểm tra `.gitignore`, bảo đảm không có `.env`, khóa API hay dữ liệu người dùng trong commit.
+
+### D6. Tách `rag/prompt.py` (đang 452 dòng, vượt giới hạn 300)
+- Chỉ tách `SYSTEM_INSTRUCTION` ra file riêng **khi pha đó thật sự phải sửa prompt**.
+- Làm thành một commit refactor thuần, không đổi nội dung, kèm test chứng minh chuỗi prompt giống hệt trước.
+- Thay đổi hành vi làm ở commit khác. Pha không cần sửa `prompt.py` thì không đụng vào.
+
+## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
+Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
+nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:
+- `status == "tool_result"` kèm `tool_call = {"name": "<lĩnh_vực>.<tool>", "inputs": {...}, "output": <kết quả rule>}`.
+- `status == "need_more_info"` kèm `missing = [<tên tham số>, ...]` (lý do chấm dứt: `termination_reason`).
+- Pha 1: `RagPipeline.answer` nhận tham số `history`; script tự truyền khi chữ ký hàm có tham số này.
