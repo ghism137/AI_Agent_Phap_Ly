@@ -26,6 +26,8 @@ Nhiệm vụ:
      Người dùng không nói rõ thì để null. Không lấy từ câu đã viết lại, không tự viết.
    - "choice": chỉ với dữ kiện dạng lựa chọn; chọn mã khớp với "text"; không rõ thì null.
 3. Dữ kiện của công cụ khác và dữ kiện không được nói tới: null.
+4. Người dùng kể trường hợp của mình và hỏi mình được hưởng gì, được bao nhiêu (ví dụ khi nghỉ việc, bị cho thôi việc)
+   thì vẫn chọn công cụ gần nhất để hệ thống hỏi thêm dữ kiện; không chọn "none" chỉ vì thiếu dữ kiện.
 Lưu ý: "average_salary" chỉ điền khi người dùng nói rõ đó là lương bình quân 06 tháng liền kề; con số "lương" chung
 chung thì để null. Không tự đặt lý do chấm dứt hợp đồng, loại ngày, loại công việc hay việc có thỏa thuận hay không."""
 
@@ -108,6 +110,7 @@ def route_tool(question: str, user_texts: list[str], llm: Any) -> dict:
         if not problems:
             break
         feedback = ("\n\nLần trước có lỗi: " + "; ".join(problems)
-                    + ". Mỗi 'text' phải là cụm từ chép nguyên văn từ tin nhắn người dùng và chỉ chứa một con số.")
+                    + ". Mỗi 'text' phải là cụm từ chép nguyên văn từ tin nhắn người dùng, chỉ chứa một con số, và"
+                    " phải thể hiện đúng 'choice' đã chọn; người dùng không nói rõ thì để null.")
     return {"tool": tool, "facts": facts, "problems": problems, "attempts": attempts, "error": error,
             "latency_s": round(time.perf_counter() - started, 2)}

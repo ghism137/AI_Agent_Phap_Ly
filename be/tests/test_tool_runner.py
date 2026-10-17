@@ -92,7 +92,7 @@ class RunToolTests(unittest.TestCase):
 
     def test_late_payment_paths(self):
         q = ("Tôi cho vay 10.000.000 đồng không lấy lãi, bên vay chậm trả 30 ngày, "
-             "hai bên không thỏa thuận lãi suất chậm trả. Lãi 25%. Có lãi 12%.")
+             "hai bên không thỏa thuận lãi suất chậm trả. Thỏa thuận lãi suất chậm trả 25%. Có lãi 12%.")
         common = facts(principal="10.000.000 đồng", overdue_days="30 ngày",
                        rate_agreed=("không thỏa thuận lãi suất chậm trả", "no"))
         free = run_tool("dan_su.late_payment", {**common, **facts(debt_type=("không lấy lãi", "interest_free_loan"))}, [q])
@@ -107,7 +107,7 @@ class RunToolTests(unittest.TestCase):
         loan = run_tool("dan_su.late_payment", {**common, **facts(debt_type=("Có lãi 12%", "interest_bearing_loan"))}, [q])
         self.assertEqual(loan["reason"], "interest_bearing_loan")
         capped = run_tool("dan_su.late_payment", {**common, **facts(debt_type=("không lấy lãi", "interest_free_loan"),
-                          rate_agreed=("Lãi 25%", "yes"), annual_rate="25%")}, [q])
+                          rate_agreed=("Thỏa thuận lãi suất chậm trả 25%", "yes"), annual_rate="25%")}, [q])
         self.assertEqual(capped["reason"], "rate_above_cap")
         message = render_outcome(capped)
         self.assertIn("25%/năm", message)
@@ -115,13 +115,27 @@ class RunToolTests(unittest.TestCase):
         self.assertNotIn("0.2", message)
 
     def test_deposit_with_its_own_agreement_is_not_computed(self):
-        q = "Tôi đặt cọc 50.000.000 đồng, bên nhận đặt cọc từ chối bán, hai bên có thỏa thuận phạt cọc riêng."
+        q = ("Tôi đặt cọc 50.000.000 đồng, bên nhận đặt cọc từ chối bán, hai bên có thỏa thuận phạt cọc riêng. "
+             "Hoặc: không có thỏa thuận riêng.")
         f = facts(deposit_amount="50.000.000 đồng", outcome=("bên nhận đặt cọc từ chối bán", "recipient_breached"))
         self.assertEqual(run_tool("dan_su.deposit", f, [q])["missing"], ["custom_agreement"])
         agreed = run_tool("dan_su.deposit", {**f, **facts(custom_agreement=("có thỏa thuận phạt cọc riêng", "yes"))}, [q])
         self.assertEqual(agreed["reason"], "custom_agreement")
-        none = run_tool("dan_su.deposit", {**f, **facts(custom_agreement=("bên nhận đặt cọc", "no"))}, [q])
+        none = run_tool("dan_su.deposit", {**f, **facts(custom_agreement=("không có thỏa thuận riêng", "no"))}, [q])
         self.assertEqual(none["tool_call"]["output"]["result"]["amount_due_to_depositor"], "100000000")
+
+    def test_a_choice_needs_words_that_support_it(self):
+        q = "Tôi cho vay 10.000.000 đồng, bên vay chậm trả 30 ngày, hai bên không thỏa thuận lãi suất chậm trả."
+        common = facts(principal="10.000.000 đồng", overdue_days="30 ngày",
+                       rate_agreed=("không thỏa thuận lãi suất chậm trả", "no"))
+        for text, choice in (("cho vay 10.000.000 đồng", "interest_bearing_loan"),
+                             ("không thỏa thuận lãi suất chậm trả", "interest_free_loan"),
+                             ("không thỏa thuận lãi suất chậm trả", "interest_bearing_loan")):
+            outcome = run_tool("dan_su.late_payment", {**common, **facts(debt_type=(text, choice))}, [q])
+            self.assertEqual((outcome["status"], outcome["missing"]), ("need_more_info", ["debt_type"]), (text, choice))
+        lie = run_tool("dan_su.late_payment", {**common, **facts(debt_type=("không thỏa thuận", "not_a_loan"),
+                                                                    rate_agreed=("hai bên", "no"))}, [q])
+        self.assertIn("rate_agreed", lie["missing"])
 
     def test_insurance_without_an_approved_rate_table(self):
         outcome = run_tool("lao_dong.insurance", facts(contribution_base="10 triệu"), ["lương đóng 10 triệu"])

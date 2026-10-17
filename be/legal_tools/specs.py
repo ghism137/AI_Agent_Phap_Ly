@@ -40,6 +40,9 @@ TERMINATION_REASONS = {
     "khoan_13": "Thử việc không đạt yêu cầu hoặc một bên hủy bỏ thỏa thuận thử việc",
 }
 
+# Choice -> (regex the user's words must match, substring that must be absent). "no" needs a negation word.
+NEGATION_EVIDENCE = {"yes": (r"thỏa thuận", r"không|chưa"), "no": (r"\b(không|chưa)\b", None)}
+
 AVERAGE_SALARY = ("Tiền lương bình quân của 06 tháng liền kề theo hợp đồng lao động trước khi bạn thôi việc/mất việc "
                   "là bao nhiêu (VND)?")
 BENEFIT_PARAMS = {
@@ -106,8 +109,12 @@ TOOL_SPECS: dict[str, dict] = {
                 "interest_bearing_loan": "khoản vay có thỏa thuận lãi",
                 "interest_free_loan": "khoản vay không có lãi",
                 "not_a_loan": "nghĩa vụ trả tiền khác, không phải khoản vay"},
+                # "cho vay" or "lãi chậm trả" alone says nothing about loan interest (seen on C02/M03)
+                "evidence": {"interest_bearing_loan": (r"(?<!không )(có lãi|lấy lãi|tính lãi)|lãi suất (vay |cho vay )?\d"
+                                                       r"|\d\s*%", "chậm trả"),
+                             "interest_free_loan": (r"không (có |lấy |tính )?lãi\b(?! suất)", None)},
                 "ask": "Đây có phải khoản vay không, và khoản vay có thỏa thuận lãi không?"},
-            "rate_agreed": {"kind": "flag", "fact_only": True,
+            "rate_agreed": {"kind": "flag", "fact_only": True, "evidence": NEGATION_EVIDENCE,
                             "ask": "Hai bên có thỏa thuận lãi suất cho việc chậm trả không?"},
             "annual_rate": {"kind": "rate", "unit": "%/năm", "required_if": ("rate_agreed", True),
                             "ask": "Lãi suất chậm trả hai bên đã thỏa thuận là bao nhiêu %/năm?"},
@@ -122,7 +129,7 @@ TOOL_SPECS: dict[str, dict] = {
                 "depositor_breached": "bên đặt cọc từ chối giao kết, thực hiện hợp đồng",
                 "recipient_breached": "bên nhận đặt cọc từ chối giao kết, thực hiện hợp đồng"},
                 "ask": "Hợp đồng đã được giao kết, thực hiện; hay bên đặt cọc từ chối; hay bên nhận đặt cọc từ chối giao kết, thực hiện hợp đồng?"},
-            "custom_agreement": {"kind": "flag", "fact_only": True,
+            "custom_agreement": {"kind": "flag", "fact_only": True, "evidence": NEGATION_EVIDENCE,
                                  "ask": "Hai bên có thỏa thuận riêng về xử lý tiền cọc không?"},
         },
     },

@@ -96,6 +96,10 @@ def parse_fact(spec: dict, raw: dict | None, user_texts: list[str]) -> Any:
         allowed = ("yes", "no") if kind == "flag" else tuple(spec["choices"])
         if choice not in allowed:
             return "missing" if choice is None else "ambiguous"
+        must, must_not = spec.get("evidence", {}).get(choice, (None, None))
+        lowered = normalize(text)
+        if (must and not re.search(must, lowered)) or (must_not and re.search(must_not, lowered)):
+            return "ungrounded"  # the quoted words do not support this choice
         return choice == "yes" if kind == "flag" else choice
     if kind == "rate":
         return parse_rate(text)
