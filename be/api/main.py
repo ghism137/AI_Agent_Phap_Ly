@@ -52,12 +52,12 @@ def get_pipeline() -> Any:
         if "pipeline" not in _state:
             from embeddings.bge_m3 import BgeM3Embedder
             from embeddings.bge_reranker import CrossEncoderReranker
-            from llm.groq import GroqClient
+            from llm.openai_compat import OpenAICompatClient
             from rag.pipeline import RagPipeline
             from retrieval.retriever import RerankingRetriever, Retriever
             from router.semantic_router import SemanticRouter
 
-            llm = GroqClient()  # fail on a missing key before loading models
+            llm = OpenAICompatClient()  # fail on a missing key before loading models
             embedder = BgeM3Embedder()
             retriever = RerankingRetriever(Retriever(embedder, get_store()), CrossEncoderReranker())
             _state["pipeline"] = RagPipeline(SemanticRouter(embedder), retriever, llm)
@@ -111,7 +111,7 @@ def index_info() -> dict[str, Any]:
         "distance_metric": str(getattr(vectors.distance, "value", vectors.distance)).lower(),
         "embedding_model": EMBEDDING_MODEL,
         "rerank_model": RERANK_MODEL,
-        "generator_model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+        "generator_model": os.getenv("MODEL", "unknown"),
         "retrieval_accuracy": "Chưa đánh giá",
     }
 
@@ -123,7 +123,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
             result = get_pipeline().answer(req.message, history=req.history)
     except ValueError as exc:  # empty question, missing .env / GROQ_API_KEY
         raise _error(400, str(exc)) from None
-    except RuntimeError as exc:  # Groq failure (details already logged by GroqClient)
+    except RuntimeError as exc:  # LLM request failed
         raise _error(502, str(exc)) from None
     except Exception:
         logger.exception("chat failed")

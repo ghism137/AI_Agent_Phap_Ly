@@ -43,7 +43,7 @@ class RagPipeline:
 def main(argv: list[str] | None = None) -> int:
     from embeddings.bge_m3 import BgeM3Embedder
     from embeddings.bge_reranker import CrossEncoderReranker
-    from llm.groq import GroqClient
+    from llm.openai_compat import OpenAICompatClient
     from retrieval.qdrant_store import QdrantStore
     from retrieval.retriever import RerankingRetriever, Retriever
     from router.semantic_router import DOMAINS, SemanticRouter
@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     llm = store = None
     try:
         reflect_question(question)
-        llm = GroqClient()  # Fail early on missing .env, before loading embedding models.
+        llm = OpenAICompatClient()  # Fail early on missing .env, before loading embedding models.
         embedder = BgeM3Embedder()
         store = QdrantStore(collection_name=args.collection)
         retriever = RerankingRetriever(Retriever(embedder, store), CrossEncoderReranker())

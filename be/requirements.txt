@@ -10,3 +10,4 @@ groq
 fastapi
 uvicorn
 python-docx
+httpx
