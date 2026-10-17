@@ -22,7 +22,8 @@ class FakeHttp:
         if self.error:
             raise self.error
         return SimpleNamespace(raise_for_status=lambda: None,
-                               json=lambda: {"choices": [{"message": {"content": self.content}}]})
+                               json=lambda: {"choices": [{"message": {"content": self.content}}],
+                                             "usage": {"prompt_tokens": 7, "completion_tokens": 3}})
 
 
 class OpenAICompatTests(unittest.TestCase):
@@ -53,6 +54,10 @@ class OpenAICompatTests(unittest.TestCase):
         self.assertEqual((body["model"], body["temperature"]), ("test-model", 0))
         self.assertEqual(body["response_format"]["json_schema"]["schema"], schema)
         self.assertTrue(body["response_format"]["json_schema"]["strict"])
+        self.assertNotIn("reasoning_effort", body)
+        client.generate("p", system_instruction="s", schema=schema, reasoning_effort="none")
+        self.assertEqual(client._client.calls[1][1]["reasoning_effort"], "none")
+        self.assertEqual(client.usage, {"prompt_tokens": 14, "completion_tokens": 6})
 
     def test_errors_do_not_leak_the_key_and_bad_json_is_none(self):
         client = OpenAICompatClient(self.env)

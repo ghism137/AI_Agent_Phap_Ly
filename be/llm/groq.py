@@ -51,6 +51,7 @@ class GroqClient:
         *,
         system_instruction: str,
         schema: dict,
+        reasoning_effort: str | None = None,  # ignored: "low" below is already gpt-oss's lowest level
     ) -> Any:
 
         from groq import Groq

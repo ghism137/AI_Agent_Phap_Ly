@@ -26,8 +26,10 @@ class OpenAICompatClient:
         self.model = settings["MODEL"]
         self._timeout = timeout
         self._client = None
+        self.usage = {"prompt_tokens": 0, "completion_tokens": 0}  # running totals, reported by eval
 
-    def generate(self, prompt: str, *, system_instruction: str, schema: dict) -> Any:
+    def generate(self, prompt: str, *, system_instruction: str, schema: dict,
+                 reasoning_effort: str | None = None) -> Any:
         import httpx
 
         body = {
@@ -37,13 +39,18 @@ class OpenAICompatClient:
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "legal_rag_response", "strict": True, "schema": schema}},
         }
+        if reasoning_effort:  # endpoint accepts none|low|medium|high|xhigh|max (probed 2026-10-17)
+            body["reasoning_effort"] = reasoning_effort
         try:
             if self._client is None:
                 self._client = httpx.Client(timeout=self._timeout,
                                             headers={"Authorization": f"Bearer {self._api_key}"})
             response = self._client.post(f"{self._base_url}/chat/completions", json=body)
             response.raise_for_status()
-            content = response.json()["choices"][0]["message"]["content"]
+            data = response.json()
+            for key in self.usage:
+                self.usage[key] += int((data.get("usage") or {}).get(key) or 0)
+            content = data["choices"][0]["message"]["content"]
         except Exception as exc:  # never let the key or the request body reach logs
             status = getattr(getattr(exc, "response", None), "status_code", None)
             raise RuntimeError(f"LLM request failed ({type(exc).__name__}, status {status}).") from None
