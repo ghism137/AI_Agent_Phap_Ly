@@ -61,7 +61,7 @@ class RunToolTests(unittest.TestCase):
         self.assertEqual(call["inputs"], {"hourly_wage": "100000", "hours": "2", "day_type": "weekday", "night": False})
         text = render_outcome(outcome)
         self.assertIn("300.000 đồng", text)
-        self.assertIn("Điều 98", text)
+        self.assertEqual(text.count("Điều 98"), 1)
 
     def test_missing_facts_are_asked_together_once(self):
         outcome = run_tool("lao_dong.overtime", {}, ["Tính tiền làm thêm giờ cho tôi."])

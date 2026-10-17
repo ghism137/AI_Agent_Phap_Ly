@@ -27,9 +27,10 @@ def number(value: str) -> str:
 
 def bases_text(bases: list[dict]) -> str:
     lines = []
+    specific = {(b["document"], b["article"]) for b in bases if b and b.get("clause")}
     for b in bases:
-        if not b:
-            continue
+        if not b or (not b.get("clause") and (b["document"], b["article"]) in specific):
+            continue  # e.g. the overtime rule lists "Điều 98" without a clause when night work does not apply
         where = " ".join(x for x in (b.get("point"), b.get("clause"), b.get("article")) if x)
         line = f"- {where}, {b['document']} (nguồn: {b['source']})"
         if line not in lines:
