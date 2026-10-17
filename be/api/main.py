@@ -56,11 +56,12 @@ def get_pipeline() -> Any:
             from rag.pipeline import RagPipeline
             from retrieval.retriever import RerankingRetriever, Retriever
             from router.semantic_router import SemanticRouter
+            from router.tool_router import route_tool
 
             llm = OpenAICompatClient()  # fail on a missing key before loading models
             embedder = BgeM3Embedder()
             retriever = RerankingRetriever(Retriever(embedder, get_store()), CrossEncoderReranker())
-            _state["pipeline"] = RagPipeline(SemanticRouter(embedder), retriever, llm)
+            _state["pipeline"] = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
         return _state["pipeline"]
 
 

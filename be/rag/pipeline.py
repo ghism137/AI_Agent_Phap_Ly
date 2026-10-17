@@ -1,4 +1,4 @@
-"""Reflection (+ follow-up rewrite) -> routing -> Qdrant Top 20 -> rerank Top 5 -> grounded LLM answer."""
+"""Reflection (+ follow-up rewrite) -> routing -> [tool router -> rule] -> Qdrant Top 20 -> rerank Top 5 -> grounded LLM answer."""
 
 from __future__ import annotations
 
@@ -7,13 +7,29 @@ import json
 import sys
 from typing import Any
 
+from legal_tools.render import render_outcome
+from legal_tools.runner import run_tool
 from rag.prompt import INSUFFICIENT, RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, build_prompt, render_answer
-from rag.reflection import reflect_question, retrieve_with_reflection, rewrite_followup
+from rag.reflection import clean_history, reflect_question, retrieve_with_reflection, rewrite_followup
 
 
 class RagPipeline:
-    def __init__(self, router: Any, retriever: Any, llm: Any) -> None:
-        self.router, self.retriever, self.llm = router, retriever, llm
+    def __init__(self, router: Any, retriever: Any, llm: Any, tool_router: Any = None) -> None:
+        self.router, self.retriever, self.llm, self.tool_router = router, retriever, llm, tool_router
+
+    def answer_with_tool(self, query: str, question: str, history: Any, base: dict) -> dict[str, Any] | None:
+        """Decision D7: every legal question may need a rule; None means 'no tool', continue with RAG."""
+        user_texts = [m["content"] for m in clean_history(history) if m["role"] == "user"] + [question]
+        route = self.tool_router(query, user_texts, self.llm)
+        base["tool_route"] = {k: route[k] for k in ("tool", "attempts", "problems", "error", "latency_s")}
+        if not route["tool"]:
+            return None
+        outcome = run_tool(route["tool"], route["facts"], user_texts)
+        answer = render_outcome(outcome)
+        tool_call = outcome.get("tool_call") or {"name": outcome["tool"], "inputs": outcome.get("facts", {}),
+                                                 "output": None}
+        return {**base, "answer": answer, "citations": [], "status": outcome["status"], "tool_call": tool_call,
+                "missing": outcome.get("missing", []), "decline_reason": outcome.get("reason")}
 
     def answer(self, question: str, history: list[dict[str, Any]] | None = None, **filters: Any) -> dict[str, Any]:
         rewrite = rewrite_followup(reflect_question(question), history, self.llm)
@@ -23,7 +39,11 @@ class RagPipeline:
         if retrieved["route"]["intent"] == "chitchat":
             return {**base, "answer": "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?",
                     "citations": [], "status": "chitchat"}
-        if retrieved["route"]["intent"] == "legal_tool":
+        if self.tool_router is not None:
+            tool_answer = self.answer_with_tool(query, reflect_question(question), history, base)
+            if tool_answer is not None:
+                return tool_answer
+        elif retrieved["route"]["intent"] == "legal_tool":
             return {**base, "answer": INSUFFICIENT + " Yêu cầu này cần Rule Engine để tính hoặc xác định kết quả; module đó chưa được tích hợp.",
                     "citations": [], "status": "requires_rule_engine"}
         prompt, sources = build_prompt(query, retrieved["top_5_after_rerank"])
@@ -47,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     from retrieval.qdrant_store import QdrantStore
     from retrieval.retriever import RerankingRetriever, Retriever
     from router.semantic_router import DOMAINS, SemanticRouter
+    from router.tool_router import route_tool
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question", nargs="?")
@@ -65,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         embedder = BgeM3Embedder()
         store = QdrantStore(collection_name=args.collection)
         retriever = RerankingRetriever(Retriever(embedder, store), CrossEncoderReranker())
-        result = RagPipeline(SemanticRouter(embedder), retriever, llm).answer(
+        result = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool).answer(
             question, domain=args.domain, doc_type=args.doc_type, year=args.year, status=args.status,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else result["answer"])
