@@ -86,7 +86,8 @@ class RewriteTests(unittest.TestCase):
     def test_llm_error_or_bad_output_falls_back(self):
         llm = Mock()
         for effect in (RuntimeError("Groq down"), None, {"rewritten": "x"}, {"standalone": "no", "rewritten": "x"},
-                       {"standalone": False, "rewritten": "  "}):
+                       {"standalone": False, "rewritten": "  "},
+                       {"standalone": False, "rewritten": FOLLOW_UP}):  # "needs context" but nothing added
             with self.subTest(effect=effect):
                 if isinstance(effect, Exception):
                     llm.generate.side_effect, llm.generate.return_value = effect, None
