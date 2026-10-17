@@ -12,7 +12,7 @@ RULE_VERSION = "2026.1"
 BASE_DAYS = {"normal": 12, "hazardous": 14, "especially_hazardous": 16}
 
 
-def calculate(worked_months: Any, category: str, years_with_employer: Any = 0) -> dict[str, Any]:
+def calculate(worked_months: Any, category: str, years_with_employer: Any) -> dict[str, Any]:
     """Return prorated annual leave days and seniority additions without rounding them."""
     if category not in BASE_DAYS:
         raise ValueError(f"category must be one of: {', '.join(BASE_DAYS)}.")

@@ -28,6 +28,12 @@ class LabourToolTests(unittest.TestCase):
         output = leave(worked_months=6, category="normal", years_with_employer=10)
         self.assertEqual(output["result"]["days"], "8")
 
+    def test_no_implicit_defaults_for_seniority_or_night(self):
+        with self.assertRaises(TypeError):
+            leave(worked_months=12, category="normal")
+        with self.assertRaises(TypeError):
+            overtime(hourly_wage="100000", hours=2, day_type="weekday")
+
     def test_insurance_rate_is_not_inferred(self):
         with self.assertRaises(TypeError):
             insurance(contribution_base="10000000")
