@@ -131,6 +131,27 @@ Cách chạy và vận hành: `docs/run.md`.
   Lỗi còn lại không thuộc bước viết lại: LLM tự đặt ví dụ số tiền trong phần giải thích (FU01),
   `invalid_grounding` khi một trích đoạn lệch (FU08) — chuyển sang Pha 3.
 
+## 2026-10-17 — Duyệt Pha 2
+
+### D15. Tool calling với Rule Engine
+- Git: không push gì (kể cả tag) cho tới khi xong 7 pha. Tag ở máy `stable-before-agent` = `d2a8d36`.
+  Nhánh `phase-2` tách từ `phase-1`, mỗi bước một commit.
+- Không sửa công thức rule trong Pha 2. Các lệch đã tìm (`docs/phase2_rule_audit.md`) được tool **chặn** kèm căn cứ
+  và đưa vào `docs/phase2b_backlog.md`: tăng ca ban đêm (NĐ 145 Điều 57), phép năm < 12 tháng có thâm niên ≥ 5 năm
+  (NĐ 145 Điều 66 K1), vay có lãi (BLDS Điều 466 K5), bảo hiểm (chưa có bảng tỷ lệ).
+- Bỏ mặc định ngầm: `years_with_employer`, `night` bắt buộc; `annual_rate` chỉ dùng khi người dùng nói có thỏa thuận.
+- Lãi chậm trả: hỏi khoản vay có lãi không và có thỏa thuận lãi suất không. Lãi suất "15%"/"15" được code chuẩn hóa
+  thành 0.15; "0.15" hoặc lãi theo tháng là mơ hồ, phải hỏi lại. Vượt trần: cảnh báo bằng %/năm, không tính.
+  Ghi "quy ước 365 ngày" trong kết quả. Thêm lựa chọn "không phải khoản vay" (Điều 357 áp dụng cho mọi nghĩa vụ trả tiền).
+- Đặt cọc: hỏi có thỏa thuận riêng không; có thì không tính, chỉ trả căn cứ Điều 328.
+- Trợ cấp thôi việc / mất việc: kết quả có điều kiện, `eligible` = chưa xác định; lý do chấm dứt là dữ kiện chọn từ
+  13 khoản Điều 34; lương phải là lương bình quân 06 tháng liền kề.
+- `tool_router` xét cả `legal_question` và `legal_tool`; LLM chỉ chọn tool và chép nguyên văn dữ kiện; code kiểm tra
+  và thử lại một lần khi LLM chép sai/mơ hồ; lỗi đơn vị/khoảng giá trị thì hỏi người dùng ngay.
+  `reasoning_effort` = `none` (mức thấp nhất endpoint nhận), temperature 0.
+- Câu trả lời của tool do code dựng (không gọi LLM để diễn giải), căn cứ lấy từ `legal_bases` của rule.
+- Bộ câu hỏi riêng `be/eval/golden_tools.json`; `golden.json` và cách chấm cũ giữ nguyên; thêm chỉ số `decline_correct`.
+
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
 nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:

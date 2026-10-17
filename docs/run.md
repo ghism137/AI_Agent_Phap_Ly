@@ -47,6 +47,10 @@ Mở http://localhost:5173. `fe/.env`: `VITE_USE_MOCK=false`, `VITE_API_URL=http
 ..\venv\Scripts\python.exe -m eval.run_eval --ids L04,F01 --out dev       # đánh giá tập con (gọi LLM)
 ..\venv\Scripts\python.exe -m eval.run_eval --out <tên> --compare baseline # đánh giá đầy đủ
 ..\venv\Scripts\python.exe -m eval.run_eval --rescore <tên>                # chấm lại offline
+..\venv\Scripts\python.exe -m eval.run_eval --golden golden_tools.json --out <tên>  # bộ câu tool (Pha 2)
+..\venv\Scripts\python.exe -m eval.keyword_filter_report <tên> [<tên> ...]  # so bộ lọc từ khóa với tool router
 ```
+
+Lưu ý: `--rescore` ghi đè file kết quả đã chọn; đừng chạy trên `baseline.json` (file đã commit) trừ khi muốn cập nhật nó.
 
 Đánh giá đầy đủ (30 câu) cần khoảng 26–31 lần gọi LLM; với Groq mất khoảng 45 phút, với `gpt-5.6-sol` dự kiến lâu hơn (khoảng 90–100 giây mỗi câu).

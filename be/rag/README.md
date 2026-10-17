@@ -33,6 +33,10 @@ Luồng thực thi:
    trong tin của người dùng; từ có nghĩa phải phủ ít nhất 75%. Không đạt hoặc LLM lỗi thì
    dùng nguyên văn "câu user trước + câu hiện tại". Không có history thì không gọi LLM.
 2. Router phân loại intent/domain. Confidence thấp không tự hard-filter domain.
+   Câu `legal_question`/`legal_tool` đi qua `router/tool_router.py`: LLM chọn một trong 7 tool hoặc "none" và chép
+   nguyên văn dữ kiện của người dùng; `legal_tools/runner.py` kiểm tra, chuẩn hóa số bằng code rồi gọi rule.
+   Kết quả: `tool_result` (số do rule tính), `need_more_info` (hỏi gộp các dữ kiện thiếu) hoặc `tool_declined`
+   (trường hợp chưa hỗ trợ, kèm căn cứ). Câu trả lời do code dựng (`legal_tools/render.py`). "none" thì đi tiếp RAG.
 3. Retriever lấy tối đa 20 chunk từ Qdrant; reranker chọn tối đa 5.
 4. Prompt Builder chọn các chunk có tên văn bản, Điều và nguồn trong Top 5.
 5. LLM trả JSON theo schema `{sufficient, answer, evidence}`: đánh giá đủ căn cứ,
@@ -50,8 +54,8 @@ hoặc tên file, citation sẽ giữ đúng giá trị metadata đó.
 Thiếu context/citation hoặc đầu ra không hợp lệ thì trả:
 “Không tìm thấy đủ thông tin trong dữ liệu để trả lời câu hỏi này.”
 LLM báo thiếu căn cứ thì trả phần `answer` của LLM, không kèm citation.
-Chitchat trả lời chào cố định. `legal_tool` thông báo cần Rule Engine; pipeline
-chưa thực thi tính toán hoặc quyết định kết quả pháp lý.
+Chitchat trả lời chào cố định. Tính toán do rule trong `rules/` thực hiện; trợ cấp
+thôi việc/mất việc chỉ trả số tiền "nếu đủ điều kiện", chưa quyết định điều kiện hưởng.
 
 Xem query, route, Top 20, Top 5, chunk đã gửi LLM, chunk bị loại vì thiếu
 metadata, câu trả lời và citation:
