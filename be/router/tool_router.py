@@ -21,7 +21,8 @@ Nhiệm vụ:
    CỦA CHÍNH HỌ, ví dụ "tính cho tôi...", "tôi được bao nhiêu tiền/ngày...", "tôi được những khoản gì" kèm hoàn cảnh.
    Chọn "none" khi người dùng hỏi quy định chung, kể cả khi câu có con số hoặc có vài dữ kiện:
    - mức, tỷ lệ luật quy định ("ít nhất bằng bao nhiêu phần trăm", "tối đa bao nhiêu ngày");
-   - cách tính hay cách xử lý nói chung ("được tính thế nào", "xử lý ra sao");
+   - cách tính hay cách xử lý nói chung ("được tính thế nào", "xử lý ra sao") khi người dùng KHÔNG đưa số liệu của
+     chính họ; nếu họ đưa số liệu của mình (ví dụ "tôi đặt cọc 20 triệu, tính tiền cọc thế nào") thì chọn công cụ;
    - có được hưởng hay không, điều kiện, khái niệm, thủ tục ("có được trợ cấp không", "là gì").
 2. Với công cụ đã chọn, điền "facts". Mỗi dữ kiện có:
    - "text": chép NGUYÊN VĂN cụm từ NGẮN NHẤT trong tin nhắn của NGƯỜI DÙNG thể hiện dữ kiện đó, gồm con số và
@@ -32,7 +33,8 @@ Nhiệm vụ:
 4. Khi đã đúng trường hợp ở mục 1 mà còn thiếu dữ kiện, vẫn chọn công cụ để hệ thống hỏi thêm; không chọn "none"
    chỉ vì thiếu dữ kiện.
 Lưu ý: "average_salary" chỉ điền khi người dùng nói rõ đó là lương bình quân 06 tháng liền kề; con số "lương" chung
-chung thì để null. Không tự đặt lý do chấm dứt hợp đồng, loại ngày, loại công việc hay việc có thỏa thuận hay không."""
+chung thì để null. "debt_type" phải chép cụm nói về lãi của khoản vay (ví dụ "lãi suất 12%/năm", "không lấy lãi"),
+không chép "cho vay". Không tự đặt lý do chấm dứt hợp đồng, loại ngày, loại công việc hay việc có thỏa thuận hay không."""
 
 
 def _all_params() -> dict[str, dict]:
