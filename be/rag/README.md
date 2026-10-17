@@ -14,27 +14,28 @@ Bỏ câu hỏi khỏi lệnh để CLI hỏi tại terminal.
 Tạo hoặc sửa file `be/.env`:
 
 ```dotenv
-GROQ_API_KEY=
-GROQ_MODEL=openai/gpt-oss-20b
+BASE_URL=https://<endpoint tương thích OpenAI>/v1
+API_KEY=
+MODEL=gpt-5.6-sol
 QDRANT_URL=http://localhost:6333
 ```
 
-Điền key thật sau `GROQ_API_KEY=` trong `be/.env` trên máy của bạn. Không commit file
+Điền key thật sau `API_KEY=` trong `be/.env` trên máy của bạn. Không commit file
 này. Key chỉ đọc từ file, không lấy từ biến môi trường shell hay nội suy `${...}`.
 Model được cấu hình trong cùng file. Pipeline gửi câu hỏi và context đủ citation
-trong Top 5 tới Groq khi bạn chạy lệnh.
+trong Top 5 tới endpoint LLM đã cấu hình khi bạn chạy lệnh.
 
 Luồng thực thi:
 
 1. Reflection chuẩn hoá Unicode/xuống dòng/khoảng trắng ngoài câu hỏi. Nếu có `history`
-   (tối đa 6 tin, đã cắt khối căn cứ, mỗi tin tối đa 1000 ký tự), Groq viết lại câu nối
+   (tối đa 6 tin, đã cắt khối căn cứ, mỗi tin tối đa 1000 ký tự), LLM viết lại câu nối
    tiếp thành câu độc lập. Code kiểm tra câu viết lại: số và lượng viết bằng chữ phải có
    trong tin của người dùng; từ có nghĩa phải phủ ít nhất 90%. Không đạt hoặc LLM lỗi thì
    dùng nguyên văn "câu user trước + câu hiện tại". Không có history thì không gọi LLM.
 2. Router phân loại intent/domain. Confidence thấp không tự hard-filter domain.
 3. Retriever lấy tối đa 20 chunk từ Qdrant; reranker chọn tối đa 5.
 4. Prompt Builder chọn các chunk có tên văn bản, Điều và nguồn trong Top 5.
-5. Groq trả JSON theo schema `{sufficient, answer, evidence}`: đánh giá đủ căn cứ,
+5. LLM trả JSON theo schema `{sufficient, answer, evidence}`: đánh giá đủ căn cứ,
    viết phần giải thích `answer` và chọn trích đoạn nguyên văn làm `evidence`.
 6. Code đối chiếu chunk_id và từng trích đoạn với context, rồi gắn tên văn bản,
    Điều, Khoản/Điểm nếu có, nguồn từ metadata. Không cho LLM viết citation.
@@ -68,4 +69,4 @@ Kiểm tra offline (không gửi dữ liệu, không tải model):
 python -m unittest discover -s tests -p test_rag.py -v
 ```
 
-Adapter dùng [structured outputs (JSON schema) của Groq](https://console.groq.com/docs/structured-outputs).
+Adapter `llm/openai_compat.py` yêu cầu `response_format` kiểu `json_schema` (strict) qua `/chat/completions`.

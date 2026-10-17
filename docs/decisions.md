@@ -89,8 +89,8 @@ Cách chạy và vận hành: `docs/run.md`.
 - Nhánh `phase-0` trên GitHub đã bị xóa theo yêu cầu (mức (a)); nhánh ở máy giữ nguyên.
 - Bản an toàn là `mainV3` / `dacs/main` tại commit `d2a8d36`; quay về bằng `git checkout mainV3`.
 - Chủ dự án muốn làm xong 7 pha rồi mới gộp. Vì vậy các nhánh **xếp chồng**: `phase-1` tách từ `phase-0`, ...
-  (thay cho "mỗi pha tách từ `mainV3`" ở D5). **Chưa xác nhận:** có push nhánh pha lên GitHub nữa không,
-  và có gắn tag `stable-before-agent` vào `d2a8d36` không. Cho tới khi xác nhận: không push.
+  (thay cho "mỗi pha tách từ `mainV3`" ở D5). **Đã xác nhận (2026-10-17): không push lên GitHub.** Chưa xác nhận:
+  có gắn tag `stable-before-agent` vào `d2a8d36` không.
 
 ## 2026-10-16 — Duyệt kế hoạch Pha 1
 
@@ -108,6 +108,18 @@ Cách chạy và vận hành: `docs/run.md`.
 - Chạy đánh giá đầy đủ cuối Pha 1; trong lúc phát triển chỉ chạy tập con.
 - Thay đổi script đánh giá đi kèm (không đổi cách chấm, đã kiểm chứng số baseline giữ nguyên): tùy chọn
   `--golden`, lưu thông tin viết lại của câu mẫu, và `eval/rewrite_report.py` (phân tích ngưỡng offline).
+
+## 2026-10-17 — Đổi LLM chính
+
+### D13. LLM chính là `gpt-5.6-sol` qua endpoint tương thích OpenAI (thay D1)
+- Lý do: Groq gói miễn phí giới hạn 200.000 token/ngày (khoảng 40 lần gọi), làm hỏng vòng đánh giá thứ hai của
+  Pha 1 và làm chatbot tạm lỗi; trên Groq, `gpt-oss-20b` coi phần lớn câu cụt là câu độc lập.
+- Chủ dự án chọn model `gpt-5.6-sol`, cấu hình `BASE_URL`, `API_KEY`, `MODEL` trong `be/.env`. Adapter
+  `be/llm/openai_compat.py`; `be/llm/groq.py` được giữ để quay lại.
+- Endpoint là dịch vụ trung gian của bên thứ ba (không phải máy chủ chính thức của nhà cung cấp model). Câu hỏi,
+  lịch sử hội thoại và đoạn luật truy xuất được gửi tới đó; chủ dự án đã yêu cầu rõ việc này.
+- Baseline trong `be/eval/results/baseline.json` được đo trên Groq; số đo trên model mới không so trực tiếp được.
+- Chưa push lên GitHub (giữ theo D11: không push cho tới khi chủ dự án nói khác).
 
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,

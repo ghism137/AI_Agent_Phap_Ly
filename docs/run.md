@@ -27,7 +27,8 @@ cd be
 ..\venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
 ```
 
-Cần `be/.env` có `GROQ_API_KEY`, `GROQ_MODEL`, `QDRANT_URL` (không commit file này).
+Cần `be/.env` có `BASE_URL`, `API_KEY`, `MODEL` (LLM chính, hiện là `gpt-5.6-sol`) và `QDRANT_URL` (không commit file này).
+Mỗi câu hỏi mất khoảng 90–100 giây với model hiện tại.
 
 ## 3. Frontend
 
@@ -43,9 +44,9 @@ Mở http://localhost:5173. `fe/.env`: `VITE_USE_MOCK=false`, `VITE_API_URL=http
 ```powershell
 ..\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"   # test offline
 ..\venv\Scripts\python.exe -m ingestion.indexer                           # index lại
-..\venv\Scripts\python.exe -m eval.run_eval --ids L04,F01 --out dev       # đánh giá tập con (gọi Groq)
+..\venv\Scripts\python.exe -m eval.run_eval --ids L04,F01 --out dev       # đánh giá tập con (gọi LLM)
 ..\venv\Scripts\python.exe -m eval.run_eval --out <tên> --compare baseline # đánh giá đầy đủ
 ..\venv\Scripts\python.exe -m eval.run_eval --rescore <tên>                # chấm lại offline
 ```
 
-Đánh giá đầy đủ (30 câu) mất khoảng 45 phút trên CPU và khoảng 26 lần gọi Groq.
+Đánh giá đầy đủ (30 câu) cần khoảng 26–31 lần gọi LLM; với Groq mất khoảng 45 phút, với `gpt-5.6-sol` dự kiến lâu hơn (khoảng 90–100 giây mỗi câu).

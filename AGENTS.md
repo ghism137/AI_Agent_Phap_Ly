@@ -11,7 +11,7 @@
 
 - **Vector database:** Qdrant là vector DB chính. Không bổ sung vector store khác nếu chưa có yêu cầu rõ ràng.
 - **Embedding:** BGE-M3 (`BAAI/bge-m3`). Giữ metadata pháp lý cùng vector; không tách thứ tự vector khỏi bản ghi nguồn.
-- **LLM:** Groq (adapter `be/llm/groq.py`, model mặc định `openai/gpt-oss-20b`, cấu hình qua `GROQ_MODEL`). API key `GROQ_API_KEY` chỉ đọc từ file `be/.env` (không commit); không ghi secret vào mã nguồn, log, fixture hay tài liệu được commit. Adapter Gemini cũ đã bị gỡ.
+- **LLM:** endpoint tương thích OpenAI do chủ dự án chọn (adapter `be/llm/openai_compat.py`, model chính `gpt-5.6-sol`). `BASE_URL`, `API_KEY`, `MODEL` chỉ đọc từ file `be/.env` (không commit); không ghi secret vào mã nguồn, log, fixture hay tài liệu được commit. Adapter Groq (`be/llm/groq.py`) được giữ để quay lại khi cần. Adapter Gemini cũ đã bị gỡ.
 - **MongoDB:** chỉ dùng cho dữ liệu ứng dụng và metadata khi cần (ví dụ hội thoại, trạng thái xử lý, metadata văn bản/quan hệ). Không dùng MongoDB thay Qdrant cho vector search.
 - **Rule Engine:** các phép tính pháp lý và xác định kết quả theo điều kiện pháp luật phải được thực hiện bởi rule/code xác định, có thể giải thích và kiểm tra. LLM chỉ diễn giải đầu vào/đầu ra, không tự tính hoặc tự quyết định kết quả pháp lý.
 - **Legal Validator:** kiểm tra dữ kiện, điều kiện, hiệu lực, xung đột và căn cứ trước khi kết luận; khi không đủ dữ liệu phải nêu thiếu sót thay vì suy đoán.
@@ -64,5 +64,5 @@
 
 - Không xóa/ghi đè dữ liệu gốc hoặc embedding đã sinh nếu chưa được yêu cầu rõ ràng.
 - Không gửi dữ liệu pháp lý, nội dung người dùng hoặc secret tới dịch vụ ngoài nếu luồng hiện tại chưa được cấu hình/cho phép.
-- Với Qdrant/MongoDB/Groq, giữ kết nối và thao tác bên ngoài ở adapter/module riêng; không làm cho import module hoặc chạy syntax check tự kết nối dịch vụ.
+- Với Qdrant/MongoDB/LLM, giữ kết nối và thao tác bên ngoài ở adapter/module riêng; không làm cho import module hoặc chạy syntax check tự kết nối dịch vụ.
 - Thao tác ingest hoặc re-index phải có thể chạy lặp lại an toàn, dùng ID ổn định và tránh nhân đôi dữ liệu.
