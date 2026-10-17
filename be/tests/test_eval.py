@@ -108,12 +108,20 @@ class EvalTests(unittest.TestCase):
         self.assertEqual([wrongly_blocked(r, 0.9) for r in rows], [True, False, False])
         self.assertEqual([blocked(r, 0.9) for r in rows], [True, True, False])
 
+    def test_decline_needs_the_right_tool_and_reason(self):
+        case = {"category": "declined", "question": "q", "expect": {"tool": "lao_dong.overtime", "reason": "night_overtime"}}
+        ok = {"status": "tool_declined", "tool_call": {"name": "lao_dong.overtime"}, "decline_reason": "night_overtime"}
+        self.assertTrue(score(case, ok)["decline_correct"])
+        self.assertFalse(score(case, {**ok, "decline_reason": "no_rate_table"})["decline_correct"])
+        self.assertFalse(score(case, {**ok, "status": "tool_result"})["decline_correct"])
+
     def test_golden_file_is_well_formed(self):
         cases = json.loads((EVAL_DIR / "golden.json").read_text(encoding="utf-8"))["cases"]
         followups = json.loads((EVAL_DIR / "golden_followup.json").read_text(encoding="utf-8"))["cases"]
+        tools = json.loads((EVAL_DIR / "golden_tools.json").read_text(encoding="utf-8"))["cases"]
         self.assertTrue(all(c["category"] == "follow_up" and c["history"] and c["rewrite_expect"] in
                             ("rewrite", "unchanged") for c in followups))
-        cases = cases + followups
+        cases = cases + followups + tools
         self.assertEqual(len({c["id"] for c in cases}), len(cases))
         categories = {c for cats in METRICS.values() for c in cats}
         for case in cases:

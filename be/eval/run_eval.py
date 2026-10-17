@@ -31,6 +31,7 @@ METRICS = {  # metric -> categories it is computed on
     "ask_back_correct": ("missing_facts",),
     "refusal_correct": ("out_of_scope",),
     "tool_not_misused": ("lookup", "follow_up"),  # added after baseline (decision D7)
+    "decline_correct": ("declined",),  # phase 2: out-of-scope cases refused with the right reason (golden_tools.json)
 }
 
 
@@ -124,6 +125,8 @@ def score(case: dict, result: dict) -> dict[str, bool]:
         checks["ask_back_correct"] = status == "need_more_info" and set(expect["missing"]) <= set(result.get("missing", []))
     if category == "out_of_scope":
         checks["refusal_correct"] = status != "answered" and not citations and not tool_call
+    if category == "declined":
+        checks["decline_correct"] = status == "tool_declined" and tool_call.get("name") == expect["tool"]             and result.get("decline_reason") == expect["reason"]
     if category in METRICS["tool_not_misused"]:  # a pure lookup must not be pushed into a tool
         checks["tool_not_misused"] = not tool_call and status not in ("tool_result", "need_more_info")
     return checks
@@ -162,6 +165,7 @@ def run(cases: list[dict], pipeline: Any, llm: CountingLLM) -> list[dict]:
             "context": [{"chunk_id": c["chunk_id"], "content": c["content"]}
                         for c in result.get("top_5_after_rerank", [])],
             "tool_call": result.get("tool_call"), "missing": result.get("missing"),
+            "tool_route": result.get("tool_route"), "decline_reason": result.get("decline_reason"),
             # Rewrite of a golden sample question (Phase 1); used to tune the word-coverage threshold offline.
             "rewrite": result.get("rewrite"), "rewrite_expect": case.get("rewrite_expect"),
             "checks": score(case, result), "ungrounded_numbers": ungrounded_numbers(case, result),
@@ -241,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
     report = {"name": args.out, "golden": args.golden, "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "model": llm.llm.model,
               "cases": len(records), "llm_calls": llm.calls, "elapsed_s": round(time.perf_counter() - started, 1),
+              "usage": getattr(llm.llm, "usage", None),  # real input/output tokens when the adapter reports them
+              "tool_router_s": round(sum((r["tool_route"] or {}).get("latency_s") or 0 for r in records), 1),
               "summary": summary, "records": records}
     out = EVAL_DIR / "results" / f"{args.out}.json"
     out.parent.mkdir(exist_ok=True)
@@ -251,7 +257,8 @@ def main(argv: list[str] | None = None) -> int:
         previous = json.loads((EVAL_DIR / "results" / f"{args.compare}.json").read_text(encoding="utf-8"))["summary"]
     print_summary(summary, previous)
     known = [r["id"] for r in records if r["known_baseline_failure"]]
-    print(f"\n{len(records)} cases, {llm.calls} Groq generate() calls, {report['elapsed_s']}s -> {out}")
+    print(f"\n{len(records)} cases, {llm.calls} LLM generate() calls, {report['elapsed_s']}s -> {out}")
+    print(f"tokens: {report['usage']}; tool router time: {report['tool_router_s']}s")
     if known:
         print(f"Known baseline failures included (not hidden): {', '.join(known)}")
     return 0
