@@ -13,7 +13,7 @@ from router.semantic_router import CONFIDENCE_THRESHOLD, DOMAINS
 EVIDENCE_HEADER = "\n\nCăn cứ pháp lý từ dữ liệu truy xuất:"  # appended by rag.prompt.render_answer
 MAX_HISTORY_MESSAGES = 6
 MAX_MESSAGE_CHARS = 1000
-WORD_COVERAGE_THRESHOLD = 0.9  # initial value; tune on eval/golden_followup.json (decision D12)
+WORD_COVERAGE_THRESHOLD = 0.75  # tuned on eval/golden_followup.json (decisions D12, D14)
 # Function words carry no legal fact, so they are ignored when measuring word coverage.
 STOPWORDS = frozenset(
     "và của là thì có không được bị cho với các những này đó khi nếu để trong theo về như thế nào gì sao "

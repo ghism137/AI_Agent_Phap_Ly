@@ -121,6 +121,16 @@ Cách chạy và vận hành: `docs/run.md`.
 - Baseline trong `be/eval/results/baseline.json` được đo trên Groq; số đo trên model mới không so trực tiếp được.
 - Chưa push lên GitHub (giữ theo D11: không push cho tới khi chủ dự án nói khác).
 
+## 2026-10-17 — Đóng Pha 1
+
+### D14. Ngưỡng phủ từ của câu viết lại: 0.75 (thay 0.9 ở D12)
+- Đo trên `golden_followup.json` với `gpt-5.6-sol`: ở 0.9 có 2/12 câu bị chặn, cả 2 đều chặn nhầm (FU01, FU08);
+  ở 0.75 không chặn câu nào. Chỉ có 12 mẫu, FU01 nằm sát biên (0.75).
+- Kiểm tra con số (chỉ lấy từ tin người dùng) vẫn là lớp chặn chính; kiểm tra từ ngữ là lớp phụ.
+- Chạy lại FU01, FU08 sau khi đổi: cả hai được viết lại và chấp nhận; FU01 trích đúng Điều 26.
+  Lỗi còn lại không thuộc bước viết lại: LLM tự đặt ví dụ số tiền trong phần giải thích (FU01),
+  `invalid_grounding` khi một trích đoạn lệch (FU08) — chuyển sang Pha 3.
+
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
 nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:

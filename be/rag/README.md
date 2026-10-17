@@ -30,7 +30,7 @@ Luồng thực thi:
 1. Reflection chuẩn hoá Unicode/xuống dòng/khoảng trắng ngoài câu hỏi. Nếu có `history`
    (tối đa 6 tin, đã cắt khối căn cứ, mỗi tin tối đa 1000 ký tự), LLM viết lại câu nối
    tiếp thành câu độc lập. Code kiểm tra câu viết lại: số và lượng viết bằng chữ phải có
-   trong tin của người dùng; từ có nghĩa phải phủ ít nhất 90%. Không đạt hoặc LLM lỗi thì
+   trong tin của người dùng; từ có nghĩa phải phủ ít nhất 75%. Không đạt hoặc LLM lỗi thì
    dùng nguyên văn "câu user trước + câu hiện tại". Không có history thì không gọi LLM.
 2. Router phân loại intent/domain. Confidence thấp không tự hard-filter domain.
 3. Retriever lấy tối đa 20 chunk từ Qdrant; reranker chọn tối đa 5.
