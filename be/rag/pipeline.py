@@ -21,7 +21,7 @@ class RagPipeline:
         """Decision D7: every legal question may need a rule; None means 'no tool', continue with RAG."""
         user_texts = [m["content"] for m in clean_history(history) if m["role"] == "user"] + [question]
         route = self.tool_router(query, user_texts, self.llm)
-        base["tool_route"] = {k: route[k] for k in ("tool", "attempts", "problems", "error", "latency_s")}
+        base["tool_route"] = {k: route[k] for k in ("tool", "facts", "attempts", "problems", "error", "latency_s")}
         if not route["tool"]:
             return None
         outcome = run_tool(route["tool"], route["facts"], user_texts)

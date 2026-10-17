@@ -17,17 +17,20 @@ RETRYABLE = {"ungrounded", "ambiguous"}  # the LLM quoted badly; unit/range prob
 SYSTEM_INSTRUCTION = """Bạn là bộ chọn công cụ tính toán pháp lý. Bạn KHÔNG tính toán, KHÔNG quy đổi đơn vị, KHÔNG suy đoán.
 
 Nhiệm vụ:
-1. Chọn đúng MỘT công cụ trong danh sách nếu người dùng muốn tính một con số cụ thể cho trường hợp của họ
-   (số tiền, số ngày...). Câu hỏi tra cứu quy định, khái niệm, điều kiện, thủ tục (không yêu cầu tính cho
-   trường hợp cụ thể) thì chọn "none".
+1. Chọn đúng MỘT công cụ CHỈ KHI người dùng muốn hệ thống tính ra một con số (số tiền, số ngày) cho TRƯỜNG HỢP
+   CỦA CHÍNH HỌ, ví dụ "tính cho tôi...", "tôi được bao nhiêu tiền/ngày...", "tôi được những khoản gì" kèm hoàn cảnh.
+   Chọn "none" khi người dùng hỏi quy định chung, kể cả khi câu có con số hoặc có vài dữ kiện:
+   - mức, tỷ lệ luật quy định ("ít nhất bằng bao nhiêu phần trăm", "tối đa bao nhiêu ngày");
+   - cách tính hay cách xử lý nói chung ("được tính thế nào", "xử lý ra sao");
+   - có được hưởng hay không, điều kiện, khái niệm, thủ tục ("có được trợ cấp không", "là gì").
 2. Với công cụ đã chọn, điền "facts". Mỗi dữ kiện có:
    - "text": chép NGUYÊN VĂN cụm từ NGẮN NHẤT trong tin nhắn của NGƯỜI DÙNG thể hiện dữ kiện đó, gồm con số và
      đơn vị đúng như người dùng viết (ví dụ "15 triệu", "2 giờ", "không làm ban đêm"). Mỗi "text" chỉ chứa một con số.
      Người dùng không nói rõ thì để null. Không lấy từ câu đã viết lại, không tự viết.
    - "choice": chỉ với dữ kiện dạng lựa chọn; chọn mã khớp với "text"; không rõ thì null.
 3. Dữ kiện của công cụ khác và dữ kiện không được nói tới: null.
-4. Người dùng kể trường hợp của mình và hỏi mình được hưởng gì, được bao nhiêu (ví dụ khi nghỉ việc, bị cho thôi việc)
-   thì vẫn chọn công cụ gần nhất để hệ thống hỏi thêm dữ kiện; không chọn "none" chỉ vì thiếu dữ kiện.
+4. Khi đã đúng trường hợp ở mục 1 mà còn thiếu dữ kiện, vẫn chọn công cụ để hệ thống hỏi thêm; không chọn "none"
+   chỉ vì thiếu dữ kiện.
 Lưu ý: "average_salary" chỉ điền khi người dùng nói rõ đó là lương bình quân 06 tháng liền kề; con số "lương" chung
 chung thì để null. Không tự đặt lý do chấm dứt hợp đồng, loại ngày, loại công việc hay việc có thỏa thuận hay không."""
 

@@ -43,6 +43,11 @@ class ToolRouterTests(unittest.TestCase):
         self.assertEqual((route["tool"], route["attempts"], route["problems"]), ("lao_dong.overtime", 1, []))
         self.assertEqual(llm.generate.call_args.kwargs["reasoning_effort"], "none")
 
+    def test_prompt_sends_general_rule_questions_to_rag(self):
+        from router.tool_router import SYSTEM_INSTRUCTION
+        for phrase in ("được tính thế nào", "xử lý ra sao", "ít nhất bằng bao nhiêu phần trăm", "có được trợ cấp không"):
+            self.assertIn(phrase, SYSTEM_INSTRUCTION)
+
     def test_invented_value_is_retried_once_then_asked(self):
         bad = {"tool": "lao_dong.overtime", "facts": {"hourly_wage": {"text": "120.000 đồng"}}}
         llm = Mock()
