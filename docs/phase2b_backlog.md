@@ -120,6 +120,22 @@ trước khi bạn thôi việc/mất việc là bao nhiêu (VND)?"; một con s
 Ví dụ: 14, 14, 15, 15, 16, 16 triệu → bình quân **15.000.000 đ**. Trường hợp nhiều hợp đồng kế tiếp
 (NĐ 145 Điều 8 K5 điểm b) và hợp đồng vô hiệu: chưa hỗ trợ.
 
+## B8. Tên văn bản chính thức của 3 văn bản các rule đang dựa vào (đề xuất, chờ duyệt từng dòng — D8)
+
+Bằng chứng trích từ chính file `.docx` trong `DATA/` (đọc bằng python-docx ngày 2026-10-18). Khối số hiệu/ngày nằm trong
+**bảng tiêu đề** (`table[0]`) của file; bước ingestion hiện chỉ đọc đoạn văn, nên khối này không có trong chunk và
+`doc_name` đang là tên file. Không đổi schema, không index lại; chỉ là bảng ánh xạ (D8, làm ở đầu Pha 3).
+
+| `doc_name` hiện tại | Tên chính thức đề xuất | Bằng chứng (nguyên văn) |
+|---|---|---|
+| `VBPLHN2026` | Văn bản hợp nhất số 18/VBHN-VPQH ngày 12/02/2026 của Văn phòng Quốc hội: Bộ luật Lao động số 45/2019/QH14 (sửa đổi, bổ sung bởi Luật số 71/2025/QH15, 113/2025/QH15, 124/2025/QH15) | `table[0]`: "VĂN PHÒNG QUỐC HỘI … Số: 18/VBHN-VPQH \| Hà Nội, ngày 12 tháng 02 năm 2026"; đoạn [0]–[1]: "BỘ LUẬT / LAO ĐỘNG"; đoạn [2]: "Bộ luật Lao động số 45/2019/QH14 ngày 20 tháng 11 năm 2019 của Quốc hội, có hiệu lực kể từ ngày 01 tháng 01 năm 2021, được sửa đổi, bổ sung bởi:"; đoạn [3]–[5]: "Luật Công nghiệp công nghệ số số 71/2025/QH15 …", "Luật Dân số số 113/2025/QH15 …", "Luật Giáo dục nghề nghiệp số 124/2025/QH15 …" (dữ liệu gốc ghi "số số") |
+| `145_2020_ND-CP_459400` | Nghị định số 145/2020/NĐ-CP ngày 14/12/2020 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về điều kiện lao động và quan hệ lao động | `table[0]`: "CHÍNH PHỦ … Số: 145/2020/NĐ-CP \| Hà Nội, ngày 14 tháng 12 năm 2020"; đoạn [0]–[1]: "NGHỊ ĐỊNH / QUY ĐỊNH CHI TIẾT VÀ HƯỚNG DẪN THI HÀNH MỘT SỐ ĐIỀU CỦA BỘ LUẬT LAO ĐỘNG VỀ ĐIỀU KIỆN LAO ĐỘNG VÀ QUAN HỆ LAO ĐỘNG" |
+| `91_2015_QH13_296215` | Bộ luật Dân sự số 91/2015/QH13 ngày 24/11/2015 của Quốc hội | `table[0]`: "QUỐC HỘI … Luật số: 91/2015/QH13 \| Hà Nội, ngày 24 tháng 11 năm 2015"; đoạn [0]–[1]: "BỘ LUẬT / DÂN SỰ"; Điều 689: "Bộ luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2017." |
+
+Ghi chú: hằng số hiển thị trong code hiện là "Bộ luật Lao động 2019 (VBHN 2026)", "Nghị định 145/2020/NĐ-CP",
+"Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)" — không mâu thuẫn với bằng chứng nhưng chưa đủ (thiếu số VBHN, ngày).
+Hiệu lực theo thời điểm: chủ dự án tự xác nhận (Pha 2, mục 5).
+
 ## Gợi ý tool mới (mục 10, chỉ để bàn ở pha sau)
 
 Mỗi tool theo quy trình: đề xuất công thức + căn cứ trích nguyên văn → chủ dự án duyệt → mới viết rule.
