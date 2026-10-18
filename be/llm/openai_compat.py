@@ -9,6 +9,10 @@ from typing import Any
 from dotenv import dotenv_values
 
 
+class ModelMismatchError(Exception):
+    """The endpoint answered with a model other than MODEL. Not a RuntimeError, so no retry or fallback hides it."""
+
+
 class OpenAICompatClient:
     """Same interface as GroqClient: generate(prompt, system_instruction=, schema=) -> dict | None."""
 
@@ -27,6 +31,7 @@ class OpenAICompatClient:
         self._timeout = timeout
         self._client = None
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0}  # running totals, reported by eval
+        self.served_models: set[str] = set()  # "model" field of each response, recorded by eval
 
     def generate(self, prompt: str, *, system_instruction: str, schema: dict,
                  reasoning_effort: str | None = None) -> Any:
@@ -50,10 +55,15 @@ class OpenAICompatClient:
             data = response.json()
             for key in self.usage:
                 self.usage[key] += int((data.get("usage") or {}).get(key) or 0)
+            served = str(data.get("model") or "")
             content = data["choices"][0]["message"]["content"]
         except Exception as exc:  # never let the key or the request body reach logs
             status = getattr(getattr(exc, "response", None), "status_code", None)
             raise RuntimeError(f"LLM request failed ({type(exc).__name__}, status {status}).") from None
+        self.served_models.add(served)
+        # shortcut: trusts the response's "model" field; a proxy may echo the request, so this cannot prove the backend
+        if served != self.model:
+            raise ModelMismatchError(f"Endpoint trả model '{served or '(trống)'}' khác MODEL cấu hình '{self.model}'.")
         if not content:
             return None
         try:

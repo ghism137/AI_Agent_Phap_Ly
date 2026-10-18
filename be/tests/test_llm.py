@@ -8,21 +8,21 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from llm.openai_compat import OpenAICompatClient
+from llm.openai_compat import ModelMismatchError, OpenAICompatClient
 
 KEY = "sk-test-not-a-real-key"
 
 
 class FakeHttp:
-    def __init__(self, content=None, error=None):
-        self.content, self.error, self.calls = content, error, []
+    def __init__(self, content=None, error=None, model="test-model"):
+        self.content, self.error, self.calls, self.model = content, error, [], model
 
     def post(self, url, json):
         self.calls.append((url, json))
         if self.error:
             raise self.error
         return SimpleNamespace(raise_for_status=lambda: None,
-                               json=lambda: {"choices": [{"message": {"content": self.content}}],
+                               json=lambda: {"model": self.model, "choices": [{"message": {"content": self.content}}],
                                              "usage": {"prompt_tokens": 7, "completion_tokens": 3}})
 
 
@@ -58,6 +58,14 @@ class OpenAICompatTests(unittest.TestCase):
         client.generate("p", system_instruction="s", schema=schema, reasoning_effort="none")
         self.assertEqual(client._client.calls[1][1]["reasoning_effort"], "none")
         self.assertEqual(client.usage, {"prompt_tokens": 14, "completion_tokens": 6})
+
+    def test_a_different_served_model_stops_the_call(self):
+        client = OpenAICompatClient(self.env)
+        client._client = FakeHttp('{"ok": true}', model="other-model")
+        with self.assertRaises(ModelMismatchError):
+            client.generate("p", system_instruction="s", schema={})
+        self.assertFalse(issubclass(ModelMismatchError, RuntimeError))  # must not be retried or swallowed
+        self.assertEqual(client.served_models, {"other-model"})
 
     def test_errors_do_not_leak_the_key_and_bad_json_is_none(self):
         client = OpenAICompatClient(self.env)

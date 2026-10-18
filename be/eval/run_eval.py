@@ -20,6 +20,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from llm.openai_compat import ModelMismatchError  # importing it opens no connection
+
 EVAL_DIR = Path(__file__).resolve().parent
 EVIDENCE_HEADER = "\n\nCăn cứ pháp lý từ dữ liệu truy xuất:"
 METRICS = {  # metric -> categories it is computed on
@@ -154,6 +156,8 @@ def run(cases: list[dict], pipeline: Any, llm: CountingLLM) -> list[dict]:
         before, started = llm.calls, time.perf_counter()
         try:
             result, error = ask(pipeline, case), None
+        except ModelMismatchError:
+            raise  # stop the whole run: numbers from another model must not be mixed in
         except Exception as exc:  # record and keep going; one failure must not hide the rest
             result, error = {"status": "error"}, f"{type(exc).__name__}: {exc}"
         record = {
@@ -244,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = summarize(records)
     report = {"name": args.out, "golden": args.golden, "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "model": llm.llm.model,
+              "served_models": sorted(getattr(llm.llm, "served_models", [])),  # "model" field returned by the endpoint
               "cases": len(records), "llm_calls": llm.calls, "elapsed_s": round(time.perf_counter() - started, 1),
               "usage": getattr(llm.llm, "usage", None),  # real input/output tokens when the adapter reports them
               "tool_router_s": round(sum((r["tool_route"] or {}).get("latency_s") or 0 for r in records), 1),

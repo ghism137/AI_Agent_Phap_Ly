@@ -152,6 +152,26 @@ Cách chạy và vận hành: `docs/run.md`.
 - Câu trả lời của tool do code dựng (không gọi LLM để diễn giải), căn cứ lấy từ `legal_bases` của rule.
 - Bộ câu hỏi riêng `be/eval/golden_tools.json`; `golden.json` và cách chấm cũ giữ nguyên; thêm chỉ số `decline_correct`.
 
+## 2026-10-18 — Kiểm soát model
+
+### D16. Model được yêu cầu và model thật
+- Nhà cung cấp: dịch vụ trung gian của bên thứ ba, endpoint tương thích OpenAI tại host `gpt.teamsoclo.site`
+  (không phải máy chủ chính thức của nhà phát triển model). Khóa API chỉ nằm trong `be/.env`.
+- Model yêu cầu trong cấu hình (`MODEL`): `gpt-5.6-sol`.
+- Model thật quan sát được:
+  - 2026-10-17: gửi `reasoning_effort="minimal"` bị từ chối với thông báo nhắc tới model **`gpt-5.6-luna`**
+    → ít nhất lúc đó yêu cầu `gpt-5.6-sol` được chuyển sang một model khác.
+  - 2026-10-18: cùng yêu cầu được chấp nhận; trường `model` trong phản hồi là `gpt-5.6-sol`.
+    Danh sách `/models` cũng đổi (thêm `gpt-6-luna`, `gpt-6-astra`).
+  - Kết luận: dịch vụ đổi định tuyến theo thời gian; trường `model` có thể chỉ lặp lại tên được yêu cầu, nên
+    **không chứng minh được model thật phía sau**.
+- File kết quả cũ: mọi file trong `be/eval/results/` chỉ ghi tên model **cấu hình** (`model`), không file nào ghi model
+  trả về. Baseline và các lần chạy ngày 16/10 là Groq `openai/gpt-oss-20b`; Pha 1 và Pha 2 cấu hình `gpt-5.6-sol`.
+- So sánh bị ảnh hưởng: baseline (Groq) với Pha 1/2 khác model (đã biết, D13); Pha 1 (17/10) với Pha 2 (18/10)
+  **không bảo đảm** cùng model thật, nên chênh lệch có thể một phần do model chứ không chỉ do code.
+- Từ nay: adapter ghi trường `model` của mọi phản hồi (`served_models` trong file kết quả) và dừng cả lượt eval
+  (`ModelMismatchError`, không retry, không fallback) nếu khác `MODEL`. Giới hạn: chỉ bắt được khi dịch vụ báo đúng.
+
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
 nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:
