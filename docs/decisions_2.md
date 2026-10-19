@@ -26,3 +26,16 @@ Tiến độ: `docs/progress.md`.
   thuộc Phần D (MongoDB) hoặc thêm `langgraph-checkpoint-sqlite` sau khi duyệt. Không thêm phụ thuộc mới ở Phần C.
 - Không dùng wrapper LLM của LangChain; gọi adapter hiện có (giữ `ModelMismatchError`, đếm token). LangSmith tracing
   phải tắt (không đặt `LANGSMITH_TRACING`/`LANGCHAIN_TRACING_V2`): không gửi dữ liệu ra dịch vụ ngoài chưa cho phép.
+
+### D23. Thiết kế đồ thị (Phần C)
+- Lý do dùng LangGraph (yêu cầu bắt buộc của đồ án): cần dừng chờ người dùng rồi chạy tiếp (`interrupt` + checkpointer),
+  vòng lặp có giới hạn và rẽ nhánh khai báo rõ; viết tay sẽ phải tự quản lý trạng thái chờ giữa hai request.
+- Bước tool luôn chạy trước planner (giữ D7: mọi câu pháp lý qua bộ chọn tool). Planner chỉ thêm bước tra cứu; các mục
+  `tool`, `ask_user`, `retrieve_again` do LLM đề xuất bị bỏ và ghi lại, vì code mới là nơi kích hoạt chúng (danh sách
+  bước vẫn là danh sách đóng 5 loại theo kế hoạch C3).
+- Tổng hợp bằng code, không gọi LLM: các phần đã qua validator được ghép lại, nên không có câu chữ mới chưa kiểm.
+  Câu một ý cho kết quả giống hệt pipeline cũ.
+- Mỗi câu hỏi mới một luồng checkpoint; `thread_id` hội thoại chỉ dùng để tiếp tục câu đang chờ (tránh lẫn kết quả).
+- Khi không có `thread_id` (frontend hiện tại), hỏi lại vẫn hoạt động như cũ qua lịch sử hội thoại.
+- Đo cuối Phần C theo yêu cầu: bộ con (multistep, tools, followup, held-out validator v2) với `USE_GRAPH` bật rồi tắt
+  trong cùng buổi, có dấu vân tay; không chạy 5 bộ đầy đủ.

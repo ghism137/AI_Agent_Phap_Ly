@@ -1,0 +1,79 @@
+# Đồ thị agent (Pha 4, LangGraph 1.2.12)
+
+Mã: `be/agent/` (`state.py`, `planner.py`, `nodes.py`, `graph.py`). Bật bằng biến môi trường `USE_GRAPH=1`
+(mặc định tắt: `/api/chat` chạy pipeline một bước cũ). Quyết định: `docs/decisions_2.md` (D22, D23).
+
+## Sơ đồ
+
+Sinh tự động bằng `build_graph(...).get_graph().draw_mermaid()` (nét liền: cạnh cố định; nét đứt: cạnh có điều kiện).
+
+```mermaid
+graph TD;
+	__start__([__start__]):::first
+	rewrite(rewrite)
+	route(route)
+	chitchat(chitchat)
+	tool(tool)
+	ask_user(ask_user)
+	plan(plan)
+	execute(execute)
+	check(check)
+	synthesize(synthesize)
+	__end__([__end__]):::last
+	__start__ --> rewrite;
+	ask_user --> tool;
+	check -.-> execute;
+	check -.-> synthesize;
+	execute -.-> check;
+	plan -.-> execute;
+	plan -.-> synthesize;
+	rewrite --> route;
+	route -.-> chitchat;
+	route -.-> tool;
+	tool -.-> ask_user;
+	tool -.-> plan;
+	chitchat --> __end__;
+	synthesize --> __end__;
+	execute -.-> execute;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+```
+
+## Node (mỗi node bọc code đã có, không viết lại logic)
+
+| Node | Bọc code | Việc |
+|---|---|---|
+| `rewrite` | `rag.reflection.rewrite_followup` (Pha 1) | Viết lại câu nối tiếp thành câu độc lập |
+| `route` | `SemanticRouter` + `reflect_route` | Phân loại intent/domain |
+| `chitchat` | — | Câu chào cố định |
+| `tool` | `RagPipeline.answer_with_tool` (Pha 2 + validator Pha 3) | Chọn tool, trích dữ kiện, rule tính; kèm câu trả lời của người dùng cho câu hỏi lại |
+| `ask_user` | `langgraph.types.interrupt` | Dừng, chờ người dùng trả lời câu hỏi lại; tiếp tục bằng `Command(resume=...)` cùng `thread_id` |
+| `plan` | `agent.planner` (LLM + code kiểm tra) | Đề xuất tối đa 3 bước tra cứu thêm từ danh sách đóng |
+| `execute` | `RagPipeline.answer_with_rag` (RAG + validator) | Chạy một bước tra cứu; lặp đến hết kế hoạch hoặc quá thời gian |
+| `check` | — (code) | Chưa có phần nào có căn cứ và không có kết quả tool: thêm một `retrieve_again` với cả câu hỏi |
+| `synthesize` | — (code) | Ghép kết quả tool và các phần tra cứu đã qua validator; không gọi LLM |
+
+## Cạnh có điều kiện (quyết định bằng code, không bằng LLM)
+
+- `route`: intent `chitchat` → `chitchat`, còn lại → `tool` (D7: mọi câu pháp lý qua bộ chọn tool).
+- `tool`: trạng thái `need_more_info` → `ask_user`; còn lại (kết quả, từ chối, hoặc không có tool) → `plan`.
+- `plan`: có bước tra cứu → `execute`; không (rule đã trả lời đủ) → `synthesize`.
+- `execute`: còn bước và chưa quá thời gian → `execute`; hết → `check`.
+- `check`: vừa thêm `retrieve_again` → `execute`; còn lại → `synthesize`.
+
+## Giới hạn
+
+- Tối đa 4 bước làm việc (1 tool + 3 tra cứu, hoặc thêm 1 `retrieve_again` khi chưa có tra cứu nào có căn cứ).
+- `recursion_limit = 30` (vượt → trạng thái `step_limit`); hạn giờ `AGENT_TIMEOUT_S` (mặc định 900 giây; mỗi tra cứu
+  mất ~100 giây cho reranker trên CPU) → dừng tra cứu thêm, trả phần đã có và nói rõ.
+- Checkpointer `InMemorySaver`: mỗi câu hỏi một luồng checkpoint riêng; `thread_id` của hội thoại chỉ trỏ tới luồng
+  đang chờ trả lời. Khởi động lại server thì mất các câu đang chờ (lưu bền vững: Phần D).
+
+## LangGraph mang lại gì cho dự án
+
+- **Dừng giữa chừng và chạy tiếp** (`interrupt` + checkpointer): câu hỏi lại không cần frontend gửi lại toàn bộ ngữ
+  cảnh; dữ kiện người dùng trả lời được ghép đúng vào bước tool đang chờ.
+- **Vòng lặp và rẽ nhánh khai báo rõ** (conditional edges), có giới hạn số bước (`recursion_limit`) có sẵn.
+- **Nhật ký từng bước** (`steps`) để giao diện hiển thị "đang tra…", "đang tính…" (Phần E).
+- Sơ đồ sinh tự động từ mã, luôn khớp với hành vi thật.
