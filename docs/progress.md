@@ -1,0 +1,21 @@
+# Tiến độ
+
+Kế hoạch: `docs/agent_plan.md` (Pha 0–2), `docs/agent_plan_full.md` (Phần B–H). Quyết định: `docs/decisions.md`.
+Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-agent` = `d2a8d36` (`mainV3`).
+
+| Pha / Phần | Nội dung | Nhánh | Commit cuối | Tag | Trạng thái |
+|---|---|---|---|---|---|
+| Pha 0 | Baseline, bộ câu hỏi vàng, eval | `phase-0` | `8ff045f` | `phase0-ok` | Xong |
+| Pha 1 | Viết lại câu nối tiếp | `phase-1` | `f44415a` | `phase1-ok` | Xong |
+| Pha 2 | Tool calling + Rule Engine, model fingerprint, tối ưu nhánh tool (C9) | `phase-2` | `75c5356` | `phase2-ok` | Xong (chờ duyệt đóng) |
+| Pha 2b | Gói gọn tài liệu pháp lý, tên văn bản chính thức (`doc_title`), không đổi rule | `phase-3` | `f1c2b3c` | `phase2b-ok` | Xong |
+| Phần B (Pha 3) | Legal Validator | `phase-3` | — | `phase3-ok` (khi xong) | Đang làm |
+| Phần C (Pha 4) | Agent LangGraph | `phase-4` | — | — | Chưa làm (C9 đã xong ở `75c5356`) |
+| Phần D (Pha 5) | MongoDB hội thoại/trace | `phase-5` | — | — | Chưa làm |
+| Phần E (Pha 7) | Frontend cho agent | `phase-7` | — | — | Chưa làm |
+| Phần F (Pha 2b rules) | Sửa rule, chỉ mục `APPROVED` trong `docs/approvals.md` | `phase-2b-rules` | — | — | Chờ duyệt pháp lý |
+| Phần G (Pha 6) | Mở rộng lĩnh vực | `phase-6-<tên>` | — | — | Chưa làm |
+| Phần H | Kết thúc, eval cuối | — | — | — | Chưa làm |
+
+## Nhật ký
+- 2026-10-19: tạo file; gắn tag `phase0-ok`, `phase1-ok`, `phase2-ok`, `phase2b-ok`; bắt đầu Phần B.
