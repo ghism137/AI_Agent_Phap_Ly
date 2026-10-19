@@ -80,3 +80,13 @@ Tiến độ: `docs/progress.md`.
     `validation_failed`, câu "Chưa đủ căn cứ…" nêu loại thiếu, giữ trích dẫn nguyên văn hợp lệ (phương án c).
   - Test: D01 (tool từ chối + một tra cứu bị chặn), D05 (ba tra cứu, hai hỏng), ca không tool mọi phần hỏng; câu bị
     chặn chứa "230" không bao giờ xuất hiện; `validate_final` chặn con số chưa kiểm trong văn bản ghép.
+- **(b) Bộ đọc số Điều/Khoản tổng quát** (ca FU03 của `golden_followup`). `validator.numbers.references()` đọc một
+  tham chiếu hoặc một chuỗi: "Điều 12, 13 và 14", "các điều: 123, 124, 173", "khoản 1 và khoản 2", khoảng "từ Điều 5
+  đến Điều 8" (ở căn cứ thì điền đủ 5–8, tối đa 100; ở câu trả lời chỉ lấy hai đầu). Số đứng trước đơn vị kết thúc chuỗi
+  ("Điều 12, 30 ngày" chỉ là Điều 12). `check()` so khớp theo tập (loại, số) thay cho so chuỗi con (trước đây "điều 17"
+  khớp nhầm vào "điều 173").
+  - Giữ quy tắc: chữ số của tham chiếu Điều/Khoản **không** được dùng làm con số. `all_numbers` trước đây gộp mọi chữ
+    số của căn cứ (sửa V10), nên "30 ngày" qua được khi căn cứ chỉ có "Điều 30"; nay bỏ chữ số trong tham chiếu trước khi
+    gộp (vẫn giữ số hiệu văn bản, số thứ tự). V10 ("các điều: 123, 134") vẫn qua nhờ đọc danh sách.
+  - Kiểm tra lại không gọi LLM trên câu trả lời đã lưu của các lượt in-sample (p2final/p3final main, followup, tools;
+    p4 followup/tools bật và tắt): chỉ FU03 đổi (bị chặn → qua); không ca nào mới bị chặn. Test cả hai chiều.

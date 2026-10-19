@@ -11,6 +11,7 @@ from legal_tools.runner import run_tool
 from legal_tools.specs import TOOL_SPECS
 from rag.reflection import EVIDENCE_HEADER
 from validator.checks import check, doc_mentions, validate_rag, validate_tool
+from validator.numbers import references
 
 ART35 = ("Điều 35. Quyền đơn phương chấm dứt hợp đồng lao động của người lao động\n1. Người lao động có quyền đơn phương "
          "chấm dứt hợp đồng lao động nhưng phải báo trước cho người sử dụng lao động như sau:\na) Ít nhất 45 ngày nếu làm "
@@ -63,6 +64,21 @@ class AllowsTests(unittest.TestCase):
         self.assertFalse(check("cộng thêm khoản 25% tiền lương", ["cộng thêm 20% tiền lương"])["ok"])
         self.assertTrue(check("thuộc các điều: 123, 134 của Bộ luật", ["tại một trong các điều 123, 134"])["ok"])
         self.assertFalse(check("theo Điều 999", ["các điều 123, 134"])["ok"])
+
+    def test_reference_lists_and_ranges_but_never_as_quantities(self):
+        fu03 = "2.[6] Người từ đủ 14 tuổi đến dưới 16 tuổi phải chịu trách nhiệm hình sự về tội phạm quy định tại " \
+               "một trong các điều 123, 134, 168, 173, 178 và 304 của Bộ luật này."
+        self.assertTrue(check("trong danh sách này có Điều 173 về tội trộm cắp tài sản", [fu03])["ok"])
+        self.assertTrue(check("Điều 13 và Điều 14", ["quy định tại Điều 12, 13 và 14"])["ok"])
+        self.assertTrue(check("theo Điều 6", ["áp dụng từ Điều 5 đến Điều 8"])["ok"])
+        self.assertTrue(check("Khoản 2", ["khoản 1 và khoản 2 Điều này"])["ok"])
+        self.assertFalse(check("theo Điều 9", ["áp dụng từ Điều 5 đến Điều 8"])["ok"])
+        self.assertFalse(check("theo Điều 174", [fu03])["ok"])
+        # an article number never backs a quantity, in a single reference or inside a list
+        self.assertFalse(check("báo trước 30 ngày", ["Điều 30. Quyền của người lao động"])["ok"])
+        self.assertFalse(check("phạt tù 173 tháng", [fu03])["ok"])
+        self.assertTrue(check("báo trước 30 ngày theo Điều 35", ["Điều 35. ... ít nhất 30 ngày"])["ok"])
+        self.assertEqual(references("Điều 12, 30 ngày"), {("điều", "12")})  # a unit ends the list
 
     def test_spelled_and_equivalent_numbers(self):
         self.assertTrue(check("mười hai tháng", ["12 tháng"])["ok"])

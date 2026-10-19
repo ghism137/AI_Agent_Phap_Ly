@@ -10,13 +10,12 @@ import re
 from typing import Any
 
 from rag.doc_names import all_names, normalize
-from validator.numbers import NOT_AMOUNT, all_numbers, quantities
+from validator.numbers import all_numbers, quantities, references
 
 DOC_TYPES = ("văn bản hợp nhất", "thông tư liên tịch", "bộ luật", "nghị định", "nghị quyết", "thông tư", "quyết định",
              "luật")
 STOP = {"quy", "thì", "là", "có", "được", "về", "cho", "tại", "theo", "của", "và", "khi", "nếu", "phải", "không",
         "này", "đó", "để", "với", "các", "những", "đã", "sẽ", "trong", "nêu"}
-REFERENCE = re.compile(r"\b(điều|khoản)\s+(\d+[a-zđ]?)\b" + NOT_AMOUNT, re.IGNORECASE)
 FAILED = "Chưa đủ căn cứ trong dữ liệu đã truy xuất để khẳng định câu trả lời này"
 
 
@@ -56,9 +55,10 @@ def check(text: str, corpus_texts: list[str]) -> dict[str, Any]:
             problems.append({"type": "doc_name", "value": mention})
     for mention in mentions:  # their numbers (years, document numbers) were checked as names
         text = text.replace(mention, " ")
-    for kind, number in REFERENCE.findall(text):
-        if f"{normalize(kind)} {number.lower()}" not in corpus:
-            problems.append({"type": "article" if normalize(kind) == "dieu" else "clause", "value": f"{kind} {number}"})
+    cited = references(" ".join(corpus_texts), expand=True)  # lists and ranges too: "các điều 123, 173" (FU03)
+    for kind, number in sorted(references(text)):
+        if kind in ("điều", "khoản") and (kind, number) not in cited:
+            problems.append({"type": "article" if kind == "điều" else "clause", "value": f"{kind.capitalize()} {number}"})
     allowed = all_numbers(" ".join(corpus_texts))
     for readings in quantities(text):
         if not readings & allowed:
