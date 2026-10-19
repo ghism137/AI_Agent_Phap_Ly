@@ -1,0 +1,119 @@
+"""Offline checks for the LangGraph agent (fake LLM answering by schema, mock retriever; no services)."""
+
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import agent.graph as agent_graph
+from agent import planner
+from agent.graph import AgentRunner
+from rag.pipeline import RagPipeline
+from rag.prompt import RESPONSE_SCHEMA
+from router.tool_router import route_tool
+
+Q = "Lương giờ của tôi là 100.000 đồng, tôi làm thêm 2 giờ vào ngày thường, không làm ban đêm. Tiền làm thêm là bao nhiêu?"
+GOOD = {"tool": "lao_dong.overtime", "facts": {
+    "hourly_wage": {"text": "100.000 đồng"}, "hours": {"text": "2 giờ"},
+    "day_type": {"text": "ngày thường", "choice": "weekday"}, "night": {"text": "không làm ban đêm", "choice": "no"}}}
+NONE = {"tool": "none", "facts": {}}
+CHUNK = {"chunk_id": "c1", "content": "Nội dung điều luật thử nghiệm.", "vector_score": 0.8, "rerank_score": 0.9,
+         "metadata": {"doc_name": "Luật A", "article": "Điều 2", "source_file": "a.docx"}}
+RAG = {"sufficient": True, "answer": "Theo Điều 2.", "evidence": [{"chunk_id": "c1", "quote": "Nội dung điều luật"}]}
+
+
+class FakeLLM:
+    """Answers by the schema it is asked for; records the order of call kinds."""
+
+    def __init__(self, tool=(), plan=(), rag=(), fail_tool=False):
+        self.queues = {"tool": list(tool), "plan": list(plan), "rag": list(rag)}
+        self.fail_tool, self.calls = fail_tool, []
+
+    def generate(self, prompt, *, system_instruction, schema, reasoning_effort=None):
+        kind = "rag" if schema is RESPONSE_SCHEMA else "plan" if schema is planner.SCHEMA else "tool"
+        self.calls.append(kind)
+        if kind == "tool" and self.fail_tool:
+            raise RuntimeError("down")
+        return self.queues[kind].pop(0) if self.queues[kind] else {"steps": []} if kind == "plan" else NONE
+
+
+def pipeline(llm, intent="legal_question"):
+    router, retriever = Mock(), Mock()
+    router.route.return_value = {"intent": intent, "domain": None, "confidence": 0.9}
+    retriever.search.return_value = ([CHUNK], [CHUNK])
+    return RagPipeline(router, retriever, llm, tool_router=route_tool)
+
+
+class AgentTests(unittest.TestCase):
+    def test_single_lookup_matches_the_old_pipeline(self):
+        old = pipeline(FakeLLM(rag=[RAG])).answer("Điều kiện là gì?")
+        new = AgentRunner(pipeline(FakeLLM(rag=[RAG]))).answer("Điều kiện là gì?")
+        for key in ("status", "answer", "citations"):
+            self.assertEqual(new[key], old[key], key)
+        self.assertEqual([s["node"] for s in new["steps"]], ["rewrite", "route", "tool", "plan", "retrieve", "check"])
+
+    def test_calculation_answers_from_the_rule_without_retrieval(self):
+        rag = pipeline(FakeLLM(tool=[GOOD]))
+        out = AgentRunner(rag).answer(Q)
+        self.assertEqual((out["status"], out["tool_call"]["output"]["result"]["amount"]), ("tool_result", "300000"))
+        rag.retriever.search.assert_not_called()
+
+    def test_missing_facts_interrupt_then_resume_on_the_same_thread(self):
+        llm = FakeLLM(tool=[{"tool": "lao_dong.overtime", "facts": {}}, GOOD])
+        runner = AgentRunner(pipeline(llm))
+        first = runner.answer("Tính tiền làm thêm giờ cho tôi.", thread_id="t1")
+        self.assertEqual((first["status"], first["waiting_for_user"]), ("need_more_info", True))
+        self.assertEqual(first["missing"], ["hourly_wage", "hours", "day_type", "night"])
+        second = runner.answer("Lương giờ 100.000 đồng, làm 2 giờ ngày thường, không làm ban đêm.", thread_id="t1")
+        self.assertEqual((second["status"], second["waiting_for_user"]), ("tool_result", False))
+        self.assertIn("ask_user", [s["node"] for s in second["steps"]])
+        third = runner.answer("Điều kiện là gì?", thread_id="t1")  # a new question: nothing carried over
+        self.assertNotIn("ask_user", [s["node"] for s in third["steps"]])
+
+    def test_multi_step_joins_the_rule_and_each_grounded_lookup(self):
+        plan = {"steps": [{"action": "retrieve", "query": "Điều kiện hưởng trợ cấp thôi việc?"},
+                          {"action": "tool", "query": None}, {"action": "answer", "query": None}]}
+        rag = pipeline(FakeLLM(tool=[GOOD], plan=[plan], rag=[RAG]))
+        out = AgentRunner(rag).answer(Q)
+        self.assertEqual(out["status"], "tool_result")
+        self.assertIn("300.000 đồng", out["answer"])
+        self.assertIn('"Nội dung điều luật"', out["answer"])
+        self.assertEqual(len(out["citations"]), 1)
+        plan_step = next(s for s in out["steps"] if s["node"] == "plan")
+        self.assertIn("dropped tool", plan_step["detail"])
+
+    def test_tool_error_falls_back_to_lookup(self):
+        out = AgentRunner(pipeline(FakeLLM(rag=[RAG], fail_tool=True))).answer("Điều kiện là gì?")
+        self.assertEqual(out["status"], "answered")
+
+    def test_timeout_and_step_limit_stop_cleanly(self):
+        with patch.object(agent_graph, "TIMEOUT_S", -1):
+            out = AgentRunner(pipeline(FakeLLM(rag=[RAG]))).answer("Điều kiện là gì?")
+        self.assertIn("quá thời gian", out["answer"])
+        with patch.object(agent_graph, "RECURSION_LIMIT", 3):
+            out = AgentRunner(pipeline(FakeLLM(rag=[RAG]))).answer("Điều kiện là gì?")
+        self.assertEqual(out["status"], "step_limit")
+
+    def test_api_same_response_shape_with_and_without_the_graph(self):
+        from api.main import ChatRequest, chat
+        for runner in (pipeline(FakeLLM(rag=[RAG])), AgentRunner(pipeline(FakeLLM(rag=[RAG])))):
+            with patch("api.main.get_pipeline", return_value=runner):
+                out = chat(ChatRequest(message="Điều kiện là gì?", thread_id="conv-1"))
+            self.assertEqual(set(out), {"answer", "sources", "status", "steps", "thread_id", "waiting_for_user"})
+            self.assertEqual(out["status"], "answered")
+        self.assertEqual(out["thread_id"], "conv-1")  # the graph runner keeps the conversation id
+        self.assertTrue(out["steps"])
+
+    def test_chitchat_and_planner_validation(self):
+        self.assertEqual(AgentRunner(pipeline(FakeLLM(), intent="chitchat")).answer("Chào bạn")["status"], "chitchat")
+        steps, notes = planner.validate_plan({"steps": [{"action": "retrieve", "query": "a"}] * 2 +
+                                              [{"action": "retrieve", "query": f"q{i}"} for i in range(5)]}, "Q", False)
+        self.assertEqual(len(steps), 3)  # duplicates removed, capped at 3 lookups
+        self.assertEqual(planner.validate_plan(None, "Q", False)[0], [{"action": "retrieve", "query": "Q"}])
+        self.assertEqual(planner.validate_plan(None, "Q", True)[0], [])  # the rule already answered
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import logging
 import os
 import threading
@@ -33,6 +34,7 @@ _state: dict[str, Any] = {}
 class ChatRequest(BaseModel):
     message: str
     history: list[dict[str, Any]] = []  # sanitised by rag.reflection.clean_history; never logged
+    thread_id: str | None = None  # conversation id; with USE_GRAPH=1 an answer to an ask-back resumes this thread
 
 
 def _error(status: int, message: str) -> HTTPException:
@@ -61,7 +63,11 @@ def get_pipeline() -> Any:
             llm = OpenAICompatClient()  # fail on a missing key before loading models
             embedder = BgeM3Embedder()
             retriever = RerankingRetriever(Retriever(embedder, get_store()), CrossEncoderReranker())
-            _state["pipeline"] = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
+            pipeline = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
+            if os.getenv("USE_GRAPH") == "1":  # Part C: LangGraph agent; off by default until eval shows it is not worse
+                from agent.graph import AgentRunner
+                pipeline = AgentRunner(pipeline)
+            _state["pipeline"] = pipeline
         return _state["pipeline"]
 
 
@@ -121,7 +127,9 @@ def index_info() -> dict[str, Any]:
 def chat(req: ChatRequest) -> dict[str, Any]:
     try:
         with _lock:
-            result = get_pipeline().answer(req.message, history=req.history)
+            runner = get_pipeline()
+            extra = {"thread_id": req.thread_id} if "thread_id" in inspect.signature(runner.answer).parameters else {}
+            result = runner.answer(req.message, history=req.history, **extra)
     except ValueError as exc:  # empty question, missing .env / GROQ_API_KEY
         raise _error(400, str(exc)) from None
     except RuntimeError as exc:  # LLM request failed
@@ -130,4 +138,5 @@ def chat(req: ChatRequest) -> dict[str, Any]:
         logger.exception("chat failed")
         raise _error(503, "Dịch vụ truy hồi chưa sẵn sàng (kiểm tra Qdrant và model).") from None
     return {"answer": result["answer"], "sources": to_sources(result.get("citations", [])),
-            "status": result.get("status")}
+            "status": result.get("status"), "steps": result.get("steps", []), "thread_id": result.get("thread_id"),
+            "waiting_for_user": result.get("waiting_for_user", False)}

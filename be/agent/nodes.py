@@ -1,0 +1,136 @@
+"""Graph nodes. Each wraps existing pipeline code (phases 1-3); none writes legal text or numbers of its own."""
+
+from __future__ import annotations
+
+import time
+from typing import Any
+
+from langgraph.config import get_config
+from langgraph.types import interrupt
+
+from agent import planner
+from agent.state import AgentState
+from rag.reflection import EVIDENCE_HEADER, reflect_question, reflect_route, rewrite_followup
+
+GREETING = "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?"
+PART_MISSING = "Chưa tìm thấy đủ căn cứ trong dữ liệu cho một phần câu hỏi."
+TIMED_OUT = "Đã dừng tra cứu thêm vì quá thời gian cho phép; câu trả lời chỉ gồm các phần đã có."
+
+
+def _step(node: str, detail: str, started: float) -> dict[str, list[dict]]:
+    return {"steps": [{"node": node, "detail": detail, "latency_s": round(time.perf_counter() - started, 2)}]}
+
+
+def _over_deadline() -> bool:
+    deadline = (get_config().get("configurable") or {}).get("deadline")
+    return deadline is not None and time.monotonic() > deadline
+
+
+class Nodes:
+    """Bound to one RagPipeline; reads pipeline.llm at call time so eval's counting wrapper is used."""
+
+    def __init__(self, pipeline: Any) -> None:
+        self.p = pipeline
+
+    def _base(self, state: AgentState) -> dict[str, Any]:
+        return {"query": state["query"], "route": state["route"], "original_question": state["question"],
+                "rewrite": state["rewrite"]}
+
+    def rewrite(self, state: AgentState) -> dict:
+        started = time.perf_counter()
+        rewrite = rewrite_followup(reflect_question(state["question"]), state.get("history"), self.p.llm)
+        return {"query": rewrite["question"], "rewrite": rewrite,
+                **_step("rewrite", rewrite["status"], started)}
+
+    def route(self, state: AgentState) -> dict:
+        started = time.perf_counter()
+        route = reflect_route(self.p.router.route(state["query"]))
+        return {"route": route, **_step("route", route["intent"], started)}
+
+    def chitchat(self, state: AgentState) -> dict:
+        return {"final": {**self._base(state), "answer": GREETING, "citations": [], "status": "chitchat"}}
+
+    def tool(self, state: AgentState) -> dict:
+        started = time.perf_counter()
+        result = self.p.answer_with_tool(state["query"], reflect_question(state["question"]), state.get("history"),
+                                         self._base(state), extra_user_texts=state.get("user_answers"))
+        detail = "none" if result is None else f"{result['tool_call']['name']}: {result['status']}"
+        return {"tool_result": result, **_step("tool", detail, started)}
+
+    def ask_user(self, state: AgentState) -> dict:
+        # Re-runs from the top on resume (LangGraph interrupt semantics): keep this node free of side effects.
+        result = state["tool_result"]
+        answer = interrupt({"question": result["answer"], "missing": result.get("missing", []),
+                            "tool": result["tool_call"]["name"]})
+        return {"user_answers": [str(answer)], "steps": [{"node": "ask_user", "detail": "resumed", "latency_s": 0.0}]}
+
+    def plan(self, state: AgentState) -> dict:
+        started = time.perf_counter()
+        tool = state.get("tool_result")
+        summary = "chưa dùng công cụ" if tool is None else f"{tool['tool_call']['name']} → {tool['status']}"
+        try:
+            raw = self.p.llm.generate(planner.build_prompt(state["query"], summary), system_instruction=planner.SYSTEM,
+                                      schema=planner.SCHEMA, reasoning_effort="none")
+        except RuntimeError as exc:  # planner down: fall back to the single-step pipeline
+            raw = {"error": str(exc)}
+        steps, notes = planner.validate_plan(raw, state["query"], tool_answered=tool is not None)
+        detail = "; ".join([f"{len(steps)} lookup(s)", *notes])
+        return {"plan": steps, "cursor": 0, **_step("plan", detail, started)}
+
+    def execute(self, state: AgentState) -> dict:
+        started = time.perf_counter()
+        if _over_deadline():
+            return {"timed_out": True, "cursor": len(state["plan"]), **_step("execute", "timeout", started)}
+        step = state["plan"][state["cursor"]]
+        part = self.p.answer_with_rag(step["query"], reflect_question(state["question"]), state.get("history"),
+                                      self._base(state), state["route"], **(state.get("filters") or {}))
+        part = {**part, "subquery": step["query"]}
+        return {"parts": [part], "cursor": state["cursor"] + 1,
+                **_step(step["action"], f"{part['status']} ({len(part.get('citations', []))} citation(s))", started)}
+
+    def check(self, state: AgentState) -> dict:
+        """Nothing grounded yet and no rule answer: one retrieve_again with the whole question."""
+        nothing = not any(p["status"] == "answered" for p in state.get("parts", []))
+        if nothing and state.get("tool_result") is None and not state.get("retried") and not state.get("timed_out") \
+                and all(p.get("subquery") != state["query"] for p in state.get("parts", [])):
+            plan = [*state["plan"], {"action": "retrieve_again", "query": state["query"]}]
+            return {"plan": plan, "retried": True, "steps": [{"node": "check", "detail": "retrieve_again", "latency_s": 0.0}]}
+        return {"steps": [{"node": "check", "detail": "done", "latency_s": 0.0}]}
+
+    def synthesize(self, state: AgentState) -> dict:
+        """Join already-validated parts by code (no LLM): rule answer first, then each grounded lookup."""
+        tool, parts = state.get("tool_result"), state.get("parts", [])
+        if tool is not None and not parts:
+            final = tool
+        elif tool is None and len(parts) == 1 and not state.get("timed_out"):
+            final = parts[0]  # identical to the single-step pipeline
+        else:
+            final = _combine(tool, parts, self._base(state), state.get("timed_out", False))
+        return {"final": {**final, "plan": state.get("plan", [])}}
+
+
+def _combine(tool: dict | None, parts: list[dict], base: dict, timed_out: bool) -> dict:
+    sections, evidence, citations, top5, seen = [], [], [], [], set()
+    if tool is not None:
+        sections.append(tool["answer"])
+    for part in parts:
+        if part["status"] == "answered":
+            explanation, _, block = part["answer"].partition(EVIDENCE_HEADER)
+            sections.append(explanation.strip())
+            evidence.append(block.strip())
+            citations += part["citations"]
+        elif part["status"] == "validation_failed":
+            sections.append(part["answer"].partition(EVIDENCE_HEADER)[0].strip())
+        else:
+            sections.append(PART_MISSING)
+        for chunk in part.get("top_5_after_rerank", []):
+            if chunk.get("chunk_id") not in seen:
+                seen.add(chunk.get("chunk_id"))
+                top5.append(chunk)
+    if timed_out:
+        sections.append(TIMED_OUT)
+    status = tool["status"] if tool else ("answered" if citations else (parts[0]["status"] if parts else "insufficient_context"))
+    answer = "\n\n".join(s for s in sections if s) + (EVIDENCE_HEADER + "\n\n" + "\n\n".join(evidence) if evidence else "")
+    result = {**base, **(tool or {}), "answer": answer, "citations": citations, "status": status, "top_5_after_rerank": top5}
+    result["parts"] = [{"subquery": p.get("subquery"), "status": p["status"]} for p in parts]
+    return result
