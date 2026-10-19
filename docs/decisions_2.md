@@ -112,3 +112,23 @@ Tiến độ: `docs/progress.md`.
   (giống pipeline; có test). Câu từ chối nhiều ý vẫn tra cho ý còn lại (cần thiết). Câu không có tool (N01–N03) vẫn tra
   một lần như pipeline; phần chậm thêm trước đây là lượt gọi planner, nay đã bỏ cho câu một ý. Hệ thống không có intent
   "ngoài phạm vi" riêng nên không có nhánh nào khác để bỏ. Không đổi code ở bước này.
+
+### D26. Đo lại sau D25 (đồ thị bật, 2026-10-20, commit `98c7189`; dấu vân tay khớp, `gpt-5.6-sol`)
+Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, followup; **held-out v2 chưa đo** (log đổi tên
+`INCOMPLETE_stopped_tokens_*`). Đo bù held-out v2 khi chủ dự án mua thêm token.
+
+| Bộ | Chỉ số | Sau sửa | Buổi trước (bật) | Thời gian; gọi LLM; token vào |
+|---|---|---|---|---|
+| multistep | hoàn thành đúng / hỏi lại đúng | **7/10** / 9/10 | 9/10 / 10/10 | 41 phút (42); 39 (42); 193k (320k) |
+| tools | mọi chỉ số, validator chặn nhầm | 100%, 0 | 100%, 0 | **16 phút (44)**; 36 (57); 193k (429k) |
+| followup | citation đúng / validator chặn nhầm | 10/14 / 0 | 12/14 / 1 | **31 phút (52)**; 48 (65); 225k (436k) |
+
+- Kiểm tra rò rỉ (thông báo nội bộ, giá trị bị chặn, câu "chưa tìm thấy" lặp, chữ lạ, `final_check` thất bại mà vẫn gửi,
+  `numbers_grounded_v2`): **0 ca** ở cả 3 bộ (buổi trước: D01, D02, D05, D06, FU01, FU03, MS04, MS07).
+- Ca trượt, phân tích từ dữ liệu đã lưu: MS01 bộ chọn tool lần này trả "none" (dao động LLM; khi tắt đồ thị MS01 cũng
+  trượt); MS06, FU05, FU14 trích không nguyên văn (`invalid_grounding`, khâu có từ trước); MS04 như D25 (d); FU01 model
+  thêm số minh họa 10.000.000/8.500.000 không có trong căn cứ → chặn đúng. FU04 hỏi lại thay vì trả lời (giống khi tắt).
+  Không ca nào do D25 gây ra; câu một ý nay đi đúng đường pipeline nên followup ≈ kết quả khi tắt (10/14).
+- Điều kiện bật mặc định: tools 100% ✓; chặn nhầm trên `golden_tools` = 0 ✓; không lọt ✓ (3/4 bộ); multistep ≥ 9/10 ✗
+  (7/10). **`USE_GRAPH` giữ tắt.** Chưa gắn `phase4-ok2`: chờ đo held-out v2. Nhận xét: mỗi bộ chạy một lần, 10 câu;
+  dao động 2 câu giữa hai buổi cùng mã cho thấy cần chạy lặp (2–3 lần) trước khi kết luận theo ngưỡng 9/10.
