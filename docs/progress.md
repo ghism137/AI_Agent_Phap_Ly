@@ -20,6 +20,6 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 
 ## Nhật ký
 - 2026-10-19: tạo file; gắn tag `phase0-ok`, `phase1-ok`, `phase2-ok`, `phase2b-ok`; bắt đầu Phần B.
-- 2026-10-20: xong Phần B (validator, kiểm tra từng trích dẫn, đọc "\n" dạng chữ trong câu trích, chỉ số mới, held-out
+- 2026-10-19: xong Phần B (validator, kiểm tra từng trích dẫn, đọc "\n" dạng chữ trong câu trích, chỉ số mới, held-out
   validator). Eval cuối 5 bộ một lần. `golden_heldout_validator.json` nay là "đã xem" (sửa V10, D21): cần bộ mới trước
   lượt đo sau. Chủ dự án cho phép sang Phần C ngay sau báo cáo Phần B.

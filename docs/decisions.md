@@ -279,3 +279,5 @@ nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đ�
 - `status == "tool_result"` kèm `tool_call = {"name": "<lĩnh_vực>.<tool>", "inputs": {...}, "output": <kết quả rule>}`.
 - `status == "need_more_info"` kèm `missing = [<tên tham số>, ...]` (lý do chấm dứt: `termination_reason`).
 - Pha 1: `RagPipeline.answer` nhận tham số `history`; script tự truyền khi chữ ký hàm có tham số này.
+
+> Các quyết định từ D22 trở đi: `docs/decisions_2.md`.
