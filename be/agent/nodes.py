@@ -10,7 +10,10 @@ from langgraph.types import interrupt
 
 from agent import planner
 from agent.state import AgentState
-from rag.reflection import EVIDENCE_HEADER, reflect_question, reflect_route, rewrite_followup
+from legal_tools.specs import TOOL_SPECS
+from rag.prompt import INSUFFICIENT, build_prompt
+from rag.reflection import EVIDENCE_HEADER, clean_history, reflect_question, reflect_route, rewrite_followup
+from validator.checks import validate_final
 
 GREETING = "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?"
 PART_MISSING = "Chưa tìm thấy đủ căn cứ trong dữ liệu cho một phần câu hỏi."
@@ -108,9 +111,21 @@ class Nodes:
             final = _combine(tool, parts, self._base(state), state.get("timed_out", False))
         return {"final": {**final, "plan": state.get("plan", [])}}
 
+    def final_check(self, state: AgentState) -> dict:
+        """Last step: the joined text is validated again; nothing unchecked or blocked reaches the user (fix a)."""
+        started = time.perf_counter()
+        sources: dict[str, dict] = {}
+        for part in state.get("parts", []):
+            sources.update(build_prompt("", part.get("top_5_after_rerank", []))[1])
+        users = [m["content"] for m in clean_history(state.get("history")) if m["role"] == "user"]
+        users += [reflect_question(state["question"]), *state.get("user_answers", [])]
+        final = validate_final(state["final"], sources, users, TOOL_SPECS, EVIDENCE_HEADER)
+        detail = "ok" if final["final_validation"]["ok"] else "blocked"
+        return {"final": final, **_step("final_check", detail, started)}
+
 
 def _combine(tool: dict | None, parts: list[dict], base: dict, timed_out: bool) -> dict:
-    sections, evidence, citations, top5, seen = [], [], [], [], set()
+    sections, evidence, citations, top5, seen, missing = [], [], [], [], set(), False
     if tool is not None:
         sections.append(tool["answer"])
     for part in parts:
@@ -119,14 +134,16 @@ def _combine(tool: dict | None, parts: list[dict], base: dict, timed_out: bool) 
             sections.append(explanation.strip())
             evidence.append(block.strip())
             citations += part["citations"]
-        elif part["status"] == "validation_failed":
-            sections.append(part["answer"].partition(EVIDENCE_HEADER)[0].strip())
-        else:
-            sections.append(PART_MISSING)
+        else:  # blocked or ungrounded: none of its text (not even the validator's note) is joined (fix a, D01)
+            missing = True
         for chunk in part.get("top_5_after_rerank", []):
             if chunk.get("chunk_id") not in seen:
                 seen.add(chunk.get("chunk_id"))
                 top5.append(chunk)
+    if not citations and tool is None:
+        sections.append(INSUFFICIENT)
+    elif missing:
+        sections.append(PART_MISSING)  # said once however many parts failed (D05)
     if timed_out:
         sections.append(TIMED_OUT)
     status = tool["status"] if tool else ("answered" if citations else (parts[0]["status"] if parts else "insufficient_context"))

@@ -1,6 +1,6 @@
 """LangGraph wiring and the runner used by the API / eval when USE_GRAPH is on.
 
-Flow: rewrite -> route -> (chitchat | tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check -> synthesize).
+Flow: rewrite -> route -> (chitchat | tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check -> synthesize -> final_check).
 All branching is plain Python on the state; the LLM only fills steps that code then validates.
 """
 
@@ -48,7 +48,7 @@ def _after_check(state: AgentState) -> str:
 def build_graph(pipeline: Any, checkpointer: Any = None):
     nodes = Nodes(pipeline)
     g = StateGraph(AgentState)
-    for name in ("rewrite", "route", "chitchat", "tool", "ask_user", "plan", "execute", "check", "synthesize"):
+    for name in ("rewrite", "route", "chitchat", "tool", "ask_user", "plan", "execute", "check", "synthesize", "final_check"):
         g.add_node(name, getattr(nodes, name))
     g.add_edge(START, "rewrite")
     g.add_edge("rewrite", "route")
@@ -59,7 +59,8 @@ def build_graph(pipeline: Any, checkpointer: Any = None):
     g.add_conditional_edges("plan", _after_plan, ["execute", "synthesize"])
     g.add_conditional_edges("execute", _after_execute, ["execute", "check"])
     g.add_conditional_edges("check", _after_check, ["execute", "synthesize"])
-    g.add_edge("synthesize", END)
+    g.add_edge("synthesize", "final_check")
+    g.add_edge("final_check", END)
     return g.compile(checkpointer=checkpointer or InMemorySaver())
 
 

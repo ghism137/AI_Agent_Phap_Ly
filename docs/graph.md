@@ -8,8 +8,13 @@ Mã: `be/agent/` (`state.py`, `planner.py`, `nodes.py`, `graph.py`). Bật bằn
 Sinh tự động bằng `build_graph(...).get_graph().draw_mermaid()` (nét liền: cạnh cố định; nét đứt: cạnh có điều kiện).
 
 ```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
 graph TD;
-	__start__([__start__]):::first
+	__start__([<p>__start__</p>]):::first
 	rewrite(rewrite)
 	route(route)
 	chitchat(chitchat)
@@ -19,7 +24,8 @@ graph TD;
 	execute(execute)
 	check(check)
 	synthesize(synthesize)
-	__end__([__end__]):::last
+	final_check(final_check)
+	__end__([<p>__end__</p>]):::last
 	__start__ --> rewrite;
 	ask_user --> tool;
 	check -.-> execute;
@@ -30,10 +36,11 @@ graph TD;
 	rewrite --> route;
 	route -.-> chitchat;
 	route -.-> tool;
+	synthesize --> final_check;
 	tool -.-> ask_user;
 	tool -.-> plan;
 	chitchat --> __end__;
-	synthesize --> __end__;
+	final_check --> __end__;
 	execute -.-> execute;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
@@ -52,7 +59,8 @@ graph TD;
 | `plan` | `agent.planner` (LLM + code kiểm tra) | Đề xuất tối đa 3 bước tra cứu thêm từ danh sách đóng |
 | `execute` | `RagPipeline.answer_with_rag` (RAG + validator) | Chạy một bước tra cứu; lặp đến hết kế hoạch hoặc quá thời gian |
 | `check` | — (code) | Chưa có phần nào có căn cứ và không có kết quả tool: thêm một `retrieve_again` với cả câu hỏi |
-| `synthesize` | — (code) | Ghép kết quả tool và các phần tra cứu đã qua validator; không gọi LLM |
+| `synthesize` | — (code) | Ghép kết quả tool và các phần tra cứu đã qua validator; phần bị chặn/không có căn cứ chỉ thành một câu "chưa tìm thấy đủ căn cứ"; không gọi LLM |
+| `final_check` | `validator.checks.validate_final` | Kiểm tra lại toàn văn đã ghép (số, tên văn bản, Điều/Khoản, chữ lạ) với mọi căn cứ của các phần; không qua → "chưa đủ căn cứ" + trích dẫn hợp lệ |
 
 ## Cạnh có điều kiện (quyết định bằng code, không bằng LLM)
 
@@ -60,7 +68,7 @@ graph TD;
 - `tool`: trạng thái `need_more_info` → `ask_user`; còn lại (kết quả, từ chối, hoặc không có tool) → `plan`.
 - `plan`: có bước tra cứu → `execute`; không (rule đã trả lời đủ) → `synthesize`.
 - `execute`: còn bước và chưa quá thời gian → `execute`; hết → `check`.
-- `check`: vừa thêm `retrieve_again` → `execute`; còn lại → `synthesize`.
+- `check`: vừa thêm `retrieve_again` → `execute`; còn lại → `synthesize` → `final_check` → kết thúc.
 
 ## Giới hạn
 

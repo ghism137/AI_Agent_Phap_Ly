@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import agent.graph as agent_graph
+import agent.nodes as agent_nodes
 from agent import planner
 from agent.graph import AgentRunner
 from rag.pipeline import RagPipeline
@@ -22,6 +23,10 @@ NONE = {"tool": "none", "facts": {}}
 CHUNK = {"chunk_id": "c1", "content": "Nội dung điều luật thử nghiệm.", "vector_score": 0.8, "rerank_score": 0.9,
          "metadata": {"doc_name": "Luật A", "article": "Điều 2", "source_file": "a.docx"}}
 RAG = {"sufficient": True, "answer": "Theo Điều 2.", "evidence": [{"chunk_id": "c1", "quote": "Nội dung điều luật"}]}
+BLOCKED = {**RAG, "answer": "Theo Điều 2, thời hạn là 230 ngày."}  # 230 is in no source: the validator blocks it
+UNGROUNDED = {**RAG, "evidence": [{"chunk_id": "c1", "quote": "câu không có trong điều luật"}]}
+NIGHT_Q = Q.replace("không làm ban đêm", "có làm ban đêm")
+NIGHT = {**GOOD, "facts": {**GOOD["facts"], "night": {"text": "có làm ban đêm", "choice": "yes"}}}
 
 
 class FakeLLM:
@@ -55,7 +60,8 @@ class AgentTests(unittest.TestCase):
         new = AgentRunner(pipeline(FakeLLM(rag=[RAG]))).answer("Điều kiện là gì?")
         for key in ("status", "answer", "citations"):
             self.assertEqual(new[key], old[key], key)
-        self.assertEqual([s["node"] for s in new["steps"]], ["rewrite", "route", "tool", "plan", "retrieve", "check"])
+        self.assertEqual([s["node"] for s in new["steps"]], ["rewrite", "route", "tool", "plan", "retrieve", "check",
+                                                              "final_check"])
 
     def test_calculation_answers_from_the_rule_without_retrieval(self):
         rag = pipeline(FakeLLM(tool=[GOOD]))
@@ -86,6 +92,39 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len(out["citations"]), 1)
         plan_step = next(s for s in out["steps"] if s["node"] == "plan")
         self.assertIn("dropped tool", plan_step["detail"])
+
+    def test_blocked_parts_never_reach_the_answer(self):
+        def plan(n):
+            return {"steps": [{"action": "retrieve", "query": f"ý {i}"} for i in range(n)]}
+        cases = {  # D01: declined rule + one blocked lookup; D05: three lookups, two of them failed
+            "D01": (NIGHT_Q, FakeLLM(tool=[NIGHT], plan=[plan(1)], rag=[BLOCKED])),
+            "D05": (NIGHT_Q, FakeLLM(tool=[NIGHT], plan=[plan(3)], rag=[BLOCKED, RAG, UNGROUNDED])),
+            "no tool, all blocked": ("Điều kiện là gì?", FakeLLM(plan=[plan(2)], rag=[BLOCKED, UNGROUNDED, BLOCKED])),
+        }
+        outs = {name: AgentRunner(pipeline(llm)).answer(question) for name, (question, llm) in cases.items()}
+        for name, out in outs.items():
+            with self.subTest(name):
+                self.assertNotIn("230", out["answer"])
+                self.assertNotIn("Chưa đủ căn cứ trong dữ liệu đã truy xuất", out["answer"])
+                self.assertNotIn("con số", out["answer"])
+                self.assertLessEqual(out["answer"].count(agent_nodes.PART_MISSING), 1)
+                self.assertEqual(out["steps"][-1]["node"], "final_check")
+        self.assertEqual(outs["D01"]["status"], "tool_declined")
+        self.assertIn(agent_nodes.PART_MISSING, outs["D01"]["answer"])
+        self.assertIn('"Nội dung điều luật"', outs["D05"]["answer"])  # the one grounded lookup is kept
+
+    def test_final_check_blocks_unchecked_numbers_in_the_joined_text(self):
+        from rag.reflection import EVIDENCE_HEADER
+        from validator.checks import validate_final
+        joined = {"answer": "Theo Điều 2, mức phạt là 7 triệu đồng." + EVIDENCE_HEADER + '\n\n"Nội dung điều luật"',
+                  "citations": [{"chunk_id": "c1", "article": "Điều 2"}], "status": "answered"}
+        sources = {"c1": {"content": CHUNK["content"], "doc_name": "Luật A", "doc_title": "Luật A"}}
+        out = validate_final(joined, sources, ["Điều kiện là gì?"], {}, EVIDENCE_HEADER)
+        self.assertEqual(out["status"], "validation_failed")
+        self.assertNotIn("7", out["answer"])
+        self.assertIn('"Nội dung điều luật"', out["answer"])  # verbatim quotes of valid citations stay (option c)
+        ok = validate_final({**joined, "answer": joined["answer"].replace("7 triệu", "mức")}, sources, [], {}, EVIDENCE_HEADER)
+        self.assertEqual(ok["status"], "answered")
 
     def test_tool_error_falls_back_to_lookup(self):
         out = AgentRunner(pipeline(FakeLLM(rag=[RAG], fail_tool=True))).answer("Điều kiện là gì?")

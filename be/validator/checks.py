@@ -67,9 +67,24 @@ def check(text: str, corpus_texts: list[str]) -> dict[str, Any]:
 
 
 def describe(problems: list[dict]) -> str:
-    labels = {"number": "con số {} không có trong căn cứ", "doc_name": "tên văn bản \"{}\" không có trong danh mục dữ liệu",
-              "article": "{} không có trong đoạn luật được trích", "clause": "{} không có trong đoạn luật được trích"}
-    return "; ".join(labels[p["type"]].format(p["value"]) for p in problems)
+    """What kind of thing is missing, never the blocked value itself: a blocked number must not reach the user
+    (Part C fix a, case D01). The values stay in result["validation"]["problems"] for the trace."""
+    labels = {"number": "có con số không tìm thấy trong căn cứ", "doc_name": "có tên văn bản không có trong danh mục dữ liệu",
+              "article": "có số Điều không có trong đoạn luật được trích",
+              "clause": "có số Khoản không có trong đoạn luật được trích"}
+    return "; ".join(dict.fromkeys(labels[p["type"]] for p in problems))
+
+
+def rag_corpus(citations: list[dict], sources: dict[str, dict]) -> list[str]:
+    """Texts an answer built on these citations may draw from: chunk content, its numbered Khoản and its metadata."""
+    corpus = []
+    for c in citations:
+        source = sources[c["chunk_id"]]
+        numbered = re.findall(r"(?m)^\s*(\d+)\.(?:\[\d+\])?\s", source["content"])  # "2." / "2.[6]" lines = Khoản 2
+        corpus += [source["content"], " ".join(f"khoản {n}" for n in numbered),
+                   str(source.get("doc_name") or "").replace("_", "/"), str(source.get("doc_title")),
+                   str(c.get("article") or ""), str(c.get("clause") or ""), str(c.get("point") or "")]
+    return corpus
 
 
 def validate_rag(result: dict, sources: dict[str, dict], user_texts: list[str], evidence_header: str) -> dict:
@@ -77,14 +92,7 @@ def validate_rag(result: dict, sources: dict[str, dict], user_texts: list[str], 
     if result.get("status") != "answered":
         return result
     explanation, _, evidence = result["answer"].partition(evidence_header)
-    corpus = list(user_texts)
-    for c in result["citations"]:
-        source = sources[c["chunk_id"]]
-        numbered = re.findall(r"(?m)^\s*(\d+)\.(?:\[\d+\])?\s", source["content"])  # "2." / "2.[6]" lines = Khoản 2
-        corpus += [source["content"], " ".join(f"khoản {n}" for n in numbered),
-                   str(source.get("doc_name") or "").replace("_", "/"), str(source.get("doc_title")),
-                   str(c.get("article") or ""), str(c.get("clause") or ""), str(c.get("point") or "")]
-    verdict = check(explanation, corpus)
+    verdict = check(explanation, [*user_texts, *rag_corpus(result["citations"], sources)])
     verdict["warnings"] = [f"{c['chunk_id']}: status {sources[c['chunk_id']].get('status')}" for c in result["citations"]
                            if sources[c["chunk_id"]].get("status") not in (None, "in_force")]
     result = {**result, "validation": verdict}
@@ -103,3 +111,18 @@ def validate_tool(result: dict, user_texts: list[str], specs: dict) -> dict:
         return result
     return {**result, "status": "validation_failed", "pre_validation_answer": result["answer"],
             "answer": f"{FAILED} ({describe(verdict['problems'])})."}
+
+
+def validate_final(result: dict, sources: dict[str, dict], user_texts: list[str], specs: dict,
+                   evidence_header: str) -> dict:
+    """Agent's last step: re-check the joined answer against everything its parts were grounded on (Part C fix a)."""
+    explanation, _, evidence = result["answer"].partition(evidence_header)
+    corpus = [*user_texts, *rag_corpus(result.get("citations") or [], sources)]
+    if result.get("tool_call"):
+        corpus += [json.dumps(result["tool_call"], ensure_ascii=False), json.dumps(specs, ensure_ascii=False)]
+    verdict = check(explanation, corpus)
+    result = {**result, "final_validation": verdict}
+    if verdict["ok"]:
+        return result
+    return {**result, "status": "validation_failed", "pre_validation_answer": result["answer"],
+            "answer": f"{FAILED} ({describe(verdict['problems'])})." + (evidence_header + evidence if evidence else "")}

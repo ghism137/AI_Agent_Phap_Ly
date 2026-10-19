@@ -64,3 +64,19 @@ Tiến độ: `docs/progress.md`.
   3. MS04 trượt: thiếu Điều 35 (thời hạn báo trước); lượt tra đầu bị validator chặn.
 - `USE_GRAPH` vẫn **tắt** mặc định: chất lượng không kém (tốt hơn ở câu nhiều ý) nhưng chậm 2–5 lần và còn lỗi ghép (1).
   Bật hay không do chủ dự án quyết; đề xuất sửa (1), (2) rồi bật.
+
+## 2026-10-20 — Sửa sau duyệt Phần C (chỉ dựa trên ca in-sample; không xem held-out v2)
+
+### D25. Các thay đổi
+- **(a) Không lọt văn bản bị chặn** (ca D01, D05 của `golden_tools`).
+  - `_combine`: phần tra cứu không ở trạng thái `answered` (bị chặn, không có căn cứ, sai trích) không đóng góp câu chữ
+    nào, kể cả câu thông báo của validator; chỉ thêm **một** câu "Chưa tìm thấy đủ căn cứ… cho một phần câu hỏi" dù
+    nhiều phần hỏng (D05 từng lặp hai lần). Không có tool và không phần nào có căn cứ → câu `INSUFFICIENT`.
+  - `describe()` (dùng chung cho pipeline và đồ thị) chỉ nêu **loại** thiếu ("có con số không tìm thấy trong căn
+    cứ"), không nêu giá trị bị chặn: D01 từng hiện "(con số 230 …)". Giá trị vẫn ghi trong `validation.problems` để
+    tra vết. Lý do sửa chung: con số bị chặn cũng lọt ở pipeline một bước.
+  - Node cuối `final_check` (`validate_final`): chạy lại validator trên toàn văn đã ghép với hợp các căn cứ (nội dung
+    chunk được trích + metadata, `tool_call`, `TOOL_SPECS`, lời người dùng kể cả câu trả lời hỏi lại). Không qua →
+    `validation_failed`, câu "Chưa đủ căn cứ…" nêu loại thiếu, giữ trích dẫn nguyên văn hợp lệ (phương án c).
+  - Test: D01 (tool từ chối + một tra cứu bị chặn), D05 (ba tra cứu, hai hỏng), ca không tool mọi phần hỏng; câu bị
+    chặn chứa "230" không bao giờ xuất hiện; `validate_final` chặn con số chưa kiểm trong văn bản ghép.
