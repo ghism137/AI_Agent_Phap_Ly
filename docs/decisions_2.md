@@ -39,3 +39,28 @@ Tiến độ: `docs/progress.md`.
 - Khi không có `thread_id` (frontend hiện tại), hỏi lại vẫn hoạt động như cũ qua lịch sử hội thoại.
 - Đo cuối Phần C theo yêu cầu: bộ con (multistep, tools, followup, held-out validator v2) với `USE_GRAPH` bật rồi tắt
   trong cùng buổi, có dấu vân tay; không chạy 5 bộ đầy đủ.
+
+## 2026-10-20 — Kết quả đo Phần C
+
+### D24. Đồ thị bật và tắt (cùng buổi, commit `ab620ef`, dấu vân tay khớp cả 8 lượt, model phục vụ `gpt-5.6-sol`)
+
+| Bộ | Chỉ số | Bật | Tắt |
+|---|---|---|---|
+| multistep (10) | hoàn thành đúng / hỏi lại đúng / không vượt giới hạn | 9/10 / 10/10 / 10/10 | 5/10 / 9/10 / 10/10 |
+| tools (21) | mọi chỉ số (tool, tính, hỏi lại, từ chối, validator) | 100% | 100% |
+| followup (14) | citation đúng / validator chặn nhầm | 12/14 / 11/12 | 10/14 / 12/12 |
+| held-out v2 (16) | citation đúng / tính đúng / validator chặn nhầm, bỏ sót | 10/10 / 3/3 / 0, 0 | 8/10 / 2/3 / 0, 0 |
+| Chi phí | lượt gọi LLM; token vào/ra; thời gian | 221; 1,49M/55k; 3 giờ 4 phút | 144; 0,70M/39k; 1 giờ 27 phút |
+
+- Mỗi bộ chạy một lần: chênh lệch ở followup/held-out phần lớn là dao động của LLM (câu một ý đi cùng đường với pipeline).
+  Chênh lệch có lý do rõ: multistep (planner tra thêm ý thứ hai, hỏi lại giữ đúng luồng).
+- C9 giữ đúng: câu rule đã tính xong không tra cứu (0 lookup). Chậm hơn vì mỗi câu pháp lý thêm một lượt gọi planner
+  (30–70 giây qua endpoint) và câu bị từ chối/không có tool được planner thêm tra cứu (~100 giây mỗi lần).
+- Phát hiện, chưa sửa (ngoài phạm vi đo; sửa cần đo lại):
+  1. Ghép phần: phần tra cứu `validation_failed` vẫn đưa câu "Chưa đủ căn cứ… (con số 230…)" vào câu trả lời (D01); câu
+     "Chưa tìm thấy đủ căn cứ… cho một phần câu hỏi" có thể lặp (D05). Nên coi phần đó là phần thiếu.
+  2. Validator chặn nhầm FU03: câu trả lời nêu "Điều 173", căn cứ ghi dạng liệt kê "các điều 123, …, 173, …" (Bộ luật
+     Hình sự Điều 12 khoản 2) nên không nhận ra. Lỗi của validator (Pha 3), không do đồ thị.
+  3. MS04 trượt: thiếu Điều 35 (thời hạn báo trước); lượt tra đầu bị validator chặn.
+- `USE_GRAPH` vẫn **tắt** mặc định: chất lượng không kém (tốt hơn ở câu nhiều ý) nhưng chậm 2–5 lần và còn lỗi ghép (1).
+  Bật hay không do chủ dự án quyết; đề xuất sửa (1), (2) rồi bật.
