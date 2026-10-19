@@ -10,13 +10,13 @@ import re
 from typing import Any
 
 from rag.doc_names import all_names, normalize
-from validator.numbers import all_numbers, quantities
+from validator.numbers import NOT_AMOUNT, all_numbers, quantities
 
 DOC_TYPES = ("văn bản hợp nhất", "thông tư liên tịch", "bộ luật", "nghị định", "nghị quyết", "thông tư", "quyết định",
              "luật")
 STOP = {"quy", "thì", "là", "có", "được", "về", "cho", "tại", "theo", "của", "và", "khi", "nếu", "phải", "không",
         "này", "đó", "để", "với", "các", "những", "đã", "sẽ", "trong", "nêu"}
-REFERENCE = re.compile(r"\b(điều|khoản)\s+(\d+[a-zđ]?)\b", re.IGNORECASE)
+REFERENCE = re.compile(r"\b(điều|khoản)\s+(\d+[a-zđ]?)\b" + NOT_AMOUNT, re.IGNORECASE)
 FAILED = "Chưa đủ căn cứ trong dữ liệu đã truy xuất để khẳng định câu trả lời này"
 
 

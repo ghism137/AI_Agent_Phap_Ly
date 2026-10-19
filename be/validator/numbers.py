@@ -21,7 +21,10 @@ SPELLED = re.compile(
 SEP = "[.,  ]"  # thousands/decimal separators, incl. the no-break spaces LLMs emit; a plain space is not one
 SCALE = {"tỷ": Decimal(10**9), "triệu": Decimal(10**6), "nghìn": Decimal(10**3), "ngàn": Decimal(10**3)}
 QUANTITY = re.compile(r"(\d+(?:" + SEP + r"\d+)*)\s*(tỷ|triệu|nghìn|ngàn)?\s*(" + UNIT_WORDS + r")?")
-REFERENCES = re.compile(r"\b(?:điều|khoản|điểm|chương|mục)\s+\d+[a-zđ]?\b|\b\d+/\d{4}/[\wđ\-]+", re.IGNORECASE)
+# "khoản 20%" is an amount ("khoản tiền"), not Khoản 20: a legal reference is never followed by a unit (seen on FU13).
+NOT_AMOUNT = r"(?!\s*(?:%|phần trăm|đồng|triệu|tỷ|nghìn|ngày|tháng|năm|giờ))"
+REFERENCES = re.compile(r"\b(?:điều|khoản|điểm|chương|mục)\s+\d+[a-zđ]?\b" + NOT_AMOUNT + r"|\b\d+/\d{4}/[\wđ\-]+",
+                        re.IGNORECASE)
 LIST_MARKERS = re.compile(r"(?m)^\s*(?:\(?\d{1,2}[.)]|[a-zđ]\))\s|\(\d{1,2}\)")
 
 
@@ -85,5 +88,8 @@ def quantities(text: str) -> list[set[str]]:
 
 
 def all_numbers(text: str) -> set[str]:
-    """Every reading of every number in the text (used for the reference corpus)."""
-    return set().union(*quantities(text)) if text else set()
+    """Every reading of every number in the corpus, digits inside legal references included: a cited "các điều 123,
+    134" must back an answer listing "các điều: 123, 134" (seen on V10)."""
+    if not text:
+        return set()
+    return set().union(*quantities(text)) | {_text(Decimal(d)) for d in re.findall(r"\d+", text)}

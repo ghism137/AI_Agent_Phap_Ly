@@ -262,6 +262,16 @@ Số liệu cũ giữ nguyên trong các file kết quả `p2final_heldout`, `p2
   nhiều dòng, nên câu trích đúng chữ bị coi là không nguyên văn → kiểm tra nguyên văn (B1) đọc "\n" dạng chữ là xuống
   dòng; mọi khác biệt khác vẫn bị loại. Có thể là một nguyên nhân lớn của `invalid_grounding` từ Pha 1.
 - 2026-10-19, F05 (`golden.json`): `numbers_grounded_v2` (chỉ số mới) bỏ qua ký hiệu liệt kê giữa dòng "(3)".
+- **Sau lượt eval cuối Phần B** (đo trên commit `07844ae`; số liệu báo cáo là số đo được, không chạy lại):
+  - FU13 (`golden_followup`, in-sample): "khoản 20% tiền lương" bị hiểu là Khoản 20 → tham chiếu Điều/Khoản không được
+    theo sau bởi đơn vị (%, đồng, ngày…); nhờ vậy "20%" được kiểm tra như con số.
+  - V10 (`golden_heldout_validator`, **nhóm c, chưa xem trước đó**): số Điều trong đoạn được trích ("các điều 123, 134")
+    bị xóa khỏi kho đối chiếu → kho đối chiếu giữ cả chữ số trong tham chiếu. **Đây là sửa theo một ca của nhóm (c)**:
+    từ nay `golden_heldout_validator.json` coi là "đã xem"; trước lượt đo tiếp theo phải tạo bộ held-out validator mới.
+  - Chỉ số `validator_miss` (mới): chỉ tính trên `answered`/`tool_result` như `numbers_grounded`; lượt đầu tính nhầm cả
+    câu hỏi lại và câu từ chối (do code viết từ mô tả tool). Đã tính lại offline từ bản ghi, không gọi LLM.
+  - Xác nhận bằng chạy lại validator offline trên câu trả lời của lượt eval: FU13, V10 qua; FU07 (con số 120 không có
+    trong Điều 36 K2 được trích) vẫn bị chặn đúng; không phát sinh ca chặn nhầm mới.
 
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,

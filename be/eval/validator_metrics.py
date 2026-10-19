@@ -46,6 +46,8 @@ def extra_checks(case: dict, result: dict) -> dict[str, bool]:
         checks["validator_false_block"] = not (blocked and pre_ok)
     elif category in TOOL_CATEGORIES:
         checks["validator_false_block"] = not blocked
-    if not blocked and category in ("lookup", "follow_up", *TOOL_CATEGORIES):
+    # Same scope as numbers_grounded: ask-back and decline texts are code-written from the tool specs (fixed after the
+    # first Part B run, where they were wrongly counted as misses).
+    if status in ("answered", "tool_result") and category in ("lookup", "follow_up", *TOOL_CATEGORIES):
         checks["validator_miss"] = not ungrounded_v2(case, result)
     return checks

@@ -57,6 +57,13 @@ class AllowsTests(unittest.TestCase):
         self.assertEqual(doc_mentions("thuộc khoản 2 Điều 12 Bộ luật Hình sự. - Người dưới 14 tuổi"), [])
         self.assertEqual(doc_mentions("Theo Nghị định 145/2020/NĐ-CP thì"), ["Nghị định 145/2020/NĐ-CP"])
 
+    def test_amount_is_not_a_clause_and_listed_articles_match_the_source(self):
+        # FU13: "khoản 20% tiền lương" is an amount; V10: the answer lists "các điều: 123, 134" like the cited chunk.
+        self.assertTrue(check("cộng thêm 20% tiền lương giờ ban ngày", ["cộng thêm 20% tiền lương"])["ok"])
+        self.assertFalse(check("cộng thêm khoản 25% tiền lương", ["cộng thêm 20% tiền lương"])["ok"])
+        self.assertTrue(check("thuộc các điều: 123, 134 của Bộ luật", ["tại một trong các điều 123, 134"])["ok"])
+        self.assertFalse(check("theo Điều 999", ["các điều 123, 134"])["ok"])
+
     def test_spelled_and_equivalent_numbers(self):
         self.assertTrue(check("mười hai tháng", ["12 tháng"])["ok"])
         self.assertTrue(check("1 năm", ["12 tháng"])["ok"])
