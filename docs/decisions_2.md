@@ -94,3 +94,7 @@ Tiến độ: `docs/progress.md`.
   cái không thuộc bảng chữ Latin (Cyrillic, CJK…; chữ Việt có dấu đều là Latin trong Unicode). Câu trả lời đó bị chặn
   như mọi lỗi khác (phương án c); thông báo chỉ nêu "có ký tự ngoài bảng chữ Latin". Kiểm tra lại trên câu trả lời đã
   lưu: chỉ FU03 đổi.
+- **(d) MS04** (phân tích dữ liệu đã lưu, không gọi LLM): lượt tra đầu bị chặn vì con số "120" (thông báo cũ còn lộ
+  giá trị). Quét Qdrant: 120 ngày báo trước chỉ có ở Nghị định 145/2020 Điều 7; Điều 35 BLLĐ có 45/30/03 ngày. Chặn
+  đúng, **không** cùng nguyên nhân với (b) → ghi vào `future_work.md`. Bản ghi không lưu truy vấn con/trích dẫn của từng
+  phần nên chưa xác định đoạn nào đã được trích.

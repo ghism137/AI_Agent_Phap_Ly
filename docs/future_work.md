@@ -19,7 +19,13 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
 - Kiểm tra xung đột giữa các đoạn luật: dữ liệu chỉ có `status` (toàn bộ 13.196 đoạn là `in_force`), `effective_date`,
   `related_documents`; không có trường quan hệ sửa đổi/thay thế → chưa đủ để phát hiện xung đột. Điều kiện: bổ sung
   metadata quan hệ văn bản khi ingest.
-- Bộ held-out validator mới (bộ cũ đã "đã xem" sau khi sửa V10, D21) trước lượt đo tiếp theo.
+- ~~Bộ held-out validator mới~~: đã có `golden_heldout_validator_v2.json` (Phần C).
+- MS04 (`golden_multistep`, phân tích D25 d): lượt tra đầu bị chặn vì "120" (ngày báo trước). Trong dữ liệu, 120 chỉ
+  có ở Nghị định 145/2020 Điều 7 (ngành nghề đặc thù); Điều 35 BLLĐ chỉ có 45/30/03 ngày. Model đưa con số từ đoạn
+  không được trích → chặn **đúng**, khác nguyên nhân với (b); nhưng cả phần mất nên thiếu Điều 35. Hướng sửa sau, cần
+  duyệt: (1) bỏ riêng câu chứa con số không nguồn thay vì bỏ cả phần (chỉ khi câu còn lại vẫn đúng nghĩa); (2) prompt
+  yêu cầu trích mọi đoạn có con số được nêu. Ghi thêm truy vấn con và trích dẫn của từng phần vào trace để phân tích
+  không cần chạy lại (bản ghi hiện chỉ có trạng thái từng phần).
 
 ## Các pha đã hoãn khác (kế hoạch `docs/agent_plan.md`)
 - Pha 3 (Legal Validator): chưa làm; module `be/rag/doc_names.py` đã sẵn cho kiểm tra tên văn bản.
