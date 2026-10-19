@@ -105,3 +105,10 @@ Tiến độ: `docs/progress.md`.
   qua (MS05 tool đã tính, MS08 chào, MS10 từ chối) không cần thêm bước → số câu bị bỏ qua mà cần thêm bước = 0. Trên
   câu đã lưu của `golden_tools`/`golden_followup`: 0 câu gọi planner; `golden.json`: L02, M02 (đúng là hai ý). Tiết kiệm
   một lượt gọi LLM (10–70 giây) cho mọi câu một ý.
+- **(e2) "~100 giây" ở câu bị từ chối/không tool là gì.** Đường đi cũ trong đồ thị: `tool` (từ chối) → `plan` (LLM đề
+  xuất tra cứu) → `execute` = `answer_with_rag`: Qdrant + reranker trên CPU (~100 giây) + một lượt LLM viết câu trả lời.
+  Pipeline một bước trả câu từ chối ngay, không tra. Ở `golden_tools` lượt trước, 5/6 câu từ chối có lượt tra bị chặn hoặc
+  không có căn cứ (D01–D04, D06) nên chỉ tốn thời gian. Sau (e1), câu từ chối một ý không gọi planner và không tra
+  (giống pipeline; có test). Câu từ chối nhiều ý vẫn tra cho ý còn lại (cần thiết). Câu không có tool (N01–N03) vẫn tra
+  một lần như pipeline; phần chậm thêm trước đây là lượt gọi planner, nay đã bỏ cho câu một ý. Hệ thống không có intent
+  "ngoài phạm vi" riêng nên không có nhánh nào khác để bỏ. Không đổi code ở bước này.
