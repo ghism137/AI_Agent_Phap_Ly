@@ -28,6 +28,10 @@ Căn cứ thêm: NĐ 145 Điều 57 K1. Chỉ hỗ trợ lương theo thời gia
 | Ngày nghỉ hằng tuần | 2,0 | 2,0 | 2,7 | 540.000 | 500.000 |
 | Ngày lễ, tết, nghỉ có hưởng lương | 3,0 | 3,0 | 3,9 | 780.000 | 700.000 |
 
+Ghi chú ngày lễ (BLLĐ Điều 98 K1 điểm c): "Vào ngày nghỉ lễ, tết, ngày nghỉ có hưởng lương, ít nhất bằng 300% chưa kể
+tiền lương ngày lễ, tết, ngày nghỉ có hưởng lương đối với người lao động hưởng lương ngày." Hệ số chỉ là phần tiền làm
+thêm giờ; kết quả của tool phải nói rõ điều này (tool ban ngày hiện đã thêm câu "Khoản này chưa kể tiền lương ngày lễ…").
+
 ## B2. Phép năm khi làm chưa đủ 12 tháng theo NĐ 145 Điều 66 K1
 
 **Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
@@ -47,6 +51,15 @@ có), chia cho 12 tháng, nhân với số tháng làm việc thực tế trong 
 Cần quyết thêm: làm tròn số ngày lẻ (6,5) hay để nguyên? Luật không nói trong đoạn đã trích; NĐ 145 Điều 66 K2
 chỉ nói cách tính tháng chưa đủ.
 
+Quy tắc tháng chưa đủ (NĐ 145 Điều 66 K2): "Trường hợp người lao động làm việc chưa đủ tháng, nếu tổng số ngày làm việc
+và ngày nghỉ có hưởng lương của người lao động (nghỉ lễ, tết, nghỉ hằng năm, nghỉ việc riêng có hưởng lương theo Điều
+112, Điều 113, Điều 114 và Điều 115 của Bộ luật Lao động) chiếm tỷ lệ từ 50% số ngày làm việc bình thường trong tháng
+theo thỏa thuận thì tháng đó được tính là 01 tháng làm việc để tính ngày nghỉ hằng năm."
+Nghỉ không hưởng lương (NĐ 145 Điều 65 K4, được coi là thời gian làm việc): "Thời gian nghỉ việc không hưởng lương nếu
+được người sử dụng lao động đồng ý nhưng cộng dồn không quá 01 tháng trong một năm." (con số "01 tháng" đã đối chiếu dữ liệu).
+**Chưa chắc** công thức Điều 66 K1 áp dụng cho người có thâm niên dài mà năm nay làm ít tháng vì nghỉ không lương
+(Điều 66 K1 viết cho người "làm việc chưa đủ 12 tháng"): cần chuyên gia xác nhận.
+
 ## B3. Lãi khi chậm trả khoản vay có lãi (BLDS Điều 466 K5)
 
 **Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
@@ -64,6 +77,13 @@ thỏa thuận khác."
 Ví dụ phần (b): vay 100.000.000 đ, lãi hợp đồng 12%/năm, nợ gốc quá hạn 30 ngày →
 100.000.000 × 18% × 30 / 365 = **1.479.452,05 đ**. Phần (a) cần thêm dữ kiện, chưa có ví dụ.
 Cần quyết: "trừ trường hợp có thỏa thuận khác" → hỏi người dùng như với đặt cọc?
+
+Phạm vi: vay dân sự giữa cá nhân, pháp nhân không phải tổ chức tín dụng. Căn cứ trong dữ liệu (Nghị quyết
+`01_2019_NQ-HDTP` Điều 1): "hợp đồng vay tài sản là tiền giữa cá nhân, pháp nhân không phải là tổ chức tín dụng với nhau
+(sau đây gọi là hợp đồng vay tài sản không phải là hợp đồng tín dụng)"; Điều 2 K2: "Hợp đồng vay tài sản không phải là
+hợp đồng tín dụng được xác lập kể từ ngày 01-01-2017 thì áp dụng quy định về lãi, lãi suất của Bộ luật Dân sự năm 2015".
+Hợp đồng tín dụng (vay của tổ chức tín dụng): không thuộc phạm vi rule này.
+Phần (a) (lãi chậm trả trên khoản lãi trong hạn chưa trả) là **diễn giải dễ tranh luận**; không làm.
 
 ## B4. Bảng tỷ lệ đóng bảo hiểm
 
@@ -108,6 +128,20 @@ Lý do K8 (sa thải) → không thuộc Điều 46: **0 đ**, kèm căn cứ.
 Cần quyết: dữ kiện "đủ điều kiện hưởng lương hưu" là kết luận pháp lý (theo luật BHXH, chưa có trong dữ liệu) —
 hỏi người dùng hay để "chưa xác định"?
 
+Ngoại lệ cần thêm vào bảng ánh xạ:
+- **K9** (người lao động đơn phương chấm dứt): chỉ thuộc Điều 46 khi chấm dứt **đúng** luật (Điều 35). Chấm dứt trái
+  luật: BLLĐ Điều 40 K1 "Không được trợ cấp thôi việc."
+- **K10** (người sử dụng lao động đơn phương chấm dứt): nếu chấm dứt trái luật, BLLĐ Điều 41 K2: "Trường hợp người lao
+  động không muốn tiếp tục làm việc thì ngoài khoản tiền phải trả quy định tại khoản 1 Điều này người sử dụng lao động
+  phải trả trợ cấp thôi việc theo quy định tại Điều 46 của Bộ luật này để chấm dứt hợp đồng lao động." (K1 gồm khoản
+  "ít nhất bằng 02 tháng tiền lương theo hợp đồng lao động" và các khoản khác).
+- **Thời gian đã được chi trả trước đó** (BLLĐ Điều 46 K2): "Thời gian làm việc để tính trợ cấp thôi việc là tổng thời
+  gian người lao động đã làm việc thực tế cho người sử dụng lao động trừ đi thời gian người lao động đã tham gia bảo hiểm
+  thất nghiệp theo quy định của pháp luật về bảo hiểm thất nghiệp và thời gian làm việc đã được người sử dụng lao động
+  chi trả trợ cấp thôi việc, trợ cấp mất việc làm."
+  Kiểm tra code (2026-10-19): `rules/lao_dong/_compensation.benefit_years` tính `actual - unemployment - paid`
+  (lỗi nếu < 0); tool hỏi bắt buộc `previously_compensated_months`; "chưa từng nhận" được code chuyển thành 0. Khớp K2.
+
 ## B6. Trần lãi suất 20%/năm thành giá trị cấu hình
 
 **Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
@@ -134,6 +168,10 @@ trước khi bạn thôi việc/mất việc là bao nhiêu (VND)?"; một con s
 Ví dụ: 14, 14, 15, 15, 16, 16 triệu → bình quân **15.000.000 đ**. Trường hợp nhiều hợp đồng kế tiếp
 (NĐ 145 Điều 8 K5 điểm b) và hợp đồng vô hiệu: chưa hỗ trợ.
 
+Định nghĩa tiền lương (BLLĐ Điều 90 K1): "Tiền lương là số tiền mà người sử dụng lao động trả cho người lao động theo
+thỏa thuận để thực hiện công việc, bao gồm mức lương theo công việc hoặc chức danh, phụ cấp lương và các khoản bổ sung
+khác." → "tiền lương theo hợp đồng" gồm cả phụ cấp lương và khoản bổ sung đã thỏa thuận; câu hỏi của tool nên nhắc điều này.
+
 ## B8. Tên văn bản chính thức của 3 văn bản các rule đang dựa vào (đề xuất, chờ duyệt từng dòng — D8)
 
 **Trạng thái: CHƯA DUYỆT — chủ dự án đối chiếu từng dòng. Bảng đã ghi sẵn ở `be/config/official_doc_names.json`, chưa nối vào prompt hay validator.**
@@ -141,6 +179,8 @@ Ví dụ: 14, 14, 15, 15, 16, 16 triệu → bình quân **15.000.000 đ**. Trư
 Bằng chứng trích từ chính file `.docx` trong `DATA/` (đọc bằng python-docx ngày 2026-10-18). Khối số hiệu/ngày nằm trong
 **bảng tiêu đề** (`table[0]`) của file; bước ingestion hiện chỉ đọc đoạn văn, nên khối này không có trong chunk và
 `doc_name` đang là tên file. Không đổi schema, không index lại; chỉ là bảng ánh xạ (D8, làm ở đầu Pha 3).
+
+Đã đối chiếu nguồn chính thức (công báo, cơ sở dữ liệu quốc gia về văn bản pháp luật): **chưa** cho cả 3 dòng.
 
 | `doc_name` hiện tại | Tên chính thức đề xuất | Bằng chứng (nguyên văn) |
 |---|---|---|
@@ -158,3 +198,8 @@ Mỗi tool theo quy trình: đề xuất công thức + căn cứ trích nguyên
 - Tiền lương ngày nghỉ hằng năm chưa nghỉ khi thôi việc (BLLĐ Điều 113 K3, NĐ 145 Điều 67 K3).
 - Tiền lương làm việc ban đêm không phải tăng ca (BLLĐ Điều 98 K2).
 - Thời hạn báo trước khi đơn phương chấm dứt hợp đồng (BLLĐ Điều 35, 36): tra số ngày, không tính tiền.
+
+## Ghi chú đối chiếu
+
+Đã đối chiếu sơ bộ với nguồn thứ cấp ngày 2026-10-19 (do một trợ lý AI thực hiện, không phải luật sư), chưa có chuyên gia
+pháp lý xác nhận.
