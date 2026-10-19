@@ -25,16 +25,17 @@ def preflight() -> None:
         raise SystemExit(f"Dừng: cấu hình LLM chưa hợp lệ: {exc}") from None
 
 
-def observe(question: str, llm: Any) -> dict:
+def observe(question: str, llm: Any, user_texts: list[str] | None = None) -> dict:
     """What the tool path decides for one question (no retrieval), in the form fingerprint.json stores."""
     from legal_tools.runner import run_tool
     from router.tool_router import route_tool
-    route = route_tool(question, [question], llm)
+    user_texts = user_texts or [question]
+    route = route_tool(question, user_texts, llm)
     if route["error"]:
         raise RuntimeError(route["error"])
     if not route["tool"]:
         return {"tool": None}
-    outcome = run_tool(route["tool"], route["facts"], [question])
+    outcome = run_tool(route["tool"], route["facts"], user_texts)
     seen = {"tool": route["tool"], "status": outcome["status"]}
     if outcome["status"] == "tool_result":
         seen["inputs"] = outcome["tool_call"]["inputs"]
