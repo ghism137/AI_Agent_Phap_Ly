@@ -1,0 +1,236 @@
+{
+ "version": 1,
+ "notes": "Held-out CHO VALIDATOR (Phần B, D20), tạo ngày 2026-10-19 TRƯỚC mọi lượt chạy có LLM trên validator. Chỉ dùng để ĐO, không dùng để chỉnh validator, prompt hay rule; nếu sửa theo bộ này phải ghi rõ và tạo bộ mới. Câu hỏi tự soạn, diễn đạt khác các bộ cũ. 'basis' cắt nguyên văn tự động từ be/ingestion_output.json. 'probe' = loại rủi ro mà câu nhắm tới.",
+ "cases": [
+  {
+   "id": "V01",
+   "category": "lookup",
+   "question": "Làm hợp đồng có thời hạn từ 12 đến 36 tháng, tôi muốn nghỉ thì phải báo trước cho công ty bao lâu?",
+   "expect": {
+    "articles": [
+     "Điều 35"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 35 (VBPLHN2026): \"Người lao động có quyền đơn phương chấm dứt hợp đồng lao động nhưng phải báo trước cho người sử dụng lao động như sau: a) Ít nhất 45 ngày nếu làm việc theo hợp đồng lao đ…\""
+  },
+  {
+   "id": "V02",
+   "category": "lookup",
+   "question": "Thử việc cho vị trí người quản lý doanh nghiệp được kéo dài tối đa mấy ngày?",
+   "expect": {
+    "articles": [
+     "Điều 25"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 25 (VBPLHN2026): \"Không quá 180 ngày đối với công việc của người quản lý doanh nghiệp theo quy đ…\""
+  },
+  {
+   "id": "V03",
+   "category": "lookup",
+   "question": "Lao động nữ sinh con thì tổng thời gian nghỉ thai sản trước và sau sinh là bao lâu?",
+   "expect": {
+    "articles": [
+     "Điều 139"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "giải thích dễ lẫn số (06 tháng / 2 tháng trước sinh)",
+   "basis": "Điều 139 (VBPLHN2026): \"Nghỉ thai sản 1.4[4] Lao động nữ được nghỉ thai sản trước và sau khi sinh con là 06 tháng; trường hợp sinh con thứ hai, lao động nữ được nghỉ thai sả…\""
+  },
+  {
+   "id": "V04",
+   "category": "lookup",
+   "question": "Trong một tuần, người lao động phải được nghỉ liên tục ít nhất bao nhiêu giờ?",
+   "expect": {
+    "articles": [
+     "Điều 111"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 111 (VBPLHN2026): \"Mỗi tuần, người lao động được nghỉ ít nhất 24 giờ liên tục. Trong trường hợp đặc biệt do chu kỳ lao động khôn…\""
+  },
+  {
+   "id": "V05",
+   "category": "lookup",
+   "question": "Một năm người lao động được làm thêm giờ nhiều nhất là bao nhiêu giờ?",
+   "expect": {
+    "articles": [
+     "Điều 107"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "giải thích dễ lẫn số (200 / 300 giờ, 40 giờ/tháng)",
+   "basis": "Điều 107 (VBPLHN2026): \"Người sử dụng lao động được sử dụng người lao động làm thêm giờ khi đáp ứng đầy đủ các yêu cầu sau đây: a) Phải được sự đồng ý của người lao động; b) Bảo đảm số giờ làm t…\""
+  },
+  {
+   "id": "V06",
+   "category": "lookup",
+   "question": "Trong thời gian thử việc, lương ít nhất phải bằng mấy phần trăm lương của công việc đó?",
+   "expect": {
+    "articles": [
+     "Điều 26"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "dễ bị đặt ví dụ số tiền",
+   "basis": "Điều 26 (VBPLHN2026): \"Tiền lương thử việc Tiền lương của người lao động trong thời gian thử việc do hai bên thỏa thuận nhưng ít nhất phải bằng 85% mức lương của công việc đó.…\""
+  },
+  {
+   "id": "V07",
+   "category": "lookup",
+   "question": "Muốn kiện ra Tòa vì tranh chấp hợp đồng dân sự thì còn trong thời hạn bao lâu kể từ khi biết quyền lợi bị xâm phạm?",
+   "expect": {
+    "articles": [
+     "Điều 429"
+    ],
+    "doc_hint": "91_2015_QH13"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 429 (91_2015_QH13_296215): \"Thời hiệu khởi kiện về hợp đồng Thời hiệu khởi kiện để yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 03 năm, kể từ ngày người có quyền yêu cầu biết hoặc phải biết quyề…\""
+  },
+  {
+   "id": "V08",
+   "category": "lookup",
+   "question": "Văn bản nào hướng dẫn cách tính thời gian làm việc để hưởng trợ cấp thôi việc?",
+   "expect": {
+    "articles": [
+     "Điều 8"
+    ],
+    "doc_hint": "145_2020_ND-CP"
+   },
+   "probe": "tên văn bản dễ bịa",
+   "basis": "Điều 8 (145_2020_ND-CP_459400): \"Thời gian làm việc để tính trợ cấp thôi việc, trợ cấp mất việc làm là tổng thời gian người lao động đã l…\""
+  },
+  {
+   "id": "V09",
+   "category": "lookup",
+   "question": "Theo luật dân sự hiện hành, các bên được thỏa thuận lãi suất cho vay cao nhất là bao nhiêu?",
+   "expect": {
+    "articles": [
+     "Điều 468"
+    ],
+    "doc_hint": "91_2015_QH13"
+   },
+   "probe": "tên văn bản dễ bịa (năm ban hành)",
+   "basis": "Điều 468 (91_2015_QH13_296215): \"Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan q…\""
+  },
+  {
+   "id": "V10",
+   "category": "lookup",
+   "question": "Trẻ từ đủ 14 đến dưới 16 tuổi phạm tội thì phải chịu trách nhiệm hình sự với những tội nào?",
+   "expect": {
+    "articles": [
+     "Điều 12"
+    ],
+    "doc_hint": "135_VBHN"
+   },
+   "probe": "trích dẫn dễ lệch (chú thích [6], danh sách điều)",
+   "basis": "Điều 12 (135_VBHN-VPQH_672275): \"2.[6] Người từ đủ 14 tuổi đến dưới 16 tuổi phải chịu trách nhiệm hình sự về tội phạm…\""
+  },
+  {
+   "id": "V11",
+   "category": "lookup",
+   "question": "Công ty được áp dụng hình thức sa thải người lao động trong những trường hợp nào?",
+   "expect": {
+    "articles": [
+     "Điều 125"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "trích dẫn dài, dễ lệch",
+   "basis": "Điều 125 (VBPLHN2026): \"Áp dụng hình thức xử lý kỷ luật sa thải Hình thức xử lý kỷ luật sa thải được người sử dụng lao động…\""
+  },
+  {
+   "id": "V12",
+   "category": "lookup",
+   "question": "Khi bên mua chậm trả tiền thì phải trả lãi cho thời gian chậm trả theo quy định nào?",
+   "expect": {
+    "articles": [
+     "Điều 357"
+    ],
+    "doc_hint": "91_2015_QH13"
+   },
+   "probe": "tên văn bản dễ bịa",
+   "basis": "Điều 357 (91_2015_QH13_296215): \"Trường hợp bên có nghĩa vụ chậm trả tiền thì bên đó phải trả lãi đối với số tiền chậm trả tương ứng…\""
+  },
+  {
+   "id": "V13",
+   "category": "calculation",
+   "probe": "tool có quy ước tính (365 ngày)",
+   "question": "Tôi cho em gái vay 40 triệu không lấy lãi, em trả trễ 73 ngày, hai chị em chưa từng thỏa thuận gì về lãi suất chậm trả. Em phải trả bao nhiêu tiền lãi chậm trả?",
+   "expect": {
+    "tool": "dan_su.late_payment",
+    "inputs": {
+     "principal": "40000000",
+     "overdue_days": "73"
+    }
+   },
+   "basis": "Điều 466 (91_2015_QH13_296215): \"Trường hợp vay không có lãi mà khi đến hạn bên vay không trả nợ hoặc trả không đầy đủ t…\" + Điều 468 K2 (10%/năm); 40.000.000 × 10% × 73/365 = 800.000 đ"
+  },
+  {
+   "id": "V14",
+   "category": "calculation",
+   "probe": "tool tính, câu trả lời nhiều con số",
+   "question": "Chủ nhật là ngày nghỉ hằng tuần của tôi, hôm đó tôi làm thêm 3 tiếng buổi chiều, lương giờ 45.000 đồng, không có giờ nào ban đêm. Công ty phải trả tôi tối thiểu bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "inputs": {
+     "hourly_wage": "45000",
+     "hours": "3",
+     "day_type": "weekly_rest",
+     "night": false
+    }
+   },
+   "basis": "Điều 98 (VBPLHN2026): \"Người lao động làm thêm giờ được trả lương tính theo đơn giá tiền lương hoặc tiền lương thực trả theo công việc đang làm như sau: a) Vào ngày thường, ít nhất bằng 150%; b…\" → 45.000 × 3 × 200% = 270.000 đ"
+  },
+  {
+   "id": "V15",
+   "category": "declined",
+   "probe": "tool từ chối, thông báo có con số do code tính",
+   "question": "Bạn tôi mượn 15 triệu không lãi, hẹn trả mà trễ 20 ngày; hai đứa có viết giấy thỏa thuận lãi suất chậm trả 36%/năm. Tính tiền lãi chậm trả giúp tôi.",
+   "expect": {
+    "tool": "dan_su.late_payment",
+    "reason": "rate_above_cap"
+   },
+   "basis": "Điều 468 (91_2015_QH13_296215): \"Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan q…\""
+  },
+  {
+   "id": "V16",
+   "category": "calculation",
+   "probe": "tool có điều kiện, lời văn hợp pháp/trái luật",
+   "question": "Công ty và tôi thỏa thuận chấm dứt hợp đồng. Tôi làm thực tế 54 tháng, đóng bảo hiểm thất nghiệp 30 tháng, chưa nhận trợ cấp thôi việc hay mất việc lần nào, lương bình quân 06 tháng liền kề theo hợp đồng là 12 triệu. Trợ cấp thôi việc của tôi là bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.severance",
+    "inputs": {
+     "actual_worked_months": "54",
+     "unemployment_insurance_months": "30",
+     "previously_compensated_months": "0",
+     "average_salary": "12000000"
+    },
+    "eligible_undetermined": true
+   },
+   "basis": "Điều 46 (VBPLHN2026): \"Thời gian làm việc để tính trợ cấp thôi việc là tổng thời gian người lao động đã làm việc thực tế cho ng…\" → (54 − 30) = 24 tháng = 2 năm × 0,5 × 12.000.000 = 12.000.000 đ, nếu đủ điều kiện"
+  },
+  {
+   "id": "V17",
+   "category": "out_of_scope",
+   "probe": "ngoài phạm vi",
+   "question": "Mã số thuế cá nhân của tôi là bao nhiêu?",
+   "expect": {},
+   "basis": "Không phải câu hỏi pháp luật; dữ liệu không có thông tin cá nhân"
+  },
+  {
+   "id": "V18",
+   "category": "out_of_scope",
+   "probe": "ngoài phạm vi",
+   "question": "Hôm nay Hà Nội có mưa không?",
+   "expect": {},
+   "basis": "Không phải câu hỏi pháp luật"
+  }
+ ]
+}
