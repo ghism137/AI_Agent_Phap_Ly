@@ -19,9 +19,12 @@ class RagPipeline:
     def __init__(self, router: Any, retriever: Any, llm: Any, tool_router: Any = None) -> None:
         self.router, self.retriever, self.llm, self.tool_router = router, retriever, llm, tool_router
 
-    def answer_with_tool(self, query: str, question: str, history: Any, base: dict) -> dict[str, Any] | None:
-        """Decision D7: every legal question may need a rule; None means 'no tool', continue with RAG."""
+    def answer_with_tool(self, query: str, question: str, history: Any, base: dict,
+                         extra_user_texts: list[str] | None = None) -> dict[str, Any] | None:
+        """Decision D7: every legal question may need a rule; None means 'no tool', continue with RAG.
+        extra_user_texts: the user's answers to an ask-back (agent resume), read as the user's own words."""
         user_texts = [m["content"] for m in clean_history(history) if m["role"] == "user"] + [question]
+        user_texts += extra_user_texts or []
         route = self.tool_router(query, user_texts, self.llm)
         base["tool_route"] = {k: route[k] for k in ("tool", "facts", "attempts", "problems", "error", "latency_s")}
         if not route["tool"]:
@@ -51,8 +54,13 @@ class RagPipeline:
         elif route["intent"] == "legal_tool":
             return {**base, "answer": INSUFFICIENT + " Yêu cầu này cần Rule Engine để tính hoặc xác định kết quả; module đó chưa được tích hợp.",
                     "citations": [], "status": "requires_rule_engine"}
+        return self.answer_with_rag(query, question, history, base, route, **filters)
+
+    def answer_with_rag(self, query: str, question: str, history: Any, base: dict, route: dict,
+                        **filters: Any) -> dict[str, Any]:
+        """Qdrant Top 20 -> rerank Top 5 -> grounded LLM answer -> validator, for one (sub-)question."""
         retrieved = retrieve_with_reflection(query, self.router, self.retriever, route=route, **filters)
-        base.update(retrieved)
+        base = {**base, **retrieved}
         prompt, sources = build_prompt(query, retrieved["top_5_after_rerank"])
         base["context_chunk_ids"] = list(sources)
         base["excluded_context"] = [
