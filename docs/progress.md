@@ -9,7 +9,8 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 | Pha 1 | Viết lại câu nối tiếp | `phase-1` | `f44415a` | `phase1-ok` | Xong |
 | Pha 2 | Tool calling + Rule Engine, model fingerprint, tối ưu nhánh tool (C9) | `phase-2` | `75c5356` | `phase2-ok` | Xong (chờ duyệt đóng) |
 | Pha 2b | Gói gọn tài liệu pháp lý, tên văn bản chính thức (`doc_title`), không đổi rule | `phase-3` | `f1c2b3c` | `phase2b-ok` | Xong |
-| Phần B (Pha 3) | Legal Validator | `phase-3` | — | `phase3-ok` (khi xong) | Đang làm |
+| Phần B (Pha 3) | Legal Validator | `phase-3` | (tag) | `phase3-ok` | Xong (eval đo trên `07844ae`, sửa sau đo ở `c09a296`) |
+| Pha 3b | Hỗ trợ điền biểu mẫu (collection riêng) | — | — | — | Chờ file `chunk.json` của chủ dự án; làm sau Phần G, trước Phần H |
 | Phần C (Pha 4) | Agent LangGraph | `phase-4` | — | — | Chưa làm (C9 đã xong ở `75c5356`) |
 | Phần D (Pha 5) | MongoDB hội thoại/trace | `phase-5` | — | — | Chưa làm |
 | Phần E (Pha 7) | Frontend cho agent | `phase-7` | — | — | Chưa làm |
@@ -19,3 +20,7 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 
 ## Nhật ký
 - 2026-10-19: tạo file; gắn tag `phase0-ok`, `phase1-ok`, `phase2-ok`, `phase2b-ok`; bắt đầu Phần B.
+- 2026-10-20: xong Phần B (validator, kiểm tra từng trích dẫn, đọc `
+` dạng chữ trong câu trích, chỉ số mới, held-out
+  validator). Eval cuối 5 bộ một lần. `golden_heldout_validator.json` nay là "đã xem" (sửa V10, D21): cần bộ mới trước
+  lượt đo sau. Chủ dự án cho phép sang Phần C ngay sau báo cáo Phần B.

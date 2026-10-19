@@ -172,6 +172,14 @@ hỏi lại, tính trợ cấp, tra điều kiện, tra thời hạn báo trư�
 - G4. Mỗi lĩnh vực có bộ golden và held-out riêng, tạo TRƯỚC khi chạy; ghi router có nhận ra đúng lĩnh vực không.
 - G5. Mục `PENDING` hoặc thiếu dữ liệu: ghi `future_work.md`, không chặn các phần khác.
 
+## PHẦN 3b: Hỗ trợ điền biểu mẫu (thêm 2026-10-20; sau Phần G, trước Phần H)
+
+- Chờ file `chunk.json` (mẫu số luật lao động) của chủ dự án. Đọc toàn bộ file, đề xuất ánh xạ trường, CHƯA index; chờ duyệt.
+- Sửa lỗi file đệm vector dùng chung (`embeddings_output/embeddings.npy`) trước khi index; index vào collection RIÊNG
+  (ví dụ `legal_forms`) để không đổi kết quả tìm kiếm của các bộ câu hỏi cũ.
+- Tool "tra biểu mẫu" trong bảng đăng ký tool của agent; hướng dẫn điền chỉ lấy từ chữ trong mẫu, qua validator.
+- Bộ câu hỏi và held-out riêng, tạo trước khi chạy. Không có file kịp thì chuyển sau Phần H (ghi `future_work.md`).
+
 ## PHẦN H: Kết thúc
 
 - H1. DỪNG sửa code. Chạy đánh giá đầy đủ ĐÚNG MỘT LẦN cho mọi bộ (cũ và mới). Báo bảng so sánh với Pha 1,

@@ -15,6 +15,12 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
 | B7. Nhập lương 6 tháng để code tự tính bình quân | BLLĐ Điều 46 K3: "tiền lương bình quân của 06 tháng liền kề theo hợp đồng lao động"; Điều 90 K1: "bao gồm mức lương theo công việc hoặc chức danh, phụ cấp lương và các khoản bổ sung khác" | 14, 14, 15, 15, 16, 16 triệu → 15.000.000 đ | Hạn nộp; nhiều hợp đồng kế tiếp (NĐ 145 Điều 8 K5 b) chưa hỗ trợ | Duyệt cách hỏi 6 con số |
 | Suy luận `worked_months` khi thâm niên ≥ 1 năm (liên quan H12) | BLLĐ Điều 113 K1: "Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm" | Thâm niên 3 năm, bình thường: 12 ngày (hiện tool hỏi lại số tháng) | Cần chắc người dùng không nghỉ không lương/ốm dài trong năm | Chuyên gia xác nhận; thêm câu hỏi xác nhận "năm nay làm đủ 12 tháng?" |
 
+## Validator (Pha 3) — chưa làm
+- Kiểm tra xung đột giữa các đoạn luật: dữ liệu chỉ có `status` (toàn bộ 13.196 đoạn là `in_force`), `effective_date`,
+  `related_documents`; không có trường quan hệ sửa đổi/thay thế → chưa đủ để phát hiện xung đột. Điều kiện: bổ sung
+  metadata quan hệ văn bản khi ingest.
+- Bộ held-out validator mới (bộ cũ đã "đã xem" sau khi sửa V10, D21) trước lượt đo tiếp theo.
+
 ## Các pha đã hoãn khác (kế hoạch `docs/agent_plan.md`)
 - Pha 3 (Legal Validator): chưa làm; module `be/rag/doc_names.py` đã sẵn cho kiểm tra tên văn bản.
 - Pha 5 (MongoDB cho hội thoại/metadata): hoãn — không có người dùng thật, hạn nộp.
