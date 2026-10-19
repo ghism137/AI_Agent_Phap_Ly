@@ -124,6 +124,18 @@ class RagTests(unittest.TestCase):
                 self.assertEqual(result["answer"], INSUFFICIENT)
                 self.assertEqual(result["citations"], [])
 
+    def test_one_bad_quote_is_dropped_and_the_valid_one_kept(self):
+        _, sources = build_prompt("question", [chunk(1), chunk(2)])
+        response = {"sufficient": True, "answer": "Trả lời.",
+                    "evidence": [{"chunk_id": "c1", "quote": "Nội dung căn cứ thử nghiệm 1."},
+                                 {"chunk_id": "c2", "quote": "câu bị sửa"},
+                                 {"chunk_id": "c9", "quote": "x"}]}
+        result = render_answer(response, sources)
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual([c["chunk_id"] for c in result["citations"]], ["c1"])
+        self.assertEqual([d["reason"] for d in result["dropped_evidence"]], ["quote_not_verbatim", "unknown_chunk"])
+        self.assertNotIn("câu bị sửa", result["answer"])
+
     def test_missing_clause_is_not_invented_and_source_url_is_preserved(self):
         item = chunk()
         item["metadata"]["clause"] = None

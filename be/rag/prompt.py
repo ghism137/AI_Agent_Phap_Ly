@@ -107,6 +107,19 @@ def build_prompt(query: str, top_5: list[dict[str, Any]]) -> tuple[str, dict[str
     return prompt, sources
 
 
+def _evidence_problem(item: Any, sources: dict[str, dict]) -> str | None:
+    """Why one evidence item cannot be cited, or None when it can (exact chunk id, verbatim quote)."""
+    if not isinstance(item, dict) or set(item) != {"chunk_id", "quote"}:
+        return "malformed"
+    if not _text(item["chunk_id"]) or not _text(item["quote"]):
+        return "empty"
+    if item["chunk_id"] not in sources:
+        return "unknown_chunk"
+    if item["quote"] not in sources[item["chunk_id"]]["content"]:
+        return "quote_not_verbatim"
+    return None
+
+
 def render_answer(
     response: Any,
     sources: dict[str, dict]
@@ -182,43 +195,17 @@ def render_answer(
 
     citations = []
     paragraphs = []
+    dropped = []  # phase 3 (B1): a bad evidence item is dropped on its own instead of failing the whole answer
 
     # 6. Kiểm tra từng evidence
     for item in evidence:
-        if (
-            not isinstance(item, dict)
-            or set(item) != {
-                "chunk_id",
-                "quote",
-            }
-        ):
-            return {
-                **fallback,
-                "status": "invalid_grounding",
-            }
+        reason = _evidence_problem(item, sources)
+        if reason:
+            dropped.append({"evidence": item if isinstance(item, dict) else repr(item), "reason": reason})
+            continue
 
-        chunk_id = item["chunk_id"]
-        quote = item["quote"]
-
-        if (
-            not _text(chunk_id)
-            or not _text(quote)
-            or chunk_id not in sources
-        ):
-            return {
-                **fallback,
-                "status": "invalid_grounding",
-            }
-
+        chunk_id, quote = item["chunk_id"], item["quote"]
         source = sources[chunk_id]
-
-        # Quote phải tồn tại nguyên văn trong chunk
-        if quote not in source["content"]:
-            return {
-                **fallback,
-                "status": "invalid_grounding",
-            }
-
         citation = {
             key: source[key]
             for key in (
@@ -252,6 +239,9 @@ def render_answer(
             f'Nguồn: {source["source"]}'
         )
 
+    if not citations:
+        return {**fallback, "status": "invalid_grounding", "dropped_evidence": dropped}
+
     # 7. Ghép phần tư vấn + căn cứ
     return {
         "answer": (
@@ -262,4 +252,5 @@ def render_answer(
         ),
         "citations": citations,
         "status": "answered",
+        "dropped_evidence": dropped,
     }
