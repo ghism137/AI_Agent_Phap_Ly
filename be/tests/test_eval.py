@@ -56,7 +56,8 @@ class EvalTests(unittest.TestCase):
         output = expected_rule_output(case["expect"])
         self.assertEqual(output["result"]["amount"], "300000")
         good = {"status": "tool_result", "answer": "300000", "tool_call": {"name": "lao_dong.overtime", "output": output}}
-        self.assertEqual(score(case, good), {"numbers_grounded": True, "tool_correct": True, "calc_match": True})
+        old_metrics = {k: v for k, v in score(case, good).items() if k in ("numbers_grounded", "tool_correct", "calc_match")}
+        self.assertEqual(old_metrics, {"numbers_grounded": True, "tool_correct": True, "calc_match": True})
         self.assertFalse(score(case, {"status": "requires_rule_engine"})["calc_match"])
 
         severance = {"id": "C5", "category": "calculation", "question": "q",
@@ -107,6 +108,24 @@ class EvalTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in rows], ["a", "b", "c"])
         self.assertEqual([wrongly_blocked(r, 0.9) for r in rows], [True, False, False])
         self.assertEqual([blocked(r, 0.9) for r in rows], [True, True, False])
+
+    def test_phase3_metrics_false_block_miss_and_doc_names(self):
+        lookup = {**LOOKUP, "question": "Báo trước bao nhiêu ngày?"}
+        ok = answered("Phải báo trước 45 ngày.")
+        ok["validation"] = {"ok": True, "problems": []}
+        checks = score(lookup, ok)
+        self.assertTrue(checks["validator_false_block"] and checks["validator_miss"] and checks["doc_name_valid"])
+        blocked = {**ok, "status": "validation_failed", "pre_validation_answer": ok["answer"],
+                   "validation": {"ok": False, "problems": [{"type": "number", "value": "45"}]}}
+        self.assertFalse(score(lookup, blocked)["validator_false_block"])  # a correct answer was blocked
+        bad = answered("Phải báo trước 120 ngày.")
+        bad["validation"] = {"ok": True, "problems": []}
+        self.assertFalse(score(lookup, bad)["validator_miss"])  # an ungrounded number got through
+        invented = {**blocked, "validation": {"ok": False, "problems": [{"type": "doc_name", "value": "Nghị định 52/2026"}]}}
+        self.assertFalse(score(lookup, invented)["doc_name_valid"])
+        named = answered("Theo Bộ luật Lao động 2019, phải báo trước 45 ngày.")
+        self.assertEqual((score(lookup, named)["numbers_grounded"], score(lookup, named)["numbers_grounded_v2"]),
+                         (False, True))  # the year of an official name is not an invented number in v2
 
     def test_strict_refusal_does_not_count_a_crash(self):
         case = {"category": "out_of_scope", "question": "q", "expect": {}}

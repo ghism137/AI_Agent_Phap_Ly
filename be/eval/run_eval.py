@@ -34,7 +34,12 @@ METRICS = {  # metric -> categories it is computed on
     "refusal_correct": ("out_of_scope",),
     "refusal_correct_strict": ("out_of_scope",),  # added phase 2: a crashed run ("error") is not a refusal
     "tool_not_misused": ("lookup", "follow_up"),  # added after baseline (decision D7)
-    "decline_correct": ("declined",),  # phase 2: out-of-scope cases refused with the right reason (golden_tools.json)
+    "decline_correct": ("declined",),
+    # phase 3 (Part B4), computed in eval/validator_metrics.py
+    "numbers_grounded_v2": ("lookup", "follow_up", "calculation", "missing_facts"),
+    "doc_name_valid": ("lookup", "follow_up"),
+    "validator_false_block": ("lookup", "follow_up", "calculation", "missing_facts", "declined"),
+    "validator_miss": ("lookup", "follow_up", "calculation", "missing_facts", "declined"),  # phase 2: out-of-scope cases refused with the right reason (golden_tools.json)
 }
 
 
@@ -133,6 +138,8 @@ def score(case: dict, result: dict) -> dict[str, bool]:
         checks["decline_correct"] = status == "tool_declined" and tool_call.get("name") == expect["tool"]             and result.get("decline_reason") == expect["reason"]
     if category in METRICS["tool_not_misused"]:  # a pure lookup must not be pushed into a tool
         checks["tool_not_misused"] = not tool_call and status not in ("tool_result", "need_more_info")
+    from eval.validator_metrics import extra_checks  # late import: that module imports this one
+    checks.update(extra_checks(case, result))
     return checks
 
 
@@ -172,6 +179,8 @@ def run(cases: list[dict], pipeline: Any, llm: CountingLLM) -> list[dict]:
                         for c in result.get("top_5_after_rerank", [])],
             "tool_call": result.get("tool_call"), "missing": result.get("missing"),
             "tool_route": result.get("tool_route"), "decline_reason": result.get("decline_reason"),
+            "validation": result.get("validation"), "pre_validation_answer": result.get("pre_validation_answer"),
+            "dropped_evidence": result.get("dropped_evidence"),
             # Rewrite of a golden sample question (Phase 1); used to tune the word-coverage threshold offline.
             "rewrite": result.get("rewrite"), "rewrite_expect": case.get("rewrite_expect"),
             "checks": score(case, result), "ungrounded_numbers": ungrounded_numbers(case, result),
