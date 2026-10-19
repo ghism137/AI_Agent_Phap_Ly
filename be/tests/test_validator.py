@@ -80,6 +80,13 @@ class AllowsTests(unittest.TestCase):
         self.assertTrue(check("báo trước 30 ngày theo Điều 35", ["Điều 35. ... ít nhất 30 ngày"])["ok"])
         self.assertEqual(references("Điều 12, 30 ngày"), {("điều", "12")})  # a unit ends the list
 
+    def test_letters_outside_the_latin_script_fail(self):
+        fu03 = "Vì vậy, cần xác định конкрет thể hành vi trộm cắp thuộc trường hợp nào."  # seen in FU03 (graph on)
+        verdict = check(fu03, [fu03])
+        self.assertEqual([p["type"] for p in verdict["problems"]], ["script"])
+        self.assertFalse(check("trách nhiệm 責任", ["trách nhiệm"])["ok"])
+        self.assertTrue(check("Người lao động được hưởng đầy đủ quyền lợi; đ, Đ, ư, ơ.", [])["ok"])
+
     def test_spelled_and_equivalent_numbers(self):
         self.assertTrue(check("mười hai tháng", ["12 tháng"])["ok"])
         self.assertTrue(check("1 năm", ["12 tháng"])["ok"])

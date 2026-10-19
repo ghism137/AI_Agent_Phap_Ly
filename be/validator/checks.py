@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from typing import Any
 
 from rag.doc_names import all_names, normalize
@@ -59,6 +60,10 @@ def check(text: str, corpus_texts: list[str]) -> dict[str, Any]:
     for kind, number in sorted(references(text)):
         if kind in ("điều", "khoản") and (kind, number) not in cited:
             problems.append({"type": "article" if kind == "điều" else "clause", "value": f"{kind.capitalize()} {number}"})
+    # Letters outside the Latin script (Cyrillic, CJK...) are model glitches, never Vietnamese legal text (FU03 "конкрет").
+    foreign = {ch for ch in text if ch.isalpha() and not unicodedata.name(ch, "").startswith("LATIN")}
+    if foreign:
+        problems.append({"type": "script", "value": "".join(sorted(foreign))})
     allowed = all_numbers(" ".join(corpus_texts))
     for readings in quantities(text):
         if not readings & allowed:
@@ -71,7 +76,8 @@ def describe(problems: list[dict]) -> str:
     (Part C fix a, case D01). The values stay in result["validation"]["problems"] for the trace."""
     labels = {"number": "có con số không tìm thấy trong căn cứ", "doc_name": "có tên văn bản không có trong danh mục dữ liệu",
               "article": "có số Điều không có trong đoạn luật được trích",
-              "clause": "có số Khoản không có trong đoạn luật được trích"}
+              "clause": "có số Khoản không có trong đoạn luật được trích",
+              "script": "có ký tự ngoài bảng chữ Latin"}
     return "; ".join(dict.fromkeys(labels[p["type"]] for p in problems))
 
 

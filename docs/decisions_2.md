@@ -90,3 +90,7 @@ Tiến độ: `docs/progress.md`.
     gộp (vẫn giữ số hiệu văn bản, số thứ tự). V10 ("các điều: 123, 134") vẫn qua nhờ đọc danh sách.
   - Kiểm tra lại không gọi LLM trên câu trả lời đã lưu của các lượt in-sample (p2final/p3final main, followup, tools;
     p4 followup/tools bật và tắt): chỉ FU03 đổi (bị chặn → qua); không ca nào mới bị chặn. Test cả hai chiều.
+- **(c) Chữ lạ** (ca FU03, đồ thị bật: "cần xác định конкрет thể…"). `check()` thêm lỗi loại `script` khi văn bản có chữ
+  cái không thuộc bảng chữ Latin (Cyrillic, CJK…; chữ Việt có dấu đều là Latin trong Unicode). Câu trả lời đó bị chặn
+  như mọi lỗi khác (phương án c); thông báo chỉ nêu "có ký tự ngoài bảng chữ Latin". Kiểm tra lại trên câu trả lời đã
+  lưu: chỉ FU03 đổi.
