@@ -7,6 +7,8 @@ Trong Pha 2, mọi trường hợp dưới đây được tool **chặn** (trả
 
 ## B1. Tăng ca ban đêm theo NĐ 145 Điều 57
 
+**Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
+
 Trích (NĐ 145 Điều 57 K1): "Tiền lương làm thêm giờ vào ban đêm | = | Tiền lương giờ thực trả của công việc đang làm
 vào ngày làm việc bình thường | x | Mức ít nhất 150% hoặc 200% hoặc 300% | + | Tiền lương giờ thực trả của công việc
 đang làm vào ngày làm việc bình thường | x | Mức ít nhất 30% | + | 20% | x | Tiền lương giờ vào ban ngày của ngày làm
@@ -28,6 +30,8 @@ Căn cứ thêm: NĐ 145 Điều 57 K1. Chỉ hỗ trợ lương theo thời gia
 
 ## B2. Phép năm khi làm chưa đủ 12 tháng theo NĐ 145 Điều 66 K1
 
+**Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
+
 Trích: "Số ngày nghỉ hằng năm của người lao động làm việc chưa đủ 12 tháng theo quy định tại khoản 2 Điều 113 của Bộ
 luật Lao động được tính như sau: lấy số ngày nghỉ hằng năm cộng với số ngày được nghỉ tăng thêm theo thâm niên (nếu
 có), chia cho 12 tháng, nhân với số tháng làm việc thực tế trong năm để tính thành số ngày được nghỉ hằng năm."
@@ -45,6 +49,8 @@ chỉ nói cách tính tháng chưa đủ.
 
 ## B3. Lãi khi chậm trả khoản vay có lãi (BLDS Điều 466 K5)
 
+**Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
+
 Trích: "5. Trường hợp vay có lãi mà khi đến hạn bên vay không trả hoặc trả không đầy đủ thì bên vay phải trả lãi như
 sau: a) Lãi trên nợ gốc theo lãi suất thỏa thuận trong hợp đồng tương ứng với thời hạn vay mà đến hạn chưa trả;
 trường hợp chậm trả thì còn phải trả lãi theo mức lãi suất quy định tại khoản 2 Điều 468 của Bộ luật này; b) Lãi trên
@@ -61,6 +67,8 @@ Cần quyết: "trừ trường hợp có thỏa thuận khác" → hỏi ngư�
 
 ## B4. Bảng tỷ lệ đóng bảo hiểm
 
+**Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
+
 Dữ liệu hiện có **không có** văn bản quy định tỷ lệ đóng. BLLĐ Điều 168 K1 chỉ quy định nghĩa vụ tham gia:
 "Người sử dụng lao động, người lao động phải tham gia bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp".
 
@@ -74,6 +82,8 @@ Sau khi index: bảng cấu hình `rules/lao_dong/insurance_rates` gồm loại 
 ngày hiệu lực; tool chọn dòng theo ngày tính. Ví dụ số chỉ lập được khi có văn bản.
 
 ## B5. Rule xác định điều kiện hưởng trợ cấp thôi việc, mất việc làm
+
+**Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
 
 Trích BLLĐ Điều 46 K1: "Khi hợp đồng lao động chấm dứt theo quy định tại các khoản 1, 2, 3, 4, 6, 7, 9 và 10 Điều 34
 của Bộ luật này thì người sử dụng lao động có trách nhiệm trả trợ cấp thôi việc cho người lao động đã làm việc thường
@@ -100,6 +110,8 @@ hỏi người dùng hay để "chưa xác định"?
 
 ## B6. Trần lãi suất 20%/năm thành giá trị cấu hình
 
+**Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
+
 Trích BLDS Điều 468 K1: "lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật
 khác có liên quan quy định khác. Căn cứ tình hình thực tế và theo đề xuất của Chính phủ, Ủy ban thường vụ Quốc hội
 quyết định điều chỉnh mức lãi suất nói trên".
@@ -109,6 +121,8 @@ BLDS 2015 Điều 468 K1. Tool chọn dòng theo ngày trả nợ (Điều 468 K
 Ví dụ: ngày trả nợ trong hiệu lực dòng 20% → mức không thỏa thuận = 10%/năm, như hiện nay.
 
 ## B7. Lương bình quân 6 tháng liền kề
+
+**Trạng thái: CHƯA DUYỆT — cần người am hiểu luật xem xét. Không viết rule cho tới khi được duyệt.**
 
 Trích BLLĐ Điều 46 K3: "Tiền lương để tính trợ cấp thôi việc là tiền lương bình quân của 06 tháng liền kề theo hợp
 đồng lao động trước khi người lao động thôi việc." NĐ 145 Điều 8 K5 điểm a: "tiền lương bình quân của 06 tháng liền
@@ -121,6 +135,8 @@ Ví dụ: 14, 14, 15, 15, 16, 16 triệu → bình quân **15.000.000 đ**. Trư
 (NĐ 145 Điều 8 K5 điểm b) và hợp đồng vô hiệu: chưa hỗ trợ.
 
 ## B8. Tên văn bản chính thức của 3 văn bản các rule đang dựa vào (đề xuất, chờ duyệt từng dòng — D8)
+
+**Trạng thái: CHƯA DUYỆT — chủ dự án đối chiếu từng dòng. Bảng đã ghi sẵn ở `be/config/official_doc_names.json`, chưa nối vào prompt hay validator.**
 
 Bằng chứng trích từ chính file `.docx` trong `DATA/` (đọc bằng python-docx ngày 2026-10-18). Khối số hiệu/ngày nằm trong
 **bảng tiêu đề** (`table[0]`) của file; bước ingestion hiện chỉ đọc đoạn văn, nên khối này không có trong chunk và
