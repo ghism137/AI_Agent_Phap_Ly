@@ -179,7 +179,7 @@ def run(cases: list[dict], pipeline: Any, llm: CountingLLM) -> list[dict]:
                         for c in result.get("top_5_after_rerank", [])],
             "tool_call": result.get("tool_call"), "missing": result.get("missing"),
             "tool_route": result.get("tool_route"), "decline_reason": result.get("decline_reason"),
-            "steps": result.get("steps"),  # agent trace (USE_GRAPH=1), non-scoring
+            "steps": result.get("steps"), "final_validation": result.get("final_validation"),  # agent trace, non-scoring
             "validation": result.get("validation"), "pre_validation_answer": result.get("pre_validation_answer"),
             "dropped_evidence": result.get("dropped_evidence"),
             # Rewrite of a golden sample question (Phase 1); used to tune the word-coverage threshold offline.

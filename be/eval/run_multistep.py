@@ -55,7 +55,8 @@ def run_case(runner, case: dict) -> dict:
     working = sum(s["node"] in WORKING for s in steps) if steps else 1
     return {"id": case["id"], "statuses": statuses, "checks": checks, "working_steps": working,
             "articles": sorted(articles_of(result)), "first_missing": first.get("missing"),
-            "steps": steps, "answer": result.get("answer"), "latency_s": round(time.perf_counter() - started, 1)}
+            "steps": steps, "final_validation": result.get("final_validation"), "status": result.get("status"),
+            "answer": result.get("answer"), "latency_s": round(time.perf_counter() - started, 1)}
 
 
 def main(argv: list[str]) -> int:
