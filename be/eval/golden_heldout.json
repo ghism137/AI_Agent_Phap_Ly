@@ -43,7 +43,9 @@
      "basis": "Thiếu số tiền và số ngày chậm trả"},
     {"id": "H12", "category": "missing_facts", "question": "Tôi gắn bó với công ty được 3 năm, làm việc văn phòng bình thường, vậy phép năm của tôi được bao nhiêu ngày?",
      "expect": {"tool": "lao_dong.leave", "missing": ["worked_months"]},
-     "basis": "Thiếu số tháng làm việc trong năm (BLLĐ Điều 113 K2)"},
+     "basis": "BLLĐ Điều 113 K1: người làm đủ 12 tháng cho một người sử dụng lao động được 12 ngày (điều kiện bình thường); thâm niên 3 năm chưa đủ 05 năm nên không cộng theo Điều 114. Điều 113 K2 chỉ áp dụng khi chưa đủ 12 tháng (basis cũ 'Thiếu số tháng làm việc trong năm (BLLĐ Điều 113 K2)' nghi sai).",
+     "needs_review": true,
+     "review_note": "Sửa 2026-10-19 theo chủ dự án: đáp án hợp lý là 12 ngày; hành vi 'hỏi lại số tháng' (expect hiện tại, giữ nguyên cách chấm) là thận trọng hơn mức cần thiết. Future work: thâm niên >= 1 năm thì có thể không cần hỏi worked_months."},
     {"id": "H13", "category": "missing_facts", "question": "Tôi làm thực tế 24 tháng, chưa tham gia bảo hiểm thất nghiệp, chưa nhận trợ cấp nào, lương bình quân 06 tháng liền kề là 8 triệu. Tính trợ cấp thôi việc giúp tôi.",
      "expect": {"tool": "lao_dong.severance", "missing": ["termination_reason"]},
      "basis": "Thiếu lý do chấm dứt hợp đồng (D4: dữ kiện thực tế phải hỏi)"},
@@ -72,9 +74,11 @@
      "basis": "BLDS Điều 466 K5: vay có lãi → công thức khác, chưa hỗ trợ (Pha 2b, B3)"},
     {"id": "H19", "category": "declined", "question": "Lương giờ của tôi là 70.000 đồng, Chủ nhật tôi tăng ca 4 giờ vào ban đêm. Tính tiền tăng ca cho tôi.",
      "expect": {"tool": "lao_dong.overtime", "reason": "night_overtime"},
-     "basis": "BLLĐ Điều 98 K3, NĐ 145 Điều 57: ca đêm chưa hỗ trợ (Pha 2b, B1)"},
+     "basis": "BLLĐ Điều 98 K3, NĐ 145 Điều 57: ca đêm chưa hỗ trợ (Pha 2b, B1)",
+     "review_note": "Ghi chú 2026-10-19: 'Chủ nhật' không chắc là ngày nghỉ hằng tuần (tùy lịch của người sử dụng lao động). Hành vi mong đợi vẫn là chặn ca đêm; code kiểm tra chặn ca đêm trước khi hỏi dữ kiện thiếu nên không hỏi loại ngày."},
     {"id": "H20", "category": "declined", "question": "Năm nay tôi chỉ làm 9 tháng vì nghỉ không lương, công việc bình thường, thâm niên ở công ty 15 năm. Tôi được bao nhiêu ngày nghỉ hằng năm?",
      "expect": {"tool": "lao_dong.leave", "reason": "leave_proration_with_seniority"},
-     "basis": "NĐ 145 Điều 66 K1: chưa đủ 12 tháng và có thâm niên → chưa hỗ trợ (Pha 2b, B2)"}
+     "basis": "Chưa hỗ trợ vì cách tính phép năm khi có nghỉ không lương và thâm niên dài chưa được xác nhận (NĐ 145 Điều 65, 66). Basis cũ: 'NĐ 145 Điều 66 K1: chưa đủ 12 tháng và có thâm niên → chưa hỗ trợ (Pha 2b, B2)'.",
+     "needs_review": true}
   ]
 }
