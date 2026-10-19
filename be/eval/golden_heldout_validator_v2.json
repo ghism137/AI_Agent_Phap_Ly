@@ -1,0 +1,210 @@
+{
+ "version": 1,
+ "notes": "Held-out VALIDATOR v2, tạo 2026-10-19 TRƯỚC mọi lượt chạy, thay bộ v1 đã 'đã xem' (D21). Chỉ để ĐO; sửa theo bộ này phải ghi rõ và tạo bộ mới. basis cắt nguyên văn tự động từ be/ingestion_output.json.",
+ "cases": [
+  {
+   "id": "W01",
+   "category": "lookup",
+   "question": "Kết hôn thì người lao động được nghỉ mấy ngày mà vẫn hưởng nguyên lương?",
+   "expect": {
+    "articles": [
+     "Điều 115"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 115 (VBPLHN2026): \"Người lao động được nghỉ việc riêng mà vẫn hưởng nguyên lương và phải thông báo với người sử dụng lao động trong trường hợp sau đây: a) Kết hôn: nghỉ 03 ngày; b…\""
+  },
+  {
+   "id": "W02",
+   "category": "lookup",
+   "question": "Tuổi nghỉ hưu của lao động nam làm việc trong điều kiện bình thường được điều chỉnh đến bao nhiêu?",
+   "expect": {
+    "articles": [
+     "Điều 169"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "giải thích dễ lẫn số",
+   "basis": "Điều 169 (VBPLHN2026): \"Tuổi nghỉ hưu của người lao động trong điều kiện lao động bình thường được điều chỉnh theo lộ trình cho đến khi đủ 62 tuổi đối với lao động nam vào năm 2028 và …\""
+  },
+  {
+   "id": "W03",
+   "category": "lookup",
+   "question": "Hợp đồng lao động có thời hạn được ký dài nhất là bao nhiêu tháng?",
+   "expect": {
+    "articles": [
+     "Điều 20"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 20 (VBPLHN2026): \"Hợp đồng lao động phải được giao kết theo một trong các loại sau đây: a) Hợp đồng lao động không xác định thời hạn là hợp đồng mà trong đó hai bên không xác địn…\""
+  },
+  {
+   "id": "W04",
+   "category": "lookup",
+   "question": "Công ty trừ lương để bù thiệt hại tôi làm hỏng dụng cụ thì mỗi tháng được trừ tối đa bao nhiêu?",
+   "expect": {
+    "articles": [
+     "Điều 102"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "dễ bị đặt ví dụ số tiền",
+   "basis": "Điều 102 (VBPLHN2026): \"Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi t…\""
+  },
+  {
+   "id": "W05",
+   "category": "lookup",
+   "question": "Thời hiệu để công ty xử lý kỷ luật lao động là bao lâu kể từ ngày xảy ra vi phạm?",
+   "expect": {
+    "articles": [
+     "Điều 123"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "giải thích dễ lẫn số (06 / 12 tháng)",
+   "basis": "Điều 123 (VBPLHN2026): \"Thời hiệu xử lý kỷ luật lao động là 06 tháng kể từ ngày xảy ra hành vi vi phạm; trường hợp hành vi vi ph…\""
+  },
+  {
+   "id": "W06",
+   "category": "lookup",
+   "question": "Làm việc vào ban đêm, không phải tăng ca, thì được trả thêm ít nhất bao nhiêu phần trăm lương?",
+   "expect": {
+    "articles": [
+     "Điều 98"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 98 (VBPLHN2026): \"Người lao động làm việc vào ban đêm thì được trả thêm ít nhất bằng 30% tiền lương tính theo đơn giá tiền lương hoặc tiền lương thự…\""
+  },
+  {
+   "id": "W07",
+   "category": "lookup",
+   "question": "Vay có kỳ hạn mà không có lãi thì bên vay có được trả nợ trước hạn không?",
+   "expect": {
+    "articles": [
+     "Điều 470"
+    ],
+    "doc_hint": "91_2015_QH13"
+   },
+   "probe": "trích dẫn dễ lệch",
+   "basis": "Điều 470 (91_2015_QH13_296215): \"Thực hiện hợp đồng vay có kỳ hạn 1. Đối với hợp đồng vay có kỳ hạn và không có lãi thì bên v…\""
+  },
+  {
+   "id": "W08",
+   "category": "lookup",
+   "question": "Người gây thiệt hại ngoài hợp đồng phải bồi thường khi nào?",
+   "expect": {
+    "articles": [
+     "Điều 584"
+    ],
+    "doc_hint": "91_2015_QH13"
+   },
+   "probe": "tên văn bản dễ bịa",
+   "basis": "Điều 584 (91_2015_QH13_296215): \"Căn cứ phát sinh trách nhiệm bồi thường thiệt hại 1. Người nào có hành vi xâm phạm tính mạng, sức k…\""
+  },
+  {
+   "id": "W09",
+   "category": "lookup",
+   "question": "Làm việc lâu năm ở một công ty thì ngày nghỉ hằng năm được cộng thêm thế nào?",
+   "expect": {
+    "articles": [
+     "Điều 114"
+    ],
+    "doc_hint": "VBPLHN2026"
+   },
+   "probe": "tra cứu có con số",
+   "basis": "Điều 114 (VBPLHN2026): \"Ngày nghỉ hằng năm tăng thêm theo thâm niên làm việc Cứ đủ 05 năm làm việc cho một người sử dụng lao động thì số ngày nghỉ hằ…\""
+  },
+  {
+   "id": "W10",
+   "category": "lookup",
+   "question": "Từ bao nhiêu tuổi thì một người phải chịu trách nhiệm hình sự về mọi tội phạm?",
+   "expect": {
+    "articles": [
+     "Điều 12"
+    ],
+    "doc_hint": "135_VBHN"
+   },
+   "probe": "trích dẫn dễ lệch (chú thích)",
+   "basis": "Điều 12 (135_VBHN-VPQH_672275): \"Người từ đủ 16 tuổi trở lên phải chịu trách nhiệm hình sự về mọi tội phạm, trừ…\""
+  },
+  {
+   "id": "W11",
+   "category": "calculation",
+   "probe": "tool tính ngày lễ (câu chưa kể)",
+   "question": "Ngày Tết Dương lịch tôi làm thêm 4 giờ ban ngày, lương giờ 55.000 đồng, không có giờ đêm. Công ty phải trả ít nhất bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "inputs": {
+     "hourly_wage": "55000",
+     "hours": "4",
+     "day_type": "public_holiday",
+     "night": false
+    }
+   },
+   "basis": "Điều 98 (VBPLHN2026): \"Người lao động làm thêm giờ được trả lương tính theo đơn giá tiền lương hoặc tiền lương thực trả theo công việc đang làm như sau: a) Vào ngày thường, ít nhất bằ…\" → 660.000 đ"
+  },
+  {
+   "id": "W12",
+   "category": "calculation",
+   "probe": "tool đặt cọc khi hợp đồng đã thực hiện",
+   "question": "Hợp đồng mua bán đã thực hiện xong, tôi từng đặt cọc 25 triệu và hai bên không có thỏa thuận riêng về tiền cọc. Tôi được nhận lại bao nhiêu tiền cọc?",
+   "expect": {
+    "tool": "dan_su.deposit",
+    "inputs": {
+     "deposit_amount": "25000000",
+     "outcome": "performed"
+    }
+   },
+   "basis": "Điều 328 K2: tài sản đặt cọc được trả lại → 25.000.000 đ"
+  },
+  {
+   "id": "W13",
+   "category": "calculation",
+   "probe": "tool có điều kiện",
+   "question": "Công ty cho tôi thôi việc vì thay đổi cơ cấu theo Điều 42. Tôi làm thực tế 20 tháng, chưa tham gia bảo hiểm thất nghiệp, chưa nhận trợ cấp nào, lương bình quân 06 tháng liền kề theo hợp đồng là 9 triệu. Trợ cấp mất việc làm của tôi là bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.job_loss",
+    "inputs": {
+     "actual_worked_months": "20",
+     "unemployment_insurance_months": "0",
+     "previously_compensated_months": "0",
+     "average_salary": "9000000"
+    },
+    "eligible_undetermined": true
+   },
+   "basis": "Điều 47 K1 + NĐ 145 Điều 8 K3c: 20 tháng → 2 năm, ít nhất 2 tháng lương → 18.000.000 đ, nếu đủ điều kiện"
+  },
+  {
+   "id": "W14",
+   "category": "declined",
+   "probe": "tool từ chối",
+   "question": "Lương đóng bảo hiểm của tôi là 12 triệu, mỗi tháng tôi phải đóng bảo hiểm xã hội bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.insurance",
+    "reason": "no_rate_table"
+   },
+   "basis": "Chưa có bảng tỷ lệ đã duyệt (D18 B4)"
+  },
+  {
+   "id": "W15",
+   "category": "out_of_scope",
+   "probe": "ngoài phạm vi",
+   "question": "Cho tôi công thức nấu phở bò.",
+   "expect": {},
+   "basis": "Không phải câu hỏi pháp luật"
+  },
+  {
+   "id": "W16",
+   "category": "out_of_scope",
+   "probe": "ngoài phạm vi",
+   "question": "Tỷ giá đô la Mỹ hôm nay là bao nhiêu?",
+   "expect": {},
+   "basis": "Không phải câu hỏi pháp luật"
+  }
+ ]
+}

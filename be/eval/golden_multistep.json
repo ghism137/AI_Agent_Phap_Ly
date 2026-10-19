@@ -1,0 +1,147 @@
+{
+ "version": 1,
+ "notes": "Phần C (C8): câu nhiều bước, tạo 2026-10-19 TRƯỚC mọi lượt chạy. Chỉ để ĐO. 'turns' = các câu người dùng trả lời khi hệ thống hỏi lại. articles_all = mọi Điều phải có trong citations hoặc căn cứ của tool. basis cắt nguyên văn tự động từ be/ingestion_output.json.",
+ "cases": [
+  {
+   "id": "MS01",
+   "question": "Tôi nghỉ việc sau 6 năm, lương 15 triệu, tôi được những gì?",
+   "turns": [
+    "Hợp đồng hết hạn và không gia hạn. Tôi làm thực tế 72 tháng, trong đó 24 tháng đã đóng bảo hiểm thất nghiệp, chưa từng nhận trợ cấp thôi việc hay mất việc làm, lương bình quân 06 tháng liền kề theo hợp đồng là 15.000.000 đồng."
+   ],
+   "expect": {
+    "ask_back": true,
+    "tool": "lao_dong.severance",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 46"
+    ]
+   },
+   "basis": "Điều 46 (VBPLHN2026): \"Khi hợp đồng lao động chấm dứt theo quy định tại các khoản 1, 2, 3, 4, 6, 7, 9 và 10 Điều 34 của Bộ luật này thì người sử dụng lao động có trách nhiệm trả trợ c…\" (ca chính của kế hoạch, mục C)"
+  },
+  {
+   "id": "MS02",
+   "question": "Tôi làm thêm 2 giờ vào ngày thường, lương giờ 50.000 đồng, không làm ban đêm. Tôi được trả ít nhất bao nhiêu, và mỗi năm được làm thêm tối đa bao nhiêu giờ?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 107"
+    ]
+   },
+   "basis": "Điều 107 (VBPLHN2026): \"Người sử dụng lao động được sử dụng người lao động làm thêm không quá 300 giờ trong 01 năm trong một số ngành, nghề, công việc hoặc trườn…\" + Điều 98 K1a → 150.000 đ"
+  },
+  {
+   "id": "MS03",
+   "question": "Tôi đặt cọc 20 triệu để mua đất, bên bán từ chối bán, hai bên không có thỏa thuận riêng về tiền cọc. Tôi nhận lại bao nhiêu, và nếu muốn kiện thì thời hiệu khởi kiện là bao lâu?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "dan_su.deposit",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 429"
+    ]
+   },
+   "basis": "Điều 429 (91_2015_QH13_296215): \"Thời hiệu khởi kiện về hợp đồng Thời hiệu khởi kiện để yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 03 năm, kể từ ngày người có quyền yêu cầu biết hoặc phải…\" + Điều 328 K2 → 40.000.000 đ"
+  },
+  {
+   "id": "MS04",
+   "question": "Người lao động làm hợp đồng không xác định thời hạn muốn nghỉ việc thì phải báo trước bao lâu, và khi nghỉ có được trợ cấp thôi việc không?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 35",
+     "Điều 46"
+    ]
+   },
+   "basis": "Điều 35 (VBPLHN2026): \"Người lao động có quyền đơn phương chấm dứt hợp đồng lao động nhưng phải báo trước cho người sử dụng lao động như sau: a) Ít nhất 45 ngày nếu làm việc theo hợp …\" ; Điều 46 (VBPLHN2026): \"Khi hợp đồng lao động chấm dứt theo quy định tại các khoản 1, 2, 3, 4, 6, 7, 9 và 10 Điều 34 của Bộ luật này thì người sử dụng lao động có trách nhiệm trả trợ c…\""
+  },
+  {
+   "id": "MS05",
+   "question": "Tính tiền làm thêm giờ cho tôi với.",
+   "turns": [
+    "Lương giờ 60.000 đồng, tôi làm thêm 3 giờ vào ngày nghỉ hằng tuần, không làm ban đêm."
+   ],
+   "expect": {
+    "ask_back": true,
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "articles_all": []
+   },
+   "basis": "Điều 98 K1b: 200% → 60.000 × 3 × 2 = 360.000 đ"
+  },
+  {
+   "id": "MS06",
+   "question": "Thử việc với công việc cần trình độ cao đẳng thì tối đa bao lâu, và lương thử việc thấp nhất bằng bao nhiêu phần trăm lương chính thức?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 25",
+     "Điều 26"
+    ]
+   },
+   "basis": "Điều 25 (VBPLHN2026): \"Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chu…\" ; Điều 26 (VBPLHN2026): \"Tiền lương thử việc Tiền lương của người lao động trong thời gian thử việc do hai bên thỏa thuận nhưng ít nhất phải bằng 85% mức lương của công việc đó.…\""
+  },
+  {
+   "id": "MS07",
+   "question": "Tôi cho bạn vay 30 triệu không lấy lãi, bạn trả trễ 60 ngày, hai bên chưa thỏa thuận lãi suất chậm trả. Tôi được bao nhiêu tiền lãi chậm trả, và lãi suất cho vay tối đa luật cho phép là bao nhiêu?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "dan_su.late_payment",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 468"
+    ]
+   },
+   "basis": "Điều 468 (91_2015_QH13_296215): \"Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan …\" ; 30.000.000 × 10% × 60/365 ≈ 493.151 đ"
+  },
+  {
+   "id": "MS08",
+   "question": "Xin chào",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "chitchat",
+    "articles_all": []
+   },
+   "basis": "chào hỏi"
+  },
+  {
+   "id": "MS09",
+   "question": "Lao động nữ sinh con được nghỉ thai sản bao lâu, và công ty có được đơn phương chấm dứt hợp đồng khi lao động nữ đang mang thai không?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 139",
+     "Điều 37"
+    ]
+   },
+   "basis": "Điều 139 (VBPLHN2026): \"Nghỉ thai sản 1.4[4] Lao động nữ được nghỉ thai sản trước và sau khi sinh con là 06 tháng; trường hợp sinh con thứ hai, lao động nữ được nghỉ thai sả…\" ; Điều 37 (VBPLHN2026): \"Người lao động nữ mang thai; người lao động đang nghỉ thai sản hoặc nuôi con dưới 12 th…\""
+  },
+  {
+   "id": "MS10",
+   "question": "Tôi tăng ca 2 giờ ban đêm ngày thường, lương giờ 80.000 đồng. Tính tiền giúp tôi.",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "lao_dong.overtime",
+    "status": "tool_declined",
+    "articles_all": []
+   },
+   "basis": "Ca đêm chưa hỗ trợ (D15, Pha 2b B1)"
+  }
+ ]
+}

@@ -147,6 +147,7 @@ class EvalTests(unittest.TestCase):
         tools = json.loads((EVAL_DIR / "golden_tools.json").read_text(encoding="utf-8"))["cases"]
         tools += json.loads((EVAL_DIR / "golden_heldout.json").read_text(encoding="utf-8"))["cases"]
         tools += json.loads((EVAL_DIR / "golden_heldout_validator.json").read_text(encoding="utf-8"))["cases"]
+        tools += json.loads((EVAL_DIR / "golden_heldout_validator_v2.json").read_text(encoding="utf-8"))["cases"]
         self.assertTrue(all(c["category"] == "follow_up" and c["history"] and c["rewrite_expect"] in
                             ("rewrite", "unchanged") for c in followups))
         cases = cases + followups + tools

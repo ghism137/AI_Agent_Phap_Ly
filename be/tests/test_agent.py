@@ -32,8 +32,11 @@ class FakeLLM:
         self.fail_tool, self.calls = fail_tool, []
 
     def generate(self, prompt, *, system_instruction, schema, reasoning_effort=None):
-        kind = "rag" if schema is RESPONSE_SCHEMA else "plan" if schema is planner.SCHEMA else "tool"
+        kind = "rag" if schema is RESPONSE_SCHEMA else "plan" if schema is planner.SCHEMA else \
+            "rewrite" if "standalone" in schema.get("properties", {}) else "tool"
         self.calls.append(kind)
+        if kind == "rewrite":  # phase 1 follow-up rewrite: keep the user's message as it is
+            return {"standalone": True, "rewritten": ""}
         if kind == "tool" and self.fail_tool:
             raise RuntimeError("down")
         return self.queues[kind].pop(0) if self.queues[kind] else {"steps": []} if kind == "plan" else NONE
@@ -105,6 +108,20 @@ class AgentTests(unittest.TestCase):
             self.assertEqual(out["status"], "answered")
         self.assertEqual(out["thread_id"], "conv-1")  # the graph runner keeps the conversation id
         self.assertTrue(out["steps"])
+
+    def test_multistep_eval_resumes_with_the_graph_and_with_history(self):
+        import json
+        from eval.run_eval import EVAL_DIR
+        from eval.run_multistep import run_case
+        cases = json.loads((EVAL_DIR / "golden_multistep.json").read_text(encoding="utf-8"))["cases"]
+        self.assertTrue(all({"id", "question", "turns", "expect", "basis"} <= set(c) for c in cases))
+        case = {"id": "X", "question": "Tính tiền làm thêm giờ cho tôi.", "turns": [Q],
+                "expect": {"ask_back": True, "tool": "lao_dong.overtime", "status": "tool_result", "articles_all": ["Điều 98"]}}
+        for runner in (AgentRunner(pipeline(FakeLLM(tool=[{"tool": "lao_dong.overtime", "facts": {}}, GOOD]))),
+                       pipeline(FakeLLM(tool=[{"tool": "lao_dong.overtime", "facts": {}}, GOOD]))):
+            rec = run_case(runner, case)
+            self.assertEqual(rec["statuses"], ["need_more_info", "tool_result"])
+            self.assertTrue(all(rec["checks"].values()), rec["checks"])
 
     def test_chitchat_and_planner_validation(self):
         self.assertEqual(AgentRunner(pipeline(FakeLLM(), intent="chitchat")).answer("Chào bạn")["status"], "chitchat")
