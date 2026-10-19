@@ -71,6 +71,9 @@ class Nodes:
         started = time.perf_counter()
         tool = state.get("tool_result")
         summary = "chưa dùng công cụ" if tool is None else f"{tool['tool_call']['name']} → {tool['status']}"
+        if not planner.needs_plan(state["query"]):  # one ask: the single-step pipeline's plan, no LLM call (fix e)
+            steps, _ = planner.validate_plan({"steps": []}, state["query"], tool_answered=tool is not None)
+            return {"plan": steps, "cursor": 0, **_step("plan", f"{len(steps)} lookup(s); one question, planner skipped", started)}
         try:
             raw = self.p.llm.generate(planner.build_prompt(state["query"], summary), system_instruction=planner.SYSTEM,
                                       schema=planner.SCHEMA, reasoning_effort="none")

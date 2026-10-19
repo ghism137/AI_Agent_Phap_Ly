@@ -26,6 +26,7 @@ RAG = {"sufficient": True, "answer": "Theo Điều 2.", "evidence": [{"chunk_id"
 BLOCKED = {**RAG, "answer": "Theo Điều 2, thời hạn là 230 ngày."}  # 230 is in no source: the validator blocks it
 UNGROUNDED = {**RAG, "evidence": [{"chunk_id": "c1", "quote": "câu không có trong điều luật"}]}
 NIGHT_Q = Q.replace("không làm ban đêm", "có làm ban đêm")
+MORE = " Mỗi năm được làm thêm tối đa bao nhiêu giờ?"  # a second ask: the planner runs
 NIGHT = {**GOOD, "facts": {**GOOD["facts"], "night": {"text": "có làm ban đêm", "choice": "yes"}}}
 
 
@@ -85,7 +86,7 @@ class AgentTests(unittest.TestCase):
         plan = {"steps": [{"action": "retrieve", "query": "Điều kiện hưởng trợ cấp thôi việc?"},
                           {"action": "tool", "query": None}, {"action": "answer", "query": None}]}
         rag = pipeline(FakeLLM(tool=[GOOD], plan=[plan], rag=[RAG]))
-        out = AgentRunner(rag).answer(Q)
+        out = AgentRunner(rag).answer(Q + MORE)
         self.assertEqual(out["status"], "tool_result")
         self.assertIn("300.000 đồng", out["answer"])
         self.assertIn('"Nội dung điều luật"', out["answer"])
@@ -97,9 +98,9 @@ class AgentTests(unittest.TestCase):
         def plan(n):
             return {"steps": [{"action": "retrieve", "query": f"ý {i}"} for i in range(n)]}
         cases = {  # D01: declined rule + one blocked lookup; D05: three lookups, two of them failed
-            "D01": (NIGHT_Q, FakeLLM(tool=[NIGHT], plan=[plan(1)], rag=[BLOCKED])),
-            "D05": (NIGHT_Q, FakeLLM(tool=[NIGHT], plan=[plan(3)], rag=[BLOCKED, RAG, UNGROUNDED])),
-            "no tool, all blocked": ("Điều kiện là gì?", FakeLLM(plan=[plan(2)], rag=[BLOCKED, UNGROUNDED, BLOCKED])),
+            "D01": (NIGHT_Q + MORE, FakeLLM(tool=[NIGHT], plan=[plan(1)], rag=[BLOCKED])),
+            "D05": (NIGHT_Q + MORE, FakeLLM(tool=[NIGHT], plan=[plan(3)], rag=[BLOCKED, RAG, UNGROUNDED])),
+            "no tool, all blocked": ("Điều kiện là gì và thủ tục ra sao?", FakeLLM(plan=[plan(2)], rag=[BLOCKED, UNGROUNDED, BLOCKED])),
         }
         outs = {name: AgentRunner(pipeline(llm)).answer(question) for name, (question, llm) in cases.items()}
         for name, out in outs.items():
@@ -161,6 +162,18 @@ class AgentTests(unittest.TestCase):
             rec = run_case(runner, case)
             self.assertEqual(rec["statuses"], ["need_more_info", "tool_result"])
             self.assertTrue(all(rec["checks"].values()), rec["checks"])
+
+    def test_planner_runs_only_for_questions_with_several_asks(self):
+        for q in ("Tôi làm thêm 2 giờ, lương giờ 50.000 đồng. Tôi được trả bao nhiêu, và mỗi năm được làm thêm tối đa bao nhiêu giờ?",
+                  "Phải báo trước bao lâu, và khi nghỉ có được trợ cấp thôi việc không?",
+                  "Đặt cọc là gì và tiền cọc được xử lý thế nào?", "Tôi nghỉ việc sau 6 năm, tôi được những gì?"):
+            self.assertTrue(planner.needs_plan(q), q)
+        for q in ("Tính tiền làm thêm giờ cho tôi với.", "Quyền và nghĩa vụ của người lao động là gì?",
+                  "Người lao động và người sử dụng lao động thỏa thuận lương thử việc thế nào?", NIGHT_Q):
+            self.assertFalse(planner.needs_plan(q), q)
+        llm = FakeLLM(tool=[NIGHT])  # declined rule, one ask: no planner call and no lookup (as the pipeline)
+        out = AgentRunner(pipeline(llm)).answer(NIGHT_Q)
+        self.assertEqual((out["status"], llm.calls.count("plan"), llm.calls.count("rag")), ("tool_declined", 0, 0))
 
     def test_chitchat_and_planner_validation(self):
         self.assertEqual(AgentRunner(pipeline(FakeLLM(), intent="chitchat")).answer("Chào bạn")["status"], "chitchat")

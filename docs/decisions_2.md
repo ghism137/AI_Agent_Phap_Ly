@@ -98,3 +98,10 @@ Tiến độ: `docs/progress.md`.
   giá trị). Quét Qdrant: 120 ngày báo trước chỉ có ở Nghị định 145/2020 Điều 7; Điều 35 BLLĐ có 45/30/03 ngày. Chặn
   đúng, **không** cùng nguyên nhân với (b) → ghi vào `future_work.md`. Bản ghi không lưu truy vấn con/trích dẫn của từng
   phần nên chưa xác định đoạn nào đã được trích.
+- **(e1) Chỉ gọi planner khi câu có nhiều ý** (nhận dạng bằng code, `planner.needs_plan`): hai chỗ hỏi ("bao nhiêu",
+  "bao lâu", "… không?", "gì", "thế nào"…) nằm hai bên "và"/"còn"/";"/"?", hoặc câu hỏi mở ("được những gì",
+  "quyền lợi gì"). Còn lại: kế hoạch giống pipeline một bước (không tool → một tra cứu với cả câu; tool đã trả lời → không
+  tra), không gọi LLM. Kiểm tra trên `golden_multistep`: 7 câu nhiều ý (MS01–04, 06, 07, 09) đều gọi planner; 3 câu bỏ
+  qua (MS05 tool đã tính, MS08 chào, MS10 từ chối) không cần thêm bước → số câu bị bỏ qua mà cần thêm bước = 0. Trên
+  câu đã lưu của `golden_tools`/`golden_followup`: 0 câu gọi planner; `golden.json`: L02, M02 (đúng là hai ý). Tiết kiệm
+  một lượt gọi LLM (10–70 giây) cho mọi câu một ý.

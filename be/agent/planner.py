@@ -6,6 +6,7 @@ so the planner's own "tool" / "ask_user" / "retrieve_again" entries are logged a
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 ACTIONS = ("retrieve", "tool", "retrieve_again", "ask_user", "answer")
@@ -29,6 +30,20 @@ Quy tắc:
   3 bước "retrieve", mỗi bước một ý (điều kiện hưởng, thời hạn báo trước, thủ tục...).
 - Nếu hệ thống ĐÃ tính xong bằng công cụ và người dùng chỉ hỏi con số đó: không cần "retrieve", chỉ "answer".
 - Không tra lại điều mà kết quả công cụ đã trả lời."""
+
+
+# Code decides whether the planner (one LLM call, 10-70 s) is needed at all: a question with two asks joined by
+# "và"/";"/"?" or an open "được những gì" question. Otherwise the plan is the single-step pipeline's (fix e).
+OPEN_ASKS = ("những gì", "quyền lợi gì", "phải làm gì", "gồm những")
+ASK = re.compile(r"bao nhiêu|bao lâu|\bkhông\s*\??\s*$|\bgì\b|\bnào\b|thế nào|ra sao|\bsao\b|có được|có phải|mấy")
+JOIN = re.compile(r",?\s+(?:và|còn|đồng thời|ngoài ra)\s+|[;?]\s+")
+
+
+def needs_plan(query: str) -> bool:
+    q = query.lower().strip()
+    if any(a in q for a in OPEN_ASKS):
+        return True
+    return any(ASK.search(q[:m.start()]) and ASK.search(q[m.end():]) for m in JOIN.finditer(q))
 
 
 def build_prompt(query: str, tool_summary: str) -> str:
