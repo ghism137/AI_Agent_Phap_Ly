@@ -34,10 +34,10 @@ không phải xác suất đúng đã hiệu chỉnh.
 
 Reflection ở đây là kiểm tra routing và mở rộng retrieval. Việc viết lại câu hỏi
 nối tiếp theo history nằm trong `rag/reflection.py` (`rewrite_followup`, xem
-`rag/README.md`); chưa kiểm chứng câu trả lời của LLM (Groq).
+`rag/README.md`); chưa kiểm chứng câu trả lời của LLM (endpoint trung gian, model cấu hình `gpt-5.6-sol`).
 Không tạo mới hoặc thay đổi citation/nội dung chunk.
 
-Test offline (không tải model, không gọi Qdrant/Groq):
+Test offline (không tải model, không gọi Qdrant hay LLM):
 
 ```powershell
 python -m unittest discover -s tests -p test_router.py -v

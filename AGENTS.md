@@ -11,7 +11,7 @@
 
 - **Vector database:** Qdrant là vector DB chính. Không bổ sung vector store khác nếu chưa có yêu cầu rõ ràng.
 - **Embedding:** BGE-M3 (`BAAI/bge-m3`). Giữ metadata pháp lý cùng vector; không tách thứ tự vector khỏi bản ghi nguồn.
-- **LLM:** endpoint tương thích OpenAI do chủ dự án chọn (adapter `be/llm/openai_compat.py`, model chính `gpt-5.6-sol`). `BASE_URL`, `API_KEY`, `MODEL` chỉ đọc từ file `be/.env` (không commit); không ghi secret vào mã nguồn, log, fixture hay tài liệu được commit. Adapter Groq (`be/llm/groq.py`) được giữ để quay lại khi cần. Adapter Gemini cũ đã bị gỡ.
+- **LLM:** endpoint trung gian tương thích OpenAI (adapter `be/llm/openai_compat.py`) với model cấu hình `gpt-5.6-sol`; model thật phía sau có thể đổi, nên mọi kết quả eval ghi `served_models` và dấu vân tay (D16, D17). `BASE_URL`, `API_KEY`, `MODEL` chỉ đọc từ file `be/.env` (không commit); không ghi secret vào mã nguồn, log, fixture hay tài liệu được commit. Groq `openai/gpt-oss-20b` (`be/llm/groq.py`) chỉ là model của baseline Pha 0, adapter được giữ để tái lập baseline. Adapter Gemini cũ đã bị gỡ.
 - **MongoDB:** chỉ dùng cho dữ liệu ứng dụng và metadata khi cần (ví dụ hội thoại, trạng thái xử lý, metadata văn bản/quan hệ). Không dùng MongoDB thay Qdrant cho vector search.
 - **Rule Engine:** các phép tính pháp lý và xác định kết quả theo điều kiện pháp luật phải được thực hiện bởi rule/code xác định, có thể giải thích và kiểm tra. LLM chỉ diễn giải đầu vào/đầu ra, không tự tính hoặc tự quyết định kết quả pháp lý.
 - **Legal Validator:** kiểm tra dữ kiện, điều kiện, hiệu lực, xung đột và căn cứ trước khi kết luận; khi không đủ dữ liệu phải nêu thiếu sót thay vì suy đoán.
