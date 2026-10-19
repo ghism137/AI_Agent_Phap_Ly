@@ -56,7 +56,7 @@ graph TD;
 | `chitchat` | — | Câu chào cố định |
 | `tool` | `RagPipeline.answer_with_tool` (Pha 2 + validator Pha 3) | Chọn tool, trích dữ kiện, rule tính; kèm câu trả lời của người dùng cho câu hỏi lại |
 | `ask_user` | `langgraph.types.interrupt` | Dừng, chờ người dùng trả lời câu hỏi lại; tiếp tục bằng `Command(resume=...)` cùng `thread_id` |
-| `plan` | `agent.planner` (LLM + code kiểm tra) | Đề xuất tối đa 3 bước tra cứu thêm từ danh sách đóng |
+| `plan` | `agent.planner` (code nhận câu nhiều ý; LLM + code kiểm tra) | Câu một ý: kế hoạch như pipeline một bước, không gọi LLM. Câu nhiều ý: LLM đề xuất tối đa 3 bước tra cứu từ danh sách đóng |
 | `execute` | `RagPipeline.answer_with_rag` (RAG + validator) | Chạy một bước tra cứu; lặp đến hết kế hoạch hoặc quá thời gian |
 | `check` | — (code) | Chưa có phần nào có căn cứ và không có kết quả tool: thêm một `retrieve_again` với cả câu hỏi |
 | `synthesize` | — (code) | Ghép kết quả tool và các phần tra cứu đã qua validator; phần bị chặn/không có căn cứ chỉ thành một câu "chưa tìm thấy đủ căn cứ"; không gọi LLM |
