@@ -70,6 +70,7 @@ class PipelineToolPathTests(unittest.TestCase):
         self.assertEqual(result["tool_call"]["output"]["result"]["amount"], "300000")
         self.assertIn("300.000 đồng", result["answer"])
         self.assertEqual(llm.generate.call_count, 1)  # no RAG generation for a computed answer
+        rag.retriever.search.assert_not_called()  # nor the slow retrieval/rerank
 
     def test_missing_facts_ask_back_with_the_chosen_tool(self):
         rag, _ = pipeline({"tool": "lao_dong.overtime", "facts": {}})
@@ -84,6 +85,8 @@ class PipelineToolPathTests(unittest.TestCase):
             self.assertEqual(result["status"], "answered", question)
             self.assertNotIn("tool_call", result)
             self.assertIsNone(result["tool_route"]["tool"])
+            rag.retriever.search.assert_called_once()
+            self.assertEqual(rag.router.route.call_count, 1)  # routed once, reused for retrieval
 
     def test_answer_to_an_ask_back_uses_facts_from_earlier_user_turns(self):
         history = [{"role": "user", "content": "Tính tiền làm thêm giờ, lương giờ của tôi là 100.000 đồng."},

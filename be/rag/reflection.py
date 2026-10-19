@@ -153,6 +153,7 @@ def reflect_route(route: dict[str, Any]) -> dict[str, Any]:
 def retrieve_with_reflection(
     query: str, router: Any, retriever: Any, *, domain: str | None = None,
     doc_type: str | None = None, year: int | None = None, status: str | None = None,
+    route: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Route, retrieve Top 20/Top 5, retry empty auto-domain searches without domain.
 
@@ -161,7 +162,7 @@ def retrieve_with_reflection(
     """
     if domain is not None and domain not in DOMAINS:
         raise ValueError(f"Unsupported domain: {domain}")
-    route = reflect_route(router.route(query))
+    route = route if route is not None else reflect_route(router.route(query))  # caller may have routed already
     selected_domain = domain if domain is not None else route["domain"]
     result = {
         "query": query, "route": route, "search_domain": selected_domain,

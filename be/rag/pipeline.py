@@ -1,4 +1,4 @@
-"""Reflection (+ follow-up rewrite) -> routing -> [tool router -> rule] -> Qdrant Top 20 -> rerank Top 5 -> grounded LLM answer."""
+"""Reflection (+ follow-up rewrite) -> routing -> [tool router -> rule | Qdrant Top 20 -> rerank Top 5 -> grounded LLM answer]."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 from legal_tools.render import render_outcome
 from legal_tools.runner import run_tool
 from rag.prompt import INSUFFICIENT, RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, build_prompt, render_answer
-from rag.reflection import clean_history, reflect_question, retrieve_with_reflection, rewrite_followup
+from rag.reflection import clean_history, reflect_question, reflect_route, retrieve_with_reflection, rewrite_followup
 
 
 class RagPipeline:
@@ -34,18 +34,21 @@ class RagPipeline:
     def answer(self, question: str, history: list[dict[str, Any]] | None = None, **filters: Any) -> dict[str, Any]:
         rewrite = rewrite_followup(reflect_question(question), history, self.llm)
         query = rewrite["question"]
-        retrieved = retrieve_with_reflection(query, self.router, self.retriever, **filters)
-        base = {**retrieved, "original_question": question, "rewrite": rewrite}
-        if retrieved["route"]["intent"] == "chitchat":
+        route = reflect_route(self.router.route(query))
+        # Retrieval (~100 s of CPU reranking) only runs once no rule answers the question.
+        base = {"query": query, "route": route, "original_question": question, "rewrite": rewrite}
+        if route["intent"] == "chitchat":
             return {**base, "answer": "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?",
                     "citations": [], "status": "chitchat"}
         if self.tool_router is not None:
             tool_answer = self.answer_with_tool(query, reflect_question(question), history, base)
             if tool_answer is not None:
                 return tool_answer
-        elif retrieved["route"]["intent"] == "legal_tool":
+        elif route["intent"] == "legal_tool":
             return {**base, "answer": INSUFFICIENT + " Yêu cầu này cần Rule Engine để tính hoặc xác định kết quả; module đó chưa được tích hợp.",
                     "citations": [], "status": "requires_rule_engine"}
+        retrieved = retrieve_with_reflection(query, self.router, self.retriever, route=route, **filters)
+        base.update(retrieved)
         prompt, sources = build_prompt(query, retrieved["top_5_after_rerank"])
         base["context_chunk_ids"] = list(sources)
         base["excluded_context"] = [
