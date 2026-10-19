@@ -36,3 +36,8 @@ def is_known_name(name: str) -> bool:
     wanted = normalize(name)
     return bool(wanted) and any(wanted == normalize(n) for doc in _documents().values()
                                 for n in (doc["official_name"], doc["short_name"], *doc["aliases"]))
+
+
+def all_names() -> list[str]:
+    """Every official name, short name and alias in the table (for substring checks by the validator)."""
+    return [n for doc in _documents().values() for n in (doc["official_name"], doc["short_name"], *doc["aliases"])]

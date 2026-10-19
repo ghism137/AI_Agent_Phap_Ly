@@ -248,7 +248,16 @@ Số liệu cũ giữ nguyên trong các file kết quả `p2final_heldout`, `p2
 - Eval cuối Phần B chạy đúng một lần, có kiểm tra dịch vụ trước khi chạy; báo số lần gọi LLM, token, thời gian, model thật.
 
 ### D21. Nhật ký sửa validator theo ca (Phần B)
-(Mỗi dòng: ngày, ca, bộ câu hỏi, sửa gì, lý do.)
+(Mỗi dòng: ngày, ca, bộ câu hỏi, sửa gì, lý do.) Phát hiện bằng chạy lại validator offline trên câu trả lời đã lưu.
+- 2026-10-19, L07 (`golden.json`) và N02 (`golden_tools`): tên văn bản bị bắt vượt qua cuối câu ("Bộ luật Hình sự. -
+  Người dưới 14") → dừng nhận diện tên khi gặp dấu kết câu.
+- 2026-10-19, L07 (`golden.json`): "khoản 2" bị coi là không có nguồn vì đoạn luật đánh số "2.[6] …" → dòng "N." hoặc
+  "N.[chú thích]" trong đoạn được trích tính là "khoản N".
+- 2026-10-19, T04, C05 (`golden_tools`, `golden.json`) và H10 (`golden_heldout`, đã xem): câu do code viết nhắc "Điều
+  46/47 Khoản 1" nhưng căn cứ của rule thiếu Khoản 1 → thêm "Khoản 1 Điều 46/47" vào căn cứ của tool (đúng điều khoản
+  quy định điều kiện hưởng), không đổi số tiền.
+- Diễn giải "đoạn được trích" = toàn bộ nội dung chunk có ít nhất một trích dẫn hợp lệ (không chỉ câu trích). Ví dụ F03:
+  "05 ngày" có trong NĐ 145 Điều 8 K1 điểm b được trích, chỉ số cũ (chỉ so câu trích) báo nhầm.
 
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,

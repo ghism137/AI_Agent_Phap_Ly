@@ -122,9 +122,9 @@ def parse_fact(spec: dict, raw: dict | None, user_texts: list[str]) -> Any:
     return value
 
 
-def _decline(tool: str, reason: str, message: str, bases: list[dict], facts: dict) -> dict:
+def _decline(tool: str, reason: str, message: str, bases: list[dict], facts: dict, display: dict | None = None) -> dict:
     return {"status": "tool_declined", "tool": tool, "reason": reason, "message": message,
-            "legal_bases": bases, "facts": _plain(facts)}
+            "legal_bases": bases, "facts": _plain(facts), "display": display or {}}
 
 
 def _plain(facts: dict) -> dict:
@@ -152,7 +152,8 @@ def check_declines(tool: str, facts: dict) -> dict | None:
     if tool == "dan_su.late_payment" and isinstance(rate, Decimal) and rate > MAX_ANNUAL_RATE:
         return _decline(tool, "rate_above_cap", f"Lãi suất thỏa thuận {percent(rate)}%/năm vượt mức trần "
                         f"{percent(MAX_ANNUAL_RATE)}%/năm; phần vượt quá không có hiệu lực, nên hệ thống không tính.",
-                        [civil("Điều 468", "Khoản 1"), civil("Điều 357", "Khoản 2")], facts)
+                        [civil("Điều 468", "Khoản 1"), civil("Điều 357", "Khoản 2")], facts,
+                        {"rate_percent": percent(rate), "cap_percent": percent(MAX_ANNUAL_RATE)})
     if tool == "dan_su.deposit" and facts.get("custom_agreement") is True:
         return _decline(tool, "custom_agreement", "Hai bên có thỏa thuận riêng về xử lý tiền cọc, nên kết quả theo thỏa "
                         "thuận đó; hệ thống không tính theo mức luật định.", [civil("Điều 328", "Khoản 2")], facts)
@@ -172,6 +173,8 @@ def _call(tool: str, facts: dict) -> dict:
     if "eligible" in inputs:
         output["result"]["eligible"] = None if output["result"]["eligible"] else False
         notes.append("Chưa xác định người lao động có đủ điều kiện hưởng hay không.")
+    if tool in ("lao_dong.severance", "lao_dong.job_loss"):  # the answer names Khoản 1 as the eligibility clause
+        extra_bases.append(labour("Điều 46" if tool.endswith("severance") else "Điều 47", "Khoản 1"))
     if tool == "lao_dong.severance":  # lawful vs unlawful termination changes entitlement (BLLĐ Điều 40 K1, 41 K2)
         extra_bases += [labour("Điều 40", "Khoản 1"), labour("Điều 41", "Khoản 2")]
     if tool == "dan_su.late_payment":

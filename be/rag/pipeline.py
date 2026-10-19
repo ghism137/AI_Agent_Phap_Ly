@@ -8,9 +8,11 @@ import sys
 from typing import Any
 
 from legal_tools.render import render_outcome
+from legal_tools.specs import TOOL_SPECS
 from legal_tools.runner import run_tool
+from validator.checks import validate_rag, validate_tool
 from rag.prompt import INSUFFICIENT, RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, build_prompt, render_answer
-from rag.reflection import clean_history, reflect_question, reflect_route, retrieve_with_reflection, rewrite_followup
+from rag.reflection import EVIDENCE_HEADER, clean_history, reflect_question, reflect_route, retrieve_with_reflection, rewrite_followup
 
 
 class RagPipeline:
@@ -27,9 +29,11 @@ class RagPipeline:
         outcome = run_tool(route["tool"], route["facts"], user_texts)
         answer = render_outcome(outcome)
         tool_call = outcome.get("tool_call") or {"name": outcome["tool"], "inputs": outcome.get("facts", {}),
-                                                 "output": None}
-        return {**base, "answer": answer, "citations": [], "status": outcome["status"], "tool_call": tool_call,
-                "missing": outcome.get("missing", []), "decline_reason": outcome.get("reason")}
+                                                 "output": None, "display": outcome.get("display", {}),
+                                                 "legal_bases": outcome.get("legal_bases", [])}
+        result = {**base, "answer": answer, "citations": [], "status": outcome["status"], "tool_call": tool_call,
+                  "missing": outcome.get("missing", []), "decline_reason": outcome.get("reason")}
+        return validate_tool(result, user_texts, TOOL_SPECS)
 
     def answer(self, question: str, history: list[dict[str, Any]] | None = None, **filters: Any) -> dict[str, Any]:
         rewrite = rewrite_followup(reflect_question(question), history, self.llm)
@@ -60,7 +64,8 @@ class RagPipeline:
         if not sources:
             return {**base, "answer": INSUFFICIENT, "citations": [], "status": "insufficient_context"}
         response = self.llm.generate(prompt, system_instruction=SYSTEM_INSTRUCTION, schema=RESPONSE_SCHEMA)
-        return {**base, **render_answer(response, sources)}
+        user_texts = [m["content"] for m in clean_history(history) if m["role"] == "user"] + [reflect_question(question)]
+        return validate_rag({**base, **render_answer(response, sources)}, sources, user_texts, EVIDENCE_HEADER)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,0 +1,105 @@
+"""Checks before an answer is sent (phase 3). Rule-based only; a failed check never rewrites the LLM's words.
+
+On failure the answer becomes "chưa đủ căn cứ" plus the valid citations (decision D20, option c).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+from rag.doc_names import all_names, normalize
+from validator.numbers import all_numbers, quantities
+
+DOC_TYPES = ("văn bản hợp nhất", "thông tư liên tịch", "bộ luật", "nghị định", "nghị quyết", "thông tư", "quyết định",
+             "luật")
+STOP = {"quy", "thì", "là", "có", "được", "về", "cho", "tại", "theo", "của", "và", "khi", "nếu", "phải", "không",
+        "này", "đó", "để", "với", "các", "những", "đã", "sẽ", "trong", "nêu"}
+REFERENCE = re.compile(r"\b(điều|khoản)\s+(\d+[a-zđ]?)\b", re.IGNORECASE)
+FAILED = "Chưa đủ căn cứ trong dữ liệu đã truy xuất để khẳng định câu trả lời này"
+
+
+def doc_mentions(text: str) -> list[str]:
+    """Document references that carry a number ('Bộ luật Lao động 2019', 'Nghị định 52/2026/NĐ-CP')."""
+    words, found, i = text.split(), [], 0
+    while i < len(words):
+        lowered = " ".join(w.lower() for w in words[i:i + 4])
+        kind = next((k for k in DOC_TYPES if lowered.startswith(k)), None)
+        if not kind:
+            i += 1
+            continue
+        start, j = i, i + len(kind.split())
+        while j < len(words) and j < start + 9 and words[j].lower().strip(".,;:()") not in STOP:
+            if words[j - 1].endswith((".", ";", ":", "?", "!")) or words[j] in ("-", "–"):
+                break  # a sentence ended: "Bộ luật Hình sự. - Người dưới 14" is not one name
+            if re.search(r"\d", words[j]):
+                found.append(" ".join(words[start:j + 1]).strip(".,;:()\"'"))
+                break
+            j += 1
+        i = j if j > i else i + 1
+    return found
+
+
+def _known(mention: str, corpus: str) -> bool:
+    name = re.sub(r"\bnam (\d{4})\b", r"\1", normalize(mention))  # "Bộ luật Lao động năm 2019" == "... 2019"
+    return any(name in normalize(n) for n in all_names()) or name in corpus or normalize(mention) in corpus
+
+
+def check(text: str, corpus_texts: list[str]) -> dict[str, Any]:
+    """Numbers, document names and Điều/Khoản numbers in `text` must be backed by the corpus."""
+    corpus = normalize(" ".join(corpus_texts))
+    problems = []
+    mentions = doc_mentions(text)
+    for mention in mentions:
+        if not _known(mention, corpus):
+            problems.append({"type": "doc_name", "value": mention})
+    for mention in mentions:  # their numbers (years, document numbers) were checked as names
+        text = text.replace(mention, " ")
+    for kind, number in REFERENCE.findall(text):
+        if f"{normalize(kind)} {number.lower()}" not in corpus:
+            problems.append({"type": "article" if normalize(kind) == "dieu" else "clause", "value": f"{kind} {number}"})
+    allowed = all_numbers(" ".join(corpus_texts))
+    for readings in quantities(text):
+        if not readings & allowed:
+            problems.append({"type": "number", "value": min(readings, key=len)})
+    return {"ok": not problems, "problems": problems}
+
+
+def describe(problems: list[dict]) -> str:
+    labels = {"number": "con số {} không có trong căn cứ", "doc_name": "tên văn bản \"{}\" không có trong danh mục dữ liệu",
+              "article": "{} không có trong đoạn luật được trích", "clause": "{} không có trong đoạn luật được trích"}
+    return "; ".join(labels[p["type"]].format(p["value"]) for p in problems)
+
+
+def validate_rag(result: dict, sources: dict[str, dict], user_texts: list[str], evidence_header: str) -> dict:
+    """Check an answered RAG result against its valid citations; option (c) on failure."""
+    if result.get("status") != "answered":
+        return result
+    explanation, _, evidence = result["answer"].partition(evidence_header)
+    corpus = list(user_texts)
+    for c in result["citations"]:
+        source = sources[c["chunk_id"]]
+        numbered = re.findall(r"(?m)^\s*(\d+)\.(?:\[\d+\])?\s", source["content"])  # "2." / "2.[6]" lines = Khoản 2
+        corpus += [source["content"], " ".join(f"khoản {n}" for n in numbered),
+                   str(source.get("doc_name") or "").replace("_", "/"), str(source.get("doc_title")),
+                   str(c.get("article") or ""), str(c.get("clause") or ""), str(c.get("point") or "")]
+    verdict = check(explanation, corpus)
+    verdict["warnings"] = [f"{c['chunk_id']}: status {sources[c['chunk_id']].get('status')}" for c in result["citations"]
+                           if sources[c["chunk_id"]].get("status") not in (None, "in_force")]
+    result = {**result, "validation": verdict}
+    if verdict["ok"]:
+        return result
+    return {**result, "status": "validation_failed", "pre_validation_answer": result["answer"],
+            "answer": f"{FAILED} ({describe(verdict['problems'])})." + evidence_header + evidence}
+
+
+def validate_tool(result: dict, user_texts: list[str], specs: dict) -> dict:
+    """Tool answers are written by code: everything shown must come from tool_call, the tool specs or the user."""
+    corpus = [json.dumps(result.get("tool_call"), ensure_ascii=False), json.dumps(specs, ensure_ascii=False), *user_texts]
+    verdict = {**check(result["answer"], corpus), "warnings": []}
+    result = {**result, "validation": verdict}
+    if verdict["ok"]:
+        return result
+    return {**result, "status": "validation_failed", "pre_validation_answer": result["answer"],
+            "answer": f"{FAILED} ({describe(verdict['problems'])})."}
