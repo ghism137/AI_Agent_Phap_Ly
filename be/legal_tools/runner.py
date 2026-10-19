@@ -172,6 +172,8 @@ def _call(tool: str, facts: dict) -> dict:
     if "eligible" in inputs:
         output["result"]["eligible"] = None if output["result"]["eligible"] else False
         notes.append("Chưa xác định người lao động có đủ điều kiện hưởng hay không.")
+    if tool == "lao_dong.severance":  # lawful vs unlawful termination changes entitlement (BLLĐ Điều 40 K1, 41 K2)
+        extra_bases += [labour("Điều 40", "Khoản 1"), labour("Điều 41", "Khoản 2")]
     if tool == "dan_su.late_payment":
         notes.append("Quy ước tính: một năm có 365 ngày (luật không quy định số ngày của năm).")
         if not facts.get("rate_agreed"):

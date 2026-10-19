@@ -150,7 +150,12 @@ class RunToolTests(unittest.TestCase):
         outcome = run_tool("lao_dong.severance", f, [q])
         result = outcome["tool_call"]["output"]["result"]
         self.assertEqual((result["amount"], result["eligible"]), ("30000000", None))
-        self.assertIn("Nếu bạn đủ điều kiện", render_outcome(outcome))
+        text = render_outcome(outcome)
+        self.assertIn("Nếu bạn đủ điều kiện", text)
+        self.assertIn("hợp pháp hay trái luật", text)
+        self.assertIn("Khoản 1 Điều 40", text)  # basis listed from the rule's law source, not written by the LLM
+        self.assertIn("Khoản 2 Điều 41", text)
+        self.assertEqual(result["amount"], "30000000")  # amount unchanged
 
 
 if __name__ == "__main__":

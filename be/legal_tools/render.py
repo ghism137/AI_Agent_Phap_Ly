@@ -64,7 +64,12 @@ def _result_lines(tool: str, inputs: dict, result: dict) -> tuple[list[str], dic
         return [f"Nếu bạn đủ điều kiện hưởng {label} theo {article} Bộ luật Lao động, số tiền là {d['amount']} đồng "
                 f"(thời gian tính trợ cấp {d['years']} năm {formula}; tiền lương bình quân {d['salary']} đồng).",
                 "Hệ thống chưa xác định bạn có đủ điều kiện hưởng hay không; điều kiện được nêu tại "
-                f"{article} Khoản 1 Bộ luật Lao động."], d
+                f"{article} Khoản 1 Bộ luật Lao động."] + ([
+                "Kết quả chỉ áp dụng nếu hợp đồng chấm dứt thuộc các trường hợp được hưởng, tùy việc chấm dứt hợp đồng là "
+                "hợp pháp hay trái luật: người lao động đơn phương chấm dứt trái pháp luật thì không được trợ cấp thôi việc "
+                "(Điều 40 Khoản 1); người sử dụng lao động đơn phương chấm dứt trái pháp luật mà người lao động không muốn "
+                "tiếp tục làm việc thì vẫn được trợ cấp thôi việc theo Điều 46, ngoài các khoản khác (Điều 41 Khoản 2)."]
+                if tool.endswith("severance") else []), d
     if tool == "dan_su.late_payment":
         d = {"interest": money(result["interest_amount"]), "total": money(result["total_amount"]),
              "rate": number(str(Decimal(result["annual_rate"]) * 100)), "days": number(inputs["overdue_days"])}
