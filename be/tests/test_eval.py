@@ -126,6 +126,8 @@ class EvalTests(unittest.TestCase):
         named = answered("Theo Bộ luật Lao động 2019, phải báo trước 45 ngày.")
         self.assertEqual((score(lookup, named)["numbers_grounded"], score(lookup, named)["numbers_grounded_v2"]),
                          (False, True))  # the year of an official name is not an invented number in v2
+        listed = answered("Cần: (1) báo trước; (2) đủ 45 ngày; (3) bằng văn bản.")
+        self.assertTrue(score(lookup, listed)["numbers_grounded_v2"])  # inline list markers are not quantities
 
     def test_strict_refusal_does_not_count_a_crash(self):
         case = {"category": "out_of_scope", "question": "q", "expect": {}}

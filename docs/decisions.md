@@ -258,6 +258,10 @@ Số liệu cũ giữ nguyên trong các file kết quả `p2final_heldout`, `p2
   quy định điều kiện hưởng), không đổi số tiền.
 - Diễn giải "đoạn được trích" = toàn bộ nội dung chunk có ít nhất một trích dẫn hợp lệ (không chỉ câu trích). Ví dụ F03:
   "05 ngày" có trong NĐ 145 Điều 8 K1 điểm b được trích, chỉ số cũ (chỉ so câu trích) báo nhầm.
+- 2026-10-19, L04 (`golden.json`, chạy thử có LLM): LLM viết hai ký tự "\" "n" thay cho xuống dòng trong câu trích
+  nhiều dòng, nên câu trích đúng chữ bị coi là không nguyên văn → kiểm tra nguyên văn (B1) đọc "\n" dạng chữ là xuống
+  dòng; mọi khác biệt khác vẫn bị loại. Có thể là một nguyên nhân lớn của `invalid_grounding` từ Pha 1.
+- 2026-10-19, F05 (`golden.json`): `numbers_grounded_v2` (chỉ số mới) bỏ qua ký hiệu liệt kê giữa dòng "(3)".
 
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,

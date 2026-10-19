@@ -115,8 +115,17 @@ def _evidence_problem(item: Any, sources: dict[str, dict]) -> str | None:
         return "empty"
     if item["chunk_id"] not in sources:
         return "unknown_chunk"
-    if item["quote"] not in sources[item["chunk_id"]]["content"]:
+    if _verbatim(item["quote"], sources[item["chunk_id"]]["content"]) is None:
         return "quote_not_verbatim"
+    return None
+
+
+def _verbatim(quote: str, content: str) -> str | None:
+    """The quote as it appears in the chunk, or None. A literal backslash-n (the model double-escaping a line break
+    in its JSON) is read as the line break it stands for; nothing else is changed."""
+    for candidate in (quote, quote.replace("\\n", "\n")):
+        if candidate in content:
+            return candidate
     return None
 
 
@@ -204,8 +213,9 @@ def render_answer(
             dropped.append({"evidence": item if isinstance(item, dict) else repr(item), "reason": reason})
             continue
 
-        chunk_id, quote = item["chunk_id"], item["quote"]
+        chunk_id = item["chunk_id"]
         source = sources[chunk_id]
+        quote = _verbatim(item["quote"], source["content"])
         citation = {
             key: source[key]
             for key in (

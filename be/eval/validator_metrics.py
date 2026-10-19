@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from eval.run_eval import EVIDENCE_HEADER, numbers
 from rag.doc_names import all_names
@@ -19,7 +20,7 @@ TOOL_CATEGORIES = ("calculation", "missing_facts", "declined")
 
 def ungrounded_v2(case: dict, result: dict, answer: str | None = None) -> list[str]:
     explanation = (result.get("answer") if answer is None else answer) or ""
-    explanation = explanation.split(EVIDENCE_HEADER)[0]
+    explanation = re.sub(r"\(\d{1,2}\)", " ", explanation.split(EVIDENCE_HEADER)[0])  # inline list markers "(3)"
     allowed = [case["question"], *(m["content"] for m in case.get("history", [])), *all_names()]
     for c in result.get("citations", []):
         allowed += [str(c.get(k) or "") for k in ("quote", "doc_name", "doc_title", "article", "clause", "point")]

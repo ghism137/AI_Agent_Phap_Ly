@@ -136,6 +136,18 @@ class RagTests(unittest.TestCase):
         self.assertEqual([d["reason"] for d in result["dropped_evidence"]], ["quote_not_verbatim", "unknown_chunk"])
         self.assertNotIn("câu bị sửa", result["answer"])
 
+    def test_literal_backslash_n_in_a_quote_is_read_as_a_line_break(self):
+        # Seen on L04 (2026-10-19): the model wrote the two characters "\" "n" between two lines of the article.
+        _, sources = build_prompt("question", [chunk(1)])
+        escaped = "Nội dung căn cứ thử nghiệm 1.\\nĐiều kiện áp dụng."
+        result = render_answer({"sufficient": True, "answer": "Trả lời.",
+                                "evidence": [{"chunk_id": "c1", "quote": escaped}]}, sources)
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual(result["citations"][0]["quote"], "Nội dung căn cứ thử nghiệm 1.\nĐiều kiện áp dụng.")
+        altered = render_answer({"sufficient": True, "answer": "Trả lời.",
+                                 "evidence": [{"chunk_id": "c1", "quote": "Nội dung căn cứ thử nghiệm 2.\\nĐiều"}]}, sources)
+        self.assertEqual(altered["status"], "invalid_grounding")
+
     def test_missing_clause_is_not_invented_and_source_url_is_preserved(self):
         item = chunk()
         item["metadata"]["clause"] = None
