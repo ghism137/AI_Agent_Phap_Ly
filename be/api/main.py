@@ -69,7 +69,7 @@ def to_sources(citations: list[dict[str, Any]]) -> list[dict[str, str]]:
     """Map pipeline citations (validated verbatim quotes) to the FE source shape."""
     return [
         {
-            "doc_title": c["doc_name"],
+            "doc_title": c.get("doc_title") or c["doc_name"],
             "article": c["article"],
             "clause": " ".join(str(c[k]) for k in ("clause", "point") if c.get(k)),
             "text": c["quote"],

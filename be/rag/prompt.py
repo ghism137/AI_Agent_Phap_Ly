@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from rag.doc_names import display_name
 from rag.system_instruction import SYSTEM_INSTRUCTION  # re-exported: callers import it from here
 
 INSUFFICIENT = "Không tìm thấy đủ thông tin trong dữ liệu để trả lời câu hỏi này."
@@ -95,7 +96,8 @@ def build_prompt(query: str, top_5: list[dict[str, Any]]) -> tuple[str, dict[str
         if chunk_id in sources:
             raise ValueError("Duplicate chunk_id in reranked context.")
         sources[chunk_id] = {
-            "chunk_id": chunk_id, "content": content, "doc_name": doc_name,
+            # doc_title: official short name (D8) shown to the LLM and the user; doc_name stays the metadata value
+            "chunk_id": chunk_id, "content": content, "doc_name": doc_name, "doc_title": display_name(doc_name),
             "article": article, "clause": metadata.get("clause"),
             "point": metadata.get("point"), "source": source,
             "status": metadata.get("status"), "effective_date": metadata.get("effective_date"),
@@ -222,6 +224,7 @@ def render_answer(
             for key in (
                 "chunk_id",
                 "doc_name",
+                "doc_title",
                 "article",
                 "clause",
                 "point",
@@ -235,7 +238,7 @@ def render_answer(
         locator = " — ".join(
             str(source[key])
             for key in (
-                "doc_name",
+                "doc_title",
                 "article",
                 "clause",
                 "point",
