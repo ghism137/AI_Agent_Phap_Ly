@@ -192,6 +192,40 @@ Cách chạy và vận hành: `docs/run.md`.
 > khác ngày chỉ có giá trị tham khảo. Ngoài ra, LLM cho kết quả không hoàn toàn ổn định dù nhiệt độ bằng 0, nên chênh
 > lệch một vài câu giữa hai lần chạy không đủ để kết luận.
 
+## 2026-10-19 — Pha 2b (gói gọn để nộp đồ án)
+
+> Các kết luận pháp lý dưới đây do **một trợ lý AI đối chiếu sơ bộ với nguồn thứ cấp, không phải luật sư**;
+> **chưa có chuyên gia pháp lý xác nhận**. Phạm vi Pha 2b được cắt vì hạn nộp đồ án; không đổi rule nên không cần
+> bộ held-out mới cho 2b. Chi tiết và trích nguyên văn: `docs/phase2b_backlog.md`; việc hoãn: `docs/future_work.md`.
+
+### D18. Quyết định Pha 2b (không viết hay sửa rule)
+- B1: công thức ca đêm M + 0,3 + 0,2 × D và bảng 2,0 / 2,1 / 2,7 / 3,9 đã được đối chiếu và khớp nguồn. Chưa viết
+  rule; tool tiếp tục chặn ca đêm. Câu hỏi "có tăng ca ban ngày trước đó không" (chỉ ngày thường): future work.
+- B2: công thức (ngày phép + ngày thâm niên) / 12 × số tháng (6 tháng, thâm niên 5 năm = 6,5 ngày) đã được đối chiếu
+  và khớp. Không thấy quy tắc làm tròn trong đoạn đã trích: khi viết rule sẽ để nguyên số thập phân. Chưa viết rule.
+- B3: phần (b) hợp lý (1.479.452,05 đ tính đúng); phần (a) không làm. Cả B3 vào future work; tool tiếp tục chặn vay
+  có lãi. Xử lý "trừ trường hợp có thỏa thuận khác" như đặt cọc: future work.
+- B4: không bổ sung văn bản, không điền tỷ lệ từ trí nhớ; giữ "chưa có bảng tỷ lệ đã duyệt".
+- B5: bảng ánh xạ 13 khoản Điều 34 đúng, kèm ngoại lệ Điều 40, 41, 46 K2 (backlog). "Đủ điều kiện hưởng lương hưu":
+  để "chưa xác định", không hỏi người dùng kết luận pháp lý, không để LLM quyết.
+- B6: giữ hằng số 20%/năm (BLDS Điều 468 K1); mức này có thể được điều chỉnh theo luật, đây là giả định theo văn bản
+  trong dữ liệu. Không làm bảng cấu hình có ngày hiệu lực.
+- B7: chỉ hỏi MỘT con số bình quân như hiện nay; nhập 6 tháng để code tự tính là future work.
+- B8: duyệt (sơ bộ) ba dòng của `be/config/official_doc_names.json`; chủ dự án đối chiếu với bảng tiêu đề `.docx`.
+  Module `be/rag/doc_names.py` sẽ được Validator dùng ở Pha 3 để kiểm tra tên văn bản; Pha 2b **không** dựng validator.
+
+### D19. Sửa đáp án bộ held-out ngày 2026-10-19 (không sửa `question`, không đổi cách chấm)
+Số liệu cũ giữ nguyên trong các file kết quả `p2final_heldout`, `p2perf_heldout`.
+- H12: basis trước "Thiếu số tháng làm việc trong năm (BLLĐ Điều 113 K2)" → sau: BLLĐ Điều 113 K1, đáp án hợp lý 12 ngày;
+  thêm `needs_review`. Lý do: Điều 113 K2 chỉ áp dụng khi chưa đủ 12 tháng. `expect` (hỏi lại `worked_months`) giữ nguyên.
+- H20: basis trước "NĐ 145 Điều 66 K1: chưa đủ 12 tháng và có thâm niên → chưa hỗ trợ" → sau: chưa hỗ trợ vì cách tính
+  khi có nghỉ không lương và thâm niên dài chưa được xác nhận (NĐ 145 Điều 65, 66); thêm `needs_review`. `expect` giữ.
+- H19: thêm `review_note` ("Chủ nhật" không chắc là ngày nghỉ hằng tuần). `expect` giữ.
+- H11: không sửa. `ask_back_correct` chỉ kiểm **tập con** (`set(expect.missing) <= set(missing)`), nên các trường tool
+  hỏi thêm (`debt_type`, `rate_agreed`) không làm sai điểm. H11 là nghĩa vụ trả tiền chậm (Điều 357), không phải vay.
+- H03: giữ nguyên (không thêm Điều 360).
+- Nhóm `needs_review` nay gồm H03, H07, H09, H10, H12, H17, H20 (7 câu); nhóm chính 13 câu.
+
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
 nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:
