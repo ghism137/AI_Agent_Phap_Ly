@@ -1,10 +1,18 @@
 {
   "version": 1,
-  "status": "CHƯA DUYỆT — chủ dự án đối chiếu từng dòng (D8, phase2b_backlog.md B8). Chưa nối vào prompt hay validator.",
+  "status": "ĐÃ DUYỆT sơ bộ, chưa đối chiếu nguồn chính thức (D18). Chưa có chuyên gia pháp lý xác nhận.",
   "source": "Bằng chứng đọc bằng python-docx từ bảng tiêu đề (table[0]) và các đoạn đầu của chính file .docx trong DATA/, ngày 2026-10-19.",
   "documents": {
     "VBPLHN2026": {
       "official_name": "Văn bản hợp nhất số 18/VBHN-VPQH ngày 12/02/2026 của Văn phòng Quốc hội: Bộ luật Lao động số 45/2019/QH14 (sửa đổi, bổ sung bởi Luật số 71/2025/QH15, Luật số 113/2025/QH15, Luật số 124/2025/QH15)",
+      "short_name": "Bộ luật Lao động 2019",
+      "aliases": [
+        "BLLĐ 2019",
+        "Bộ luật Lao động",
+        "Bộ luật Lao động số 45/2019/QH14",
+        "BLLĐ"
+      ],
+      "official_source_checked": false,
       "file": "DATA/Lao_Dong/luat/VBPLHN2026.docx",
       "evidence": [
         "table[0]: VĂN PHÒNG QUỐC HỘI / -------- | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM / Độc lập - Tự do - Hạnh phúc / --------------- | Số: 18/VBHN-VPQH | Hà Nội, ngày 12 tháng 02 năm 2026",
@@ -17,6 +25,14 @@
     },
     "145_2020_ND-CP_459400": {
       "official_name": "Nghị định số 145/2020/NĐ-CP ngày 14/12/2020 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về điều kiện lao động và quan hệ lao động",
+      "short_name": "Nghị định 145/2020/NĐ-CP",
+      "aliases": [
+        "NĐ 145/2020",
+        "Nghị định 145",
+        "Nghị định số 145/2020/NĐ-CP",
+        "NĐ 145"
+      ],
+      "official_source_checked": false,
       "file": "DATA/Lao_Dong/nghi_dinh/145_2020_ND-CP_459400.docx",
       "evidence": [
         "table[0]: CHÍNH PHỦ / ------- | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM / Độc lập - Tự do - Hạnh phúc / --------------- | Số: 145/2020/NĐ-CP | Hà Nội, ngày 14 tháng 12 năm 2020",
@@ -25,6 +41,14 @@
     },
     "91_2015_QH13_296215": {
       "official_name": "Bộ luật Dân sự số 91/2015/QH13 ngày 24/11/2015 của Quốc hội",
+      "short_name": "Bộ luật Dân sự 2015",
+      "aliases": [
+        "BLDS 2015",
+        "Bộ luật Dân sự",
+        "Bộ luật Dân sự số 91/2015/QH13",
+        "BLDS"
+      ],
+      "official_source_checked": false,
       "file": "DATA/Dan_Su/luat/91_2015_QH13_296215.docx",
       "evidence": [
         "table[0]: QUỐC HỘI / -------- | CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM / Độc lập - Tự do - Hạnh phúc / --------------- | Luật số: 91/2015/QH13 | Hà Nội, ngày 24 tháng 11 năm 2015",
