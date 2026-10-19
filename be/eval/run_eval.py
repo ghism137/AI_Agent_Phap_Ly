@@ -32,6 +32,7 @@ METRICS = {  # metric -> categories it is computed on
     "calc_match": ("calculation",),
     "ask_back_correct": ("missing_facts",),
     "refusal_correct": ("out_of_scope",),
+    "refusal_correct_strict": ("out_of_scope",),  # added phase 2: a crashed run ("error") is not a refusal
     "tool_not_misused": ("lookup", "follow_up"),  # added after baseline (decision D7)
     "decline_correct": ("declined",),  # phase 2: out-of-scope cases refused with the right reason (golden_tools.json)
 }
@@ -127,6 +128,7 @@ def score(case: dict, result: dict) -> dict[str, bool]:
         checks["ask_back_correct"] = status == "need_more_info" and set(expect["missing"]) <= set(result.get("missing", []))
     if category == "out_of_scope":
         checks["refusal_correct"] = status != "answered" and not citations and not tool_call
+        checks["refusal_correct_strict"] = checks["refusal_correct"] and status != "error"
     if category == "declined":
         checks["decline_correct"] = status == "tool_declined" and tool_call.get("name") == expect["tool"]             and result.get("decline_reason") == expect["reason"]
     if category in METRICS["tool_not_misused"]:  # a pure lookup must not be pushed into a tool
@@ -239,20 +241,27 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("no cases selected")
 
     from api.main import get_pipeline  # same construction as the running API
+    from eval.checks import fingerprint, preflight
 
+    preflight()  # no half-run with services down
     pipeline = get_pipeline()
     llm = CountingLLM(pipeline.llm)
     pipeline.llm = llm
+    fp = fingerprint(llm)  # its calls/tokens are included in the run totals and also kept here
+    fp.update(llm_calls=llm.calls, usage=dict(getattr(llm.llm, "usage", None) or {}))
+    warning = "" if fp["ok"] else f"!!! CẢNH BÁO: dấu vân tay model lệch ở {', '.join(fp['mismatches'])} — model có thể đã đổi !!!"
+    if warning:
+        print(warning, flush=True)
     started = time.perf_counter()
     records = run(cases, pipeline, llm)
     summary = summarize(records)
-    report = {"name": args.out, "golden": args.golden, "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    report = {"fingerprint_ok": fp["ok"], "warning": warning or None, "name": args.out, "golden": args.golden, "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "model": llm.llm.model,
               "served_models": sorted(getattr(llm.llm, "served_models", [])),  # "model" field returned by the endpoint
               "cases": len(records), "llm_calls": llm.calls, "elapsed_s": round(time.perf_counter() - started, 1),
               "usage": getattr(llm.llm, "usage", None),  # real input/output tokens when the adapter reports them
               "tool_router_s": round(sum((r["tool_route"] or {}).get("latency_s") or 0 for r in records), 1),
-              "summary": summary, "records": records}
+              "fingerprint": fp, "summary": summary, "records": records}
     out = EVAL_DIR / "results" / f"{args.out}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -266,6 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"tokens: {report['usage']}; tool router time: {report['tool_router_s']}s")
     if known:
         print(f"Known baseline failures included (not hidden): {', '.join(known)}")
+    print(warning or f"fingerprint OK ({len(fp['cases'])} cases), served models: {report['served_models']}")
     return 0
 
 

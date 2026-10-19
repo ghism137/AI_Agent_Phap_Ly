@@ -172,6 +172,26 @@ Cách chạy và vận hành: `docs/run.md`.
 - Từ nay: adapter ghi trường `model` của mọi phản hồi (`served_models` trong file kết quả) và dừng cả lượt eval
   (`ModelMismatchError`, không retry, không fallback) nếu khác `MODEL`. Giới hạn: chỉ bắt được khi dịch vụ báo đúng.
 
+### D17. Đồ án học tập: giữ endpoint trung gian, ghi rõ model của từng số liệu (2026-10-19)
+- Đây là đồ án môn học: không có người dùng thật, không có dữ liệu người dùng thật, không có ngân sách trả phí.
+  Dùng endpoint trung gian hiện tại (host `gpt.teamsoclo.site`, model cấu hình `gpt-5.6-sol`) đến hết đồ án.
+- Model thật phía sau có thể thay đổi (D16), nên mọi file kết quả eval ghi `model` (cấu hình), `served_models`
+  (trường `model` trong phản hồi) và `fingerprint` (dấu vân tay), để báo cáo đồ án nêu được từng số liệu do model
+  nào tạo ra. `ModelMismatchError` giữ nguyên.
+- Dấu vân tay: `be/eval/fingerprint.json`, 6 câu rõ ràng có đáp án cố định (chọn tool, dữ kiện đã chuẩn hóa,
+  trạng thái), chạy trước mỗi lượt eval. Lệch thì cảnh báo to ở đầu báo cáo và trong file kết quả, không chặn.
+- Eval dừng trước khi chạy nếu thiếu Qdrant, collection rỗng, `.env` sai hoặc LLM không gọi được.
+- Chỉ số mới `refusal_correct_strict`: như `refusal_correct` nhưng trạng thái `error` không tính là từ chối đúng.
+
+**Hạn chế (dùng cho báo cáo đồ án):**
+> Hệ thống dùng một dịch vụ trung gian tương thích OpenAI (không phải API chính thức của nhà phát triển model) vì đồ án
+> không có ngân sách. Tên model được yêu cầu là `gpt-5.6-sol`, nhưng dịch vụ có thể định tuyến sang model khác mà không
+> báo trước; trong quá trình làm, một thông báo lỗi từng nhắc tới `gpt-5.6-luna`. Trường `model` trong phản hồi chỉ là
+> thông tin do dịch vụ tự khai, không chứng minh được model thật. Vì vậy mỗi kết quả đánh giá đều ghi kèm tên model
+> cấu hình, tên model do dịch vụ trả về và kết quả một bộ câu "dấu vân tay" cố định; các so sánh giữa những lần chạy
+> khác ngày chỉ có giá trị tham khảo. Ngoài ra, LLM cho kết quả không hoàn toàn ổn định dù nhiệt độ bằng 0, nên chênh
+> lệch một vài câu giữa hai lần chạy không đủ để kết luận.
+
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
 nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:

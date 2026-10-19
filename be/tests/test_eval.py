@@ -108,6 +108,11 @@ class EvalTests(unittest.TestCase):
         self.assertEqual([wrongly_blocked(r, 0.9) for r in rows], [True, False, False])
         self.assertEqual([blocked(r, 0.9) for r in rows], [True, True, False])
 
+    def test_strict_refusal_does_not_count_a_crash(self):
+        case = {"category": "out_of_scope", "question": "q", "expect": {}}
+        self.assertEqual(score(case, {"status": "error"}), {"refusal_correct": True, "refusal_correct_strict": False})
+        self.assertTrue(score(case, {"status": "insufficient_context"})["refusal_correct_strict"])
+
     def test_decline_needs_the_right_tool_and_reason(self):
         case = {"category": "declined", "question": "q", "expect": {"tool": "lao_dong.overtime", "reason": "night_overtime"}}
         ok = {"status": "tool_declined", "tool_call": {"name": "lao_dong.overtime"}, "decline_reason": "night_overtime"}

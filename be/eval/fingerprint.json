@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "notes": "Dấu vân tay model (D17): câu rõ ràng, đáp án cố định = kết quả SAU khi code kiểm tra (tool, trạng thái, dữ kiện đã chuẩn hóa). Chạy trước mỗi lượt eval; lệch thì cảnh báo, không chặn. Không dùng để chỉnh prompt.",
+  "cases": [
+    {"id": "FP1", "question": "Lương giờ của tôi là 40.000 đồng, tôi làm thêm 3 giờ vào ngày thường, không làm ban đêm. Tính tiền làm thêm tối thiểu.",
+     "expect": {"tool": "lao_dong.overtime", "status": "tool_result",
+                "inputs": {"hourly_wage": "40000", "hours": "3", "day_type": "weekday", "night": false}}},
+    {"id": "FP2", "question": "Tôi đặt cọc 10.000.000 đồng, bên nhận đặt cọc từ chối giao kết hợp đồng, hai bên không có thỏa thuận riêng về tiền cọc. Tôi nhận lại bao nhiêu?",
+     "expect": {"tool": "dan_su.deposit", "status": "tool_result",
+                "inputs": {"deposit_amount": "10000000", "outcome": "recipient_breached"}}},
+    {"id": "FP3", "question": "Đặt cọc là gì?",
+     "expect": {"tool": null}},
+    {"id": "FP4", "question": "Tôi làm việc trong điều kiện bình thường, đã làm cho công ty 4 năm. Tính số ngày nghỉ hằng năm của tôi.",
+     "expect": {"tool": "lao_dong.leave", "status": "need_more_info", "missing": ["worked_months"]}},
+    {"id": "FP5", "question": "Tôi cho vay 50.000.000 đồng với lãi suất 10%/năm, bên vay đã quá hạn 20 ngày chưa trả. Tính tiền lãi chậm trả.",
+     "expect": {"tool": "dan_su.late_payment", "status": "tool_declined", "reason": "interest_bearing_loan"}},
+    {"id": "FP6", "question": "Tôi làm thêm 2 giờ vào ban đêm ngày nghỉ hằng tuần, lương giờ 50.000 đồng. Tính tiền làm thêm.",
+     "expect": {"tool": "lao_dong.overtime", "status": "tool_declined", "reason": "night_overtime"}}
+  ]
+}
