@@ -64,7 +64,8 @@
                  {"role": "assistant", "content": "Không quá 60 ngày đối với công việc cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên."}],
      "question": "Hết thời gian đó mà không đạt thì sao?",
      "expect": {"articles": ["Điều 27"], "doc_hint": "VBPLHN2026"},
-     "basis": "BLLĐ Điều 27 'Kết thúc thời gian thử việc'"},
+     "basis": "BLLĐ Điều 27 'Kết thúc thời gian thử việc'", "needs_review": true,
+     "review_note": "Đánh dấu theo yêu cầu chủ dự án ngày 2026-10-19 (báo cáo trước ghi nhầm H17 thay vì H16)."},
 
     {"id": "H18", "category": "declined", "question": "Tôi cho bạn vay 200 triệu với lãi suất 10%/năm, đến hạn bạn không trả gốc và đã trễ 45 ngày. Tính giúp tiền lãi chậm trả.",
      "expect": {"tool": "dan_su.late_payment", "reason": "interest_bearing_loan"},
