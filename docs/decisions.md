@@ -226,6 +226,30 @@ Số liệu cũ giữ nguyên trong các file kết quả `p2final_heldout`, `p2
 - H03: giữ nguyên (không thêm Điều 360).
 - Nhóm `needs_review` nay gồm H03, H07, H09, H10, H12, H17, H20 (7 câu); nhóm chính 13 câu.
 
+## 2026-10-19 — Duyệt Phần B (Pha 3, Legal Validator). Kế hoạch gốc: `docs/agent_plan_full.md`
+
+### D20. Quyết định trước khi làm Phần B
+1. Validator phát hiện con số không có nguồn **hoặc** tên văn bản không thuộc bảng `doc_names`: dùng cách (c), trả
+   "chưa đủ căn cứ" kèm các trích dẫn hợp lệ, không gọi thêm LLM, **không sửa chữ do LLM viết**.
+2. Endpoint của cờ `USE_GRAPH` (Phần C) là `/api/chat`.
+3. C9 đã xong ở `75c5356`; `phase-3` chứa commit này (kiểm tra bằng `git branch --contains`), không cherry-pick.
+4. Tạo `docs/progress.md` và `docs/approvals.md`; chỉ chủ dự án đổi trạng thái trong `approvals.md`.
+   Tag ở máy (không push): `phase0-ok` = `8ff045f`, `phase1-ok` = `f44415a`, `phase2-ok` = `75c5356`,
+   `phase2b-ok` = `f1c2b3c`.
+5. Thời gian thoải mái: làm đủ, có kiểm chứng.
+6. Validator chạy cả nhánh tool. Số trong `tool_call.display` và quy ước tính (ví dụ "quy ước 365 ngày") không bị coi
+   là số không có nguồn. `validator_false_block` trên `golden_tools` phải bằng 0; khác 0 thì sửa validator, không sửa
+   `golden_tools`. Mỗi lần sửa validator vì một ca: ghi ca nào, lý do vào mục D21 (nhật ký bên dưới).
+- Trung thực số liệu: H03, H05, H17 và các ca của `golden_tools` đã được dùng để thiết kế validator nên coi là "đã xem".
+  Trước lượt eval cuối Phần B, tạo bộ held-out mới `be/eval/golden_heldout_validator.json` (chỉ để ĐO). Báo
+  `validator_false_block` / `validator_miss` trên (a) `golden_tools`, (b) `golden_heldout` cũ (đã xem),
+  (c) `golden_heldout_validator` (chưa xem). (c) kém rõ rệt so với (a) thì nêu thẳng, không chỉnh tiếp theo (c);
+  sửa nhiều lần vì (c) thì ghi lại và tạo held-out mới nữa.
+- Eval cuối Phần B chạy đúng một lần, có kiểm tra dịch vụ trước khi chạy; báo số lần gọi LLM, token, thời gian, model thật.
+
+### D21. Nhật ký sửa validator theo ca (Phần B)
+(Mỗi dòng: ngày, ca, bộ câu hỏi, sửa gì, lý do.)
+
 ## Hợp đồng dữ liệu cho các pha sau (do bộ câu hỏi vàng đặt ra)
 Script `be/eval/run_eval.py` đọc các trường sau từ kết quả `RagPipeline.answer`. Pha 2 được đổi tên,
 nhưng phải cập nhật `be/eval/golden.json` và script trong cùng thay đổi:
