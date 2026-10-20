@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import Markdown from 'react-markdown'
-import { Copy, Check, RotateCcw, AlertCircle, Scale, User } from 'lucide-react'
+import { Copy, Check, RotateCcw, AlertCircle, Scale } from 'lucide-react'
 import { SourceList } from './SourceList'
 import { AgentPanel } from './AgentPanel'
 
@@ -49,6 +49,11 @@ export function MessageBubble({ message, onRetry, isLastAiMessage = false, onSub
                 <div className="text-xs text-rose-600/90 dark:text-rose-400/90 mt-1 leading-relaxed">
                   {message.error.message || message.content || 'Đã xảy ra sự cố khi kết nối đến bộ máy AI.'}
                 </div>
+                {message.error.status === 502 && (
+                  <div className="text-xs mt-1">
+                    Model trả lời có thể đã hết token hoặc đang lỗi: chọn model khác ở cạnh ô chat rồi bấm thử lại.
+                  </div>
+                )}
                 {onRetry && (
                   <button
                     type="button"

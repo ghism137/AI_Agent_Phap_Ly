@@ -17,6 +17,7 @@ export function AgentPanel({ agent, isLast, onSubmitFacts }) {
       )}
       {showForm && <MissingForm fields={agent.missingFields} onSubmit={onSubmitFacts} />}
       {agent.steps?.length > 0 && <StepList steps={agent.steps} />}
+      {agent.model && <span className="agent-model">Model trả lời: {agent.model}</span>}
     </div>
   )
 }

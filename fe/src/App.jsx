@@ -27,6 +27,13 @@ export default function App() {
 
   const [isLoading, setIsLoading] = useState(false)
   const [progress, setProgress] = useState([]) // các bước agent đang/đã chạy (SSE)
+  const [model, setModel] = useState(() => {
+    try { return localStorage.getItem('legal-ai-model') === 'groq' ? 'groq' : 'sol' } catch { return 'sol' }
+  })
+  const changeModel = useCallback((value) => {
+    setModel(value)
+    try { localStorage.setItem('legal-ai-model', value) } catch { /* trình duyệt chặn lưu: chỉ nhớ trong phiên */ }
+  }, [])
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
   const [isIndexInfoOpen, setIsIndexInfoOpen] = useState(false)
@@ -118,6 +125,7 @@ export default function App() {
 
         const res = await sendChatMessage(trimmedText, history, {
           threadId: convId, // trả lời câu hỏi lại → agent chạy tiếp đúng chỗ đã dừng
+          model,
           onStep: (step) => setProgress((prev) => [...prev, step])
         })
 
@@ -139,6 +147,7 @@ export default function App() {
       }
     },
     [
+      model,
       activeId,
       conversations,
       isLoading,
@@ -201,6 +210,8 @@ export default function App() {
         onRetryLastMessage={handleRetryLastMessage}
         isLoading={isLoading}
         progress={progress}
+        model={model}
+        onModelChange={changeModel}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         isSidebarOpen={isSidebarOpen}
         theme={theme}

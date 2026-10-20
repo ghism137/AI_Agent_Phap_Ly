@@ -164,7 +164,7 @@ class AgentTests(unittest.TestCase):
             with patch("api.main.get_pipeline", return_value=runner):
                 out = chat(ChatRequest(message="Điều kiện là gì?", thread_id="conv-1"))
             self.assertEqual(set(out), {"answer", "sources", "status", "steps", "thread_id", "waiting_for_user",
-                                        "tool", "missing_fields", "decline_reason"})
+                                        "tool", "missing_fields", "decline_reason", "model"})
             self.assertEqual(out["status"], "answered")
         self.assertEqual(out["thread_id"], "conv-1")  # the graph runner keeps the conversation id
         self.assertTrue(out["steps"])
@@ -204,6 +204,19 @@ class AgentTests(unittest.TestCase):
         with patch("api.main.get_pipeline", return_value=broken):
             got = events(TestClient(app).post("/api/chat/stream", json=body).text)
         self.assertEqual(got, [("error", {"status": 502, "message": "LLM down"})])
+
+    def test_model_choice_uses_the_fallback_only_when_asked(self):
+        from fastapi.testclient import TestClient
+        from api.main import ChatRequest, app, chat
+        main, fallback = FakeLLM(rag=[RAG]), FakeLLM(rag=[RAG])
+        main.model, fallback.model = "gpt-5.6-sol", "openai/gpt-oss-20b"
+        runner = AgentRunner(pipeline(main))
+        with patch("api.main.get_pipeline", return_value=runner), patch.dict("api.main._state", {"groq": fallback}):
+            used = [chat(ChatRequest(message="Điều kiện là gì?", model=m))["model"] for m in ("groq", "sol")]
+            self.assertEqual(used, ["openai/gpt-oss-20b", "gpt-5.6-sol"])
+            self.assertTrue(fallback.calls and main.calls)  # each answer came from the model that was picked
+            self.assertIs(runner.llm, main)
+            self.assertEqual(TestClient(app).post("/api/chat", json={"message": "x", "model": "gpt-4"}).status_code, 422)
 
     def test_multistep_eval_resumes_with_the_graph_and_with_history(self):
         import json

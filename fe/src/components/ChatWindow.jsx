@@ -45,6 +45,8 @@ export function ChatWindow({
   onRetryLastMessage,
   isLoading,
   progress = [],
+  model,
+  onModelChange,
   onToggleSidebar,
   isSidebarOpen,
   theme,
@@ -187,8 +189,7 @@ export function ChatWindow({
 
       {/* Ô nhập câu hỏi dưới cùng */}
       <footer className="chat-footer-wrapper">
-        <p className="demo-warning">Bản thử nghiệm phục vụ đồ án: đừng nhập thông tin cá nhân (họ tên, CCCD, địa chỉ, số điện thoại).</p>
-        <Composer onSend={onSendMessage} isLoading={isLoading} />
+        <Composer onSend={onSendMessage} isLoading={isLoading} model={model} onModelChange={onModelChange} />
       </footer>
     </main>
   )

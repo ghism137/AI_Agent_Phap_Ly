@@ -9,7 +9,7 @@ import os
 import queue
 import threading
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,6 +40,7 @@ class ChatRequest(BaseModel):
     message: str
     history: list[dict[str, Any]] = []  # sanitised by rag.reflection.clean_history; never logged
     thread_id: str | None = None  # conversation id; with the graph (default) an answer to an ask-back resumes this thread
+    model: Literal["sol", "groq"] = "sol"  # main model, or Groq gpt-oss as the owner's fallback (picked in the UI)
 
 
 def _error(status: int, message: str) -> HTTPException:
@@ -94,7 +95,8 @@ def to_response(result: dict[str, Any]) -> dict[str, Any]:
     return {"answer": result["answer"], "sources": to_sources(result.get("citations", [])),
             "status": result.get("status"), "steps": result.get("steps", []), "thread_id": result.get("thread_id"),
             "waiting_for_user": result.get("waiting_for_user", False), "tool": _tool_view(result.get("tool_call")),
-            "missing_fields": _missing_fields(result), "decline_reason": result.get("decline_reason")}
+            "missing_fields": _missing_fields(result), "decline_reason": result.get("decline_reason"),
+            "model": result.get("model")}
 
 
 def _tool_view(call: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -180,9 +182,22 @@ def _status_for(exc: Exception) -> tuple[int, str]:
     return 503, "Dịch vụ truy hồi chưa sẵn sàng (kiểm tra Qdrant và model)."
 
 
+def _use_model(runner: Any, name: str) -> str:
+    """Point the pipeline at the chosen LLM (under _lock: one chat at a time). Never switches on its own: a failing
+    main model is reported to the user, who may pick the fallback."""
+    if not hasattr(runner, "main_llm"):
+        runner.main_llm = runner.llm
+    if name == "groq" and "groq" not in _state:
+        from llm.groq import GroqClient
+        _state["groq"] = GroqClient()  # ValueError (-> 400) when GROQ_API_KEY is missing
+    runner.llm = _state["groq"] if name == "groq" else runner.main_llm
+    return str(getattr(runner.llm, "model", name))
+
+
 def _run(runner: Any, req: ChatRequest) -> dict[str, Any]:
+    model = _use_model(runner, req.model)
     extra = {"thread_id": req.thread_id} if "thread_id" in inspect.signature(runner.answer).parameters else {}
-    return runner.answer(req.message, history=req.history, **extra)
+    return {**runner.answer(req.message, history=req.history, **extra), "model": model}
 
 
 @app.post("/api/chat")
@@ -207,9 +222,9 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
             with _lock:
                 runner = get_pipeline()
                 if hasattr(runner, "stream"):
-                    extra = {"thread_id": req.thread_id}
-                    for kind, data in runner.stream(req.message, history=req.history, **extra):
-                        events.put((kind, to_response(data) if kind == "done" else data))
+                    model = _use_model(runner, req.model)
+                    for kind, data in runner.stream(req.message, history=req.history, thread_id=req.thread_id):
+                        events.put((kind, to_response({**data, "model": model}) if kind == "done" else data))
                 else:  # USE_GRAPH=0: the single-step pipeline has no steps to stream
                     events.put(("done", to_response(_run(runner, req))))
         except Exception as exc:

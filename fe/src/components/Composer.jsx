@@ -1,7 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { ArrowUp, CornerDownLeft, Sparkles } from 'lucide-react'
+import { ArrowUp, Info } from 'lucide-react'
+import '../agent.css'
 
-export function Composer({ onSend, isLoading }) {
+const PRIVACY_NOTE = 'Bản thử nghiệm phục vụ đồ án: đừng nhập thông tin cá nhân (họ tên, CCCD, địa chỉ, số điện thoại). '
+  + 'Câu hỏi được gửi tới dịch vụ AI bên ngoài để trả lời.'
+
+export function Composer({ onSend, isLoading, model = 'sol', onModelChange }) {
   const [input, setInput] = useState('')
   const textareaRef = useRef(null)
 
@@ -48,6 +52,22 @@ export function Composer({ onSend, isLoading }) {
         />
 
         <div className="composer-actions">
+          {onModelChange && (
+            <select
+              className="model-select"
+              value={model}
+              onChange={(e) => onModelChange(e.target.value)}
+              disabled={isLoading}
+              aria-label="Chọn model trả lời"
+              title="Model trả lời câu hỏi"
+            >
+              <option value="sol">GPT-5.6 Sol (chính)</option>
+              <option value="groq">GPT-OSS 20B (Groq, dự phòng)</option>
+            </select>
+          )}
+          <span className="privacy-info" tabIndex={0} role="img" aria-label={PRIVACY_NOTE} title={PRIVACY_NOTE}>
+            <Info size={16} />
+          </span>
           <button
             type="button"
             onClick={handleSubmit}

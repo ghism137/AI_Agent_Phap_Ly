@@ -49,9 +49,22 @@
 
 .agent-progress { display: block; font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
 
-.demo-warning {
-  font-size: 11px;
-  color: var(--text-muted);
-  text-align: center;
-  padding: 0 16px 6px;
+.agent-model { font-size: 11px; color: var(--text-dim); }
+
+/* Ô chọn model và biểu tượng cảnh báo cạnh nút gửi */
+.composer-actions { gap: 6px; }
+.model-select {
+  font: inherit;
+  font-size: 12px;
+  max-width: 190px;
+  padding: 5px 6px;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
 }
+.model-select:focus-visible, .privacy-info:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.model-select:disabled { opacity: 0.6; cursor: not-allowed; }
+.privacy-info { display: inline-flex; color: var(--text-muted); cursor: help; border-radius: var(--radius-full); }
+@media (max-width: 480px) { .model-select { max-width: 120px; } }

@@ -181,3 +181,13 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
   Kiểm tra rò rỉ: 0 ca ở cả 3 bộ bật. Ca trượt v2: V02 (lượt tra Điều 360 bị loại vì trích không nguyên văn), V05 (bộ
   chọn tool không nhận "nghỉ phép năm" là `lao_dong.leave` ở cả hai chế độ → không hỏi lại), V09 (không được nhận là
   nhiều ý, như đã ghi). Multistep cũ trượt MS01 (planner chỉ tách 1 ý, không tool), MS06 (trích không nguyên văn).
+
+### D30. Model dự phòng Groq (chủ dự án đề xuất, 2026-10-20)
+- Mục đích: chỉ để hệ thống vẫn chạy khi model chính (`gpt-5.6-sol`) hết token hoặc lỗi; không cần chất lượng ngang
+  model chính, nên **không đo trên bộ eval** (mọi số liệu đánh giá vẫn là của `gpt-5.6-sol`).
+- `ChatRequest.model`: `"sol"` (mặc định) | `"groq"` (giá trị khác → 422). Dùng adapter `llm/groq.py` có sẵn từ Pha 0
+  (`openai/gpt-oss-20b`, khóa `GROQ_API_KEY` trong `be/.env`). Đổi theo từng request dưới `_lock`; **không tự chuyển** khi
+  model chính lỗi (người dùng chọn). Phản hồi có `model` = model thật đã trả lời.
+- Giao diện: ô chọn model cạnh nút gửi; cảnh báo "đừng nhập thông tin cá nhân" chuyển thành biểu tượng ⓘ (theo ý chủ
+  dự án) và nói thêm câu hỏi được gửi tới dịch vụ AI bên ngoài; thẻ lỗi 502 gợi ý đổi model.
+- Lưu ý dữ liệu: chọn Groq thì câu hỏi được gửi tới Groq (dịch vụ đã dùng ở baseline Pha 0).

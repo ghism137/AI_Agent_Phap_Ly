@@ -29,3 +29,12 @@ gọi đầu sau khi bật server thêm ~25 giây nạp model.
 - Câu tra cứu mất 2–4 phút (reranker CPU ~80–100 giây mỗi lần tra); nên demo các câu tính toán trước.
 - Câu ngoài dữ liệu tốn 2 lần tra (~4 phút) vì bước `check` tra lại một lần khi chưa có căn cứ.
 - Khởi động lại server thì mất các câu đang chờ hỏi lại (checkpointer trong RAM, D22).
+
+## Đổi model (model dự phòng, D30)
+- Ô chọn cạnh nút gửi: **GPT-5.6 Sol (chính)** hoặc **GPT-OSS 20B (Groq, dự phòng)**; lựa chọn được nhớ trong trình duyệt.
+  Dưới mỗi câu trả lời ghi model thật đã trả lời. Hệ thống không tự đổi model: khi model chính lỗi (502, ví dụ hết
+  token), thẻ lỗi gợi ý chọn model khác rồi thử lại. Biểu tượng ⓘ cạnh ô chọn: cảnh báo không nhập thông tin cá nhân.
+- Thử nhanh với Groq (2026-10-20): tính làm thêm 540.000 đồng (bước tool 2,4 giây); Tết Âm lịch 05 ngày (68 giây, so với
+  138 giây với Sol); câu đặt cọc + thời hiệu: phần tính đúng, phần tra cứu bị loại vì Groq trích không nguyên văn →
+  "chưa tìm thấy đủ căn cứ" (validator chặn, không bịa). Groq **chưa được đo** trên bộ eval; chỉ dùng khi model chính
+  không dùng được.

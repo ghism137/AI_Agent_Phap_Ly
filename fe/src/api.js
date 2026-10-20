@@ -138,7 +138,7 @@ export async function getIndexInfo() {
  * Payload: { message, history, thread_id } — thread_id = id cuộc trò chuyện, để trả lời câu hỏi lại chạy tiếp đúng chỗ.
  * Trả về: { answer, sources, status, steps, threadId, waitingForUser, tool, missingFields, declineReason }
  */
-export async function sendChatMessage(question, conversationHistory = [], { threadId, onStep } = {}) {
+export async function sendChatMessage(question, conversationHistory = [], { threadId, onStep, model = 'sol' } = {}) {
   const trimmed = question?.trim() || ''
 
   // === MÔ PHỎNG LỖI MOCK (Error simulation trigger) ===
@@ -199,7 +199,7 @@ export async function sendChatMessage(question, conversationHistory = [], { thre
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.content && !m.error)
     .slice(-6)
     .map((m) => ({ role: m.role, content: m.content }))
-  const body = JSON.stringify({ message: trimmed, history, thread_id: threadId || null })
+  const body = JSON.stringify({ message: trimmed, history, thread_id: threadId || null, model })
   try {
     let data
     try {
@@ -283,6 +283,7 @@ function normalize(data) {
     waitingForUser: Boolean(data.waiting_for_user),
     tool: data.tool || null,
     missingFields: Array.isArray(data.missing_fields) ? data.missing_fields : [],
-    declineReason: data.decline_reason || null
+    declineReason: data.decline_reason || null,
+    model: data.model || null // model thật đã trả lời (backend báo)
   }
 }
