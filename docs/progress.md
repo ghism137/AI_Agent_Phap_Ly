@@ -16,7 +16,7 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 | Phần E (Pha 7) | Frontend cho agent: SSE + dự phòng, `thread_id`, thẻ rule/hỏi lại/từ chối, tiến trình, chọn model (D30) | `phase-7` | `98c73f8` | `phase7-ok` | Xong; chủ dự án đã thử trên trình duyệt |
 | Phần F (Pha 2b rules) | Sửa rule, chỉ mục `APPROVED` | — | — | — | Bỏ (D31): chưa mục nào được duyệt |
 | Phần G (Pha 6) | Mở rộng lĩnh vực | — | — | — | Bỏ (D31) |
-| Phần H | Kết thúc, eval cuối | — | — | — | Chưa làm |
+| Phần H | Eval cuối (8 bộ, một lượt), báo cáo, README, sao lưu | `phase-7` | (tag) | `final` | Xong; chưa push, chưa merge (chờ chủ dự án) |
 
 ## Nhật ký
 - 2026-10-19: tạo file; gắn tag `phase0-ok`, `phase1-ok`, `phase2-ok`, `phase2b-ok`; bắt đầu Phần B.
@@ -42,3 +42,9 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
   golden_multistep, golden_multistep_v2. **Nếu gián đoạn:** chạy lại vòng lặp trong `be/` (bỏ qua bộ đã có `.json`):
   `run_eval --golden <bộ>.json --out final_<bộ>` cho 6 bộ đầu, `run_multistep --golden <bộ>.json --out final_<bộ>` cho
   2 bộ multistep; ghi rõ bộ nào chạy ở lượt nối tiếp. Sau đó: bảng số liệu (giai đoạn 3.4), giai đoạn 4.
+- 2026-10-20 23:36 — **Giai đoạn 3 xong:** eval đầy đủ một lượt, không gián đoạn, code `d7bfeb5`, 8/8 bộ, dấu vân tay
+  khớp, `gpt-5.6-sol`; 352 lượt gọi, 1,29M token vào, 2 giờ 56 phút. Bảng số liệu và so sánh: `docs/final_report_notes.md` §4.
+- 2026-10-20 — **Giai đoạn 4 xong:** `final_report_notes.md`, README mới (bản cũ: `docs/README_cu.md`), `requirements.txt`
+  ghim phiên bản. Vệ sinh repo: không có khóa thật trong cây làm việc hay lịch sử (file `.env` cũ ở `98a30a8` chỉ có giá
+  trị rỗng; README cũ có khóa mẫu `gsk_xxx…`); `be/ingestion_output.json` (21 MB) đã commit từ trước, không bí mật.
+  Tag `final`, bundle `../backup-final.bundle`. **Chưa push, chưa merge vào `mainV3`: chờ chủ dự án quyết.**
