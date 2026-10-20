@@ -1,16 +1,20 @@
-numpy
-tqdm
-FlagEmbedding
-scikit-learn
-google-genai
-torch
-python-dotenv
-qdrant-client
-groq
-fastapi
-uvicorn
-python-docx
-httpx
+# Direct dependencies, pinned to the versions the final eval ran with (Python 3.14.6, 2026-10-20).
+# torch here is the CPU build; install the matching build for your machine if you use a GPU.
+numpy==2.5.3
+tqdm==4.70.1
+FlagEmbedding==1.4.2
+scikit-learn==1.9.1
+torch==2.14.1
+python-dotenv==1.2.4
+qdrant-client==1.19.1
+groq==1.7.0
+fastapi==0.143.0
+pydantic==2.14.0
+uvicorn==0.54.0
+python-docx==1.2.0
+httpx==0.28.1
+typing_extensions==4.16.0
+# LangGraph and its direct deps, each >= 2 weeks old when pinned (D22)
 langgraph==1.2.12
 langchain-core==1.6.6
 langgraph-checkpoint==4.2.0
