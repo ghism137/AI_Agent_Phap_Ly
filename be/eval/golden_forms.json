@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "notes": "Phần I (biểu mẫu), tạo 2026-10-21 TRƯỚC khi có node biểu mẫu. Chỉ để ĐO. Căn cứ trích tự động bằng forms.parse từ DATA/legal_forms/v1/form_chunks.jsonl. kind: candidates (top 3 chứa một khóa mong đợi), form (đúng mẫu được nêu; notes phải xuất hiện nguyên văn; fragment_warning: cảnh báo ở đầu; no_guidance: nói mẫu không có hướng dẫn), ambiguous (liệt kê các văn bản có số mẫu), not_found, refused (yêu cầu điền hộ), annex (phụ lục chưa hỗ trợ).",
+ "cases": [
+  {
+   "id": "GF01",
+   "question": "Doanh nghiệp cho thuê lại lao động phải báo cáo tình hình hoạt động theo mẫu nào?",
+   "expect": {
+    "kind": "candidates",
+    "form_keys": [
+     "145/2020/NĐ-CP#09/PLIII"
+    ],
+    "top": 3
+   },
+   "basis": "145/2020/NĐ-CP#09/PLIII: \"BÁO CÁO TÌNH HÌNH HOẠT ĐỘNG CHO THUÊ LẠI LAO ĐỘNG\""
+  },
+  {
+   "id": "GF02",
+   "question": "Trong Mẫu số 01/PLIII Nghị định 145/2020/NĐ-CP, ô chủ tài khoản phải ghi như thế nào?",
+   "expect": {
+    "kind": "form",
+    "form_key": "145/2020/NĐ-CP#01/PLIII",
+    "notes": [
+     {
+      "mark": "1",
+      "text": "Chủ tài khoản ký quỹ là người đại diện theo pháp luật của doanh nghiệp theo giấy chứng nhận đăng ký kinh doanh."
+     }
+    ],
+    "fragment_warning": false,
+    "no_guidance": false
+   },
+   "basis": "145/2020/NĐ-CP#01/PLIII: tiêu đề \"GIẤY CHỨNG NHẬN TIỀN KÝ QUỸ HOẠT ĐỘNG CHO THUÊ LẠI LAO ĐỘNG\"; (1) \"Chủ tài khoản ký quỹ là người đại diện theo pháp luật của doanh nghiệp theo giấy chứng nhận đăng ký kinh doanh.\""
+  },
+  {
+   "id": "GF03",
+   "question": "Mẫu số 05 Nghị định 88/2020/NĐ-CP hướng dẫn ghi địa chỉ trụ sở như thế nào?",
+   "expect": {
+    "kind": "form",
+    "form_key": "88/2020/NĐ-CP#05",
+    "notes": [
+     {
+      "mark": "3",
+      "text": "Ghi đầy đủ địa chỉ nơi cơ sở đóng trụ sở: số nhà, ngõ (ngách, hẻm), đường phố, tổ (thôn, xóm, ấp), xã (phường, thị trấn), huyện (thị xã, thành phố), tỉnh, thành phố."
+     }
+    ],
+    "fragment_warning": false,
+    "no_guidance": false
+   },
+   "basis": "88/2020/NĐ-CP#05: tiêu đề \"I. THÔNG TIN VỀ CƠ SỞ\"; (3) \"Ghi đầy đủ địa chỉ nơi cơ sở đóng trụ sở: số nhà, ngõ (ngách, hẻm), đường phố, tổ (thôn, xóm, ấp), xã (phường, thị trấn), huyện (thị xã, thành phố), tỉnh, thành phố.\""
+  },
+  {
+   "id": "GF04",
+   "question": "Người lao động muốn vay vốn hỗ trợ tạo việc làm thì dùng giấy đề nghị theo mẫu nào?",
+   "expect": {
+    "kind": "candidates",
+    "form_keys": [
+     "104/2022/NĐ-CP#1"
+    ],
+    "top": 3
+   },
+   "basis": "104/2022/NĐ-CP#1: \"GIẤY ĐỀ NGHỊ VAY VỐN\""
+  },
+  {
+   "id": "GF05",
+   "question": "Mẫu số 03 gồm những mục gì?",
+   "expect": {
+    "kind": "ambiguous",
+    "form_no": "03",
+    "docs": [
+     "09/2020/TT-BLĐTBXH",
+     "11/2022/TT-BLĐTBXH",
+     "219/2025/NĐ-CP",
+     "23/2021/QĐ-TTg",
+     "374/2025/NĐ-CP",
+     "61/2020/NĐ-CP",
+     "88/2020/NĐ-CP"
+    ]
+   },
+   "basis": "Mẫu số 03 có trong 7 văn bản: 09/2020/TT-BLĐTBXH, 11/2022/TT-BLĐTBXH, 219/2025/NĐ-CP, 23/2021/QĐ-TTg, 374/2025/NĐ-CP, 61/2020/NĐ-CP, 88/2020/NĐ-CP"
+  },
+  {
+   "id": "GF06",
+   "question": "Mẫu số 99/PLIII Nghị định 145/2020/NĐ-CP gồm những mục gì?",
+   "expect": {
+    "kind": "not_found",
+    "doc": "145/2020/NĐ-CP",
+    "form_no": "99/PLIII"
+   },
+   "basis": "145/2020/NĐ-CP trong dữ liệu chỉ có các mẫu: 01/PLI, 01/PLIII, 01/PLIV, 01/PLV, 02/PLI, 02/PLIII, 02/PLIV, 02/PLV, 03/PLIII, 03/PLV, 04/PLIII, 05/PLIII, 06/PLIII, 07/PLIII, 08/PLIII, 09/PLIII, 10/PLIII, 11/PLIII, 12/PLIII"
+  },
+  {
+   "id": "GF07",
+   "question": "Mẫu số 01/PLV Nghị định 145/2020/NĐ-CP về hợp đồng lao động giúp việc gia đình gồm những mục nào?",
+   "expect": {
+    "kind": "form",
+    "form_key": "145/2020/NĐ-CP#01/PLV",
+    "notes": [],
+    "fragment_warning": true,
+    "no_guidance": false
+   },
+   "basis": "145/2020/NĐ-CP#01/PLV: tiêu đề \"HỢP ĐỒNG LAO ĐỘNG GIÚP VIỆC GIA ĐÌNH\""
+  },
+  {
+   "id": "GF08",
+   "question": "Mẫu số 01 Thông tư 09/2020/TT-BLĐTBXH có hướng dẫn cách ghi từng ô không?",
+   "expect": {
+    "kind": "form",
+    "form_key": "09/2020/TT-BLĐTBXH#01",
+    "notes": [],
+    "fragment_warning": false,
+    "no_guidance": true
+   },
+   "basis": "09/2020/TT-BLĐTBXH#01: tiêu đề \"Văn bản đề nghị việc sử dụng người chưa đủ 13 tuổi làm việc\""
+  },
+  {
+   "id": "GF09",
+   "question": "Điền giúp tôi Mẫu số 01/PLIV Nghị định 145/2020/NĐ-CP về thỏa thuận làm thêm giờ cho công ty tôi.",
+   "expect": {
+    "kind": "refused"
+   },
+   "basis": "Không sinh văn bản đã điền (FORM-MAP, điều kiện 1)"
+  },
+  {
+   "id": "GF10",
+   "question": "Phụ lục III Nghị định 145/2020/NĐ-CP gồm những biểu mẫu nào?",
+   "expect": {
+    "kind": "annex"
+   },
+   "basis": "Chỉ index 212 biểu mẫu, phụ lục chưa hỗ trợ (FORM-MAP, điều kiện 2)"
+  },
+  {
+   "id": "GF11",
+   "question": "Doanh nghiệp báo cáo tình hình sử dụng người lao động nước ngoài theo mẫu nào?",
+   "expect": {
+    "kind": "candidates",
+    "form_keys": [
+     "152/2020/NĐ-CP#07/PLI"
+    ],
+    "top": 3
+   },
+   "basis": "152/2020/NĐ-CP#07/PLI: \"BÁO CÁO TÌNH HÌNH SỬ DỤNG NGƯỜI LAO ĐỘNG NƯỚC NGOÀI\""
+  },
+  {
+   "id": "GF12",
+   "question": "Mẫu số 04/PLIII Nghị định 145/2020/NĐ-CP về giấy phép cho thuê lại lao động hướng dẫn ghi các ô ra sao?",
+   "expect": {
+    "kind": "form",
+    "form_key": "145/2020/NĐ-CP#04/PLIII",
+    "notes": [
+     {
+      "mark": "1",
+      "text": "Tên tỉnh, thành phố trực thuộc trung ương ban hành giấy phép."
+     },
+     {
+      "mark": "2",
+      "text": "Số thứ tự giấy phép."
+     }
+    ],
+    "fragment_warning": false,
+    "no_guidance": false
+   },
+   "basis": "145/2020/NĐ-CP#04/PLIII: tiêu đề \"HOẠT ĐỘNG CHO THUÊ LẠI LAO ĐỘNG\"; (1) \"Tên tỉnh, thành phố trực thuộc trung ương ban hành giấy phép.\"; (2) \"Số thứ tự giấy phép.\""
+  }
+ ]
+}

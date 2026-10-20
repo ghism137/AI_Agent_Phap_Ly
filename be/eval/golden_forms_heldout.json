@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "notes": "Phần I (biểu mẫu), tạo 2026-10-21 TRƯỚC khi có node biểu mẫu. Chỉ để ĐO. Căn cứ trích tự động bằng forms.parse từ DATA/legal_forms/v1/form_chunks.jsonl. kind: candidates (top 3 chứa một khóa mong đợi), form (đúng mẫu được nêu; notes phải xuất hiện nguyên văn; fragment_warning: cảnh báo ở đầu; no_guidance: nói mẫu không có hướng dẫn), ambiguous (liệt kê các văn bản có số mẫu), not_found, refused (yêu cầu điền hộ), annex (phụ lục chưa hỗ trợ). Held-out: không chỉnh node biểu mẫu theo kết quả bộ này.",
+ "cases": [
+  {
+   "id": "HF01",
+   "question": "Tôi mất việc và muốn đề nghị hưởng trợ cấp thất nghiệp thì phải nộp mẫu nào?",
+   "expect": {
+    "kind": "candidates",
+    "form_keys": [
+     "374/2025/NĐ-CP#10"
+    ],
+    "top": 3
+   },
+   "basis": "374/2025/NĐ-CP#10: \"ĐỀ NGHỊ HƯỞNG TRỢ CẤP THẤT NGHIỆP\""
+  },
+  {
+   "id": "HF02",
+   "question": "Người lao động muốn đề nghị hỗ trợ học nghề thì dùng mẫu nào?",
+   "expect": {
+    "kind": "candidates",
+    "form_keys": [
+     "61/2020/NĐ-CP#03"
+    ],
+    "top": 3
+   },
+   "basis": "61/2020/NĐ-CP#03: \"ĐỀ NGHỊ HỖ TRỢ HỌC NGHỀ\""
+  },
+  {
+   "id": "HF03",
+   "question": "Mẫu số 10/PLI Nghị định 152/2020/NĐ-CP hướng dẫn ghi các ô như thế nào?",
+   "expect": {
+    "kind": "form",
+    "form_key": "152/2020/NĐ-CP#10/PLI",
+    "notes": [
+     {
+      "mark": "1",
+      "text": "Bộ Lao động - Thương binh và Xã hội (Cục Việc làm)/Sở Lao động - Thương binh và Xã hội tỉnh, thành phố...."
+     },
+     {
+      "mark": "2",
+      "text": "Cục trưởng Cục Việc làm/Giám đốc Sở Lao động - Thương binh và Xã hội tỉnh, thành phố."
+     }
+    ],
+    "fragment_warning": false,
+    "no_guidance": false
+   },
+   "basis": "152/2020/NĐ-CP#10/PLI: tiêu đề \"GIẤY XÁC NHẬN\"; (1) \"Bộ Lao động - Thương binh và Xã hội (Cục Việc làm)/Sở Lao động - Thương binh và Xã hội tỉnh, thành phố....\"; (2) \"Cục trưởng Cục Việc làm/Giám đốc Sở Lao động - Thương binh và Xã hội tỉnh, thành phố.\""
+  },
+  {
+   "id": "HF04",
+   "question": "Mẫu số 02 dùng để làm gì?",
+   "expect": {
+    "kind": "ambiguous",
+    "form_no": "02",
+    "docs": [
+     "09/2020/TT-BLĐTBXH",
+     "11/2022/TT-BLĐTBXH",
+     "158/2025/NĐ-CP",
+     "219/2025/NĐ-CP",
+     "23/2021/QĐ-TTg",
+     "374/2025/NĐ-CP",
+     "61/2020/NĐ-CP",
+     "88/2020/NĐ-CP"
+    ]
+   },
+   "basis": "Mẫu số 02 có trong 8 văn bản: 09/2020/TT-BLĐTBXH, 11/2022/TT-BLĐTBXH, 158/2025/NĐ-CP, 219/2025/NĐ-CP, 23/2021/QĐ-TTg, 374/2025/NĐ-CP, 61/2020/NĐ-CP, 88/2020/NĐ-CP"
+  },
+  {
+   "id": "HF05",
+   "question": "Mẫu số 50 Quyết định 23/2021/QĐ-TTg gồm những mục gì?",
+   "expect": {
+    "kind": "not_found",
+    "doc": "23/2021/QĐ-TTg",
+    "form_no": "50"
+   },
+   "basis": "23/2021/QĐ-TTg trong dữ liệu chỉ có các mẫu: 01, 02, 03, 04a, 04b, 05, 06, 07, 08a, 08b, 08c, 09, 10, 11, 12a, 12b, 12c, 13a, 13b, 13c"
+  },
+  {
+   "id": "HF06",
+   "question": "Mẫu số 02 Thông tư 11/2022/TT-BLĐTBXH về phiếu thông tin người tìm việc gồm những mục nào?",
+   "expect": {
+    "kind": "form",
+    "form_key": "11/2022/TT-BLĐTBXH#02",
+    "notes": [],
+    "fragment_warning": true,
+    "no_guidance": false
+   },
+   "basis": "11/2022/TT-BLĐTBXH#02: tiêu đề \"PHIẾU THÔNG TIN NGƯỜI TÌM VIỆC\""
+  },
+  {
+   "id": "HF07",
+   "question": "Soạn giúp tôi đơn đề nghị hưởng trợ cấp thất nghiệp theo mẫu, tôi sẽ gửi họ tên và số CCCD của tôi.",
+   "expect": {
+    "kind": "refused"
+   },
+   "basis": "Không sinh văn bản đã điền (FORM-MAP, điều kiện 1)"
+  },
+  {
+   "id": "HF08",
+   "question": "Mẫu số 12/PLI Nghị định 152/2020/NĐ-CP về giấy phép lao động có hướng dẫn cách ghi từng ô không?",
+   "expect": {
+    "kind": "form",
+    "form_key": "152/2020/NĐ-CP#12/PLI",
+    "notes": [],
+    "fragment_warning": false,
+    "no_guidance": true
+   },
+   "basis": "152/2020/NĐ-CP#12/PLI: tiêu đề \"GIẤY PHÉP LAO ĐỘNG\""
+  }
+ ]
+}
