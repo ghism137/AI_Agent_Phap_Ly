@@ -62,5 +62,27 @@ class FormKeyTests(unittest.TestCase):
         self.assertEqual(list(key_collisions(parts + toc)), ["145/2020/NĐ-CP#09/PLIII"])
 
 
+class ExclusionTests(unittest.TestCase):
+    """Decision A + B2 (owner, 2026-10-21) against the real data file (offline, no index)."""
+
+    def test_exactly_the_14_list_fragments_are_excluded_and_no_real_form(self):
+        from forms.index import EXCLUDED, SPLIT_BY_SOURCE, form_key, indexable, key_collisions, load_rows, to_points
+        rows = load_rows()
+        ids = {r["chunk_id"] for r in rows}
+        self.assertEqual(len(EXCLUDED), 14)
+        self.assertTrue(EXCLUDED <= ids)                                  # every excluded id exists
+        keys = lambda rs: {form_key(r["doc_number"], parse(r)["form_no"]) for r in rs}
+        kept = indexable(rows)
+        self.assertEqual(len(kept), 198)
+        self.assertEqual(keys(kept), keys(rows))                          # no form disappears: each key keeps its real form
+        for r in rows:
+            if r["chunk_id"] in EXCLUDED:
+                self.assertLess(len(r["content"]), 800)                   # short list fragments only
+        self.assertEqual(key_collisions(kept), {})
+        split = [p for p in to_points(kept) if p["form_key"].split("@")[0] in SPLIT_BY_SOURCE]
+        self.assertEqual(len({p["form_key"] for p in split}), 2)          # B2: two sources, two keys
+        self.assertTrue(all(p["is_fragment"] for p in split))             # both warn as fragments
+
+
 if __name__ == "__main__":
     unittest.main()
