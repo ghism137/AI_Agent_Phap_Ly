@@ -102,7 +102,14 @@ def _tool_view(call: dict[str, Any] | None) -> dict[str, Any] | None:
     if not call:
         return None
     params = TOOL_SPECS.get(call["name"], {}).get("params", {})
-    inputs = [{"name": k, "label": params.get(k, {}).get("ask", k), "value": v.get("text") if isinstance(v, dict) else v}
+
+    def shown(name: str, value: Any) -> Any:  # choice codes and flags in the user's words, not "public_holiday"/False
+        value = value.get("text") if isinstance(value, dict) else value
+        if isinstance(value, bool):
+            return "Có" if value else "Không"
+        return (params.get(name, {}).get("choices") or {}).get(value, value)
+
+    inputs = [{"name": k, "label": params.get(k, {}).get("ask", k), "value": shown(k, v)}
               for k, v in (call.get("inputs") or {}).items() if params.get(k, {}).get("kind") != "config"]
     bases = [*((call.get("output") or {}).get("legal_bases") or []), *(call.get("extra_bases") or [])]
     return {"name": call["name"], "description": TOOL_SPECS.get(call["name"], {}).get("description", call["name"]),

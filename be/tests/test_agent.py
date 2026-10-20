@@ -196,6 +196,9 @@ class AgentTests(unittest.TestCase):
         self.assertEqual([f["name"] for f in fields], ["hourly_wage", "hours", "day_type", "night"])
         self.assertEqual(fields[2]["choices"][0], {"value": "weekday", "label": "ngày thường"})
         self.assertEqual([c["label"] for c in fields[3]["choices"]], ["Có", "Không"])
+        from api.main import _tool_view  # rule table: choice codes and flags shown in the user's words
+        view = _tool_view({"name": "lao_dong.overtime", "inputs": {"day_type": "public_holiday", "night": False}})
+        self.assertEqual([i["value"] for i in view["inputs"]], ["ngày nghỉ lễ, tết, ngày nghỉ có hưởng lương", "Không"])
         broken = Mock()
         broken.stream.side_effect = RuntimeError("LLM down")
         with patch("api.main.get_pipeline", return_value=broken):

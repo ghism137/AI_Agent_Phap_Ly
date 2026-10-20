@@ -13,7 +13,7 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 | Pha 3b (Phần I) | Hỗ trợ điền biểu mẫu (collection riêng) | — | — | — | Mẫu trắng đã commit `e71c0c8` (chưa index); làm sau Phần G, trước Phần H |
 | Phần C (Pha 4) | Agent LangGraph (`USE_GRAPH`, mặc định tắt) | `phase-4` | (tag) | `phase4-ok`, `phase4-ok2` | Xong; sửa sau duyệt D25, đo D26–D27; chưa đạt điều kiện bật mặc định |
 | Phần D (Pha 5) | MongoDB hội thoại/trace | `phase-5` | — | — | Chưa làm |
-| Phần E (Pha 7) | Frontend cho agent | `phase-7` | — | — | Chưa làm |
+| Phần E (Pha 7) | Frontend cho agent: SSE + dự phòng, `thread_id`, thẻ rule/hỏi lại/từ chối, tiến trình | `phase-7` | (commit) | — | Xong E1–E3, E5 (backend); E4 chỉ cảnh báo (chưa làm D); chưa kiểm trên trình duyệt |
 | Phần F (Pha 2b rules) | Sửa rule, chỉ mục `APPROVED` trong `docs/approvals.md` | `phase-2b-rules` | — | — | Chờ duyệt pháp lý |
 | Phần G (Pha 6) | Mở rộng lĩnh vực | `phase-6-<tên>` | — | — | Chưa làm |
 | Phần H | Kết thúc, eval cuối | — | — | — | Chưa làm |
@@ -30,3 +30,6 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 - 2026-10-20: sửa sau duyệt Phần C (D25: không lọt văn bản bị chặn + `final_check`, bộ đọc Điều/Khoản, chữ lạ, planner
   chỉ cho câu nhiều ý). Đo lại (D26, D27): không rò rỉ, tools 100%, held-out v2 không chặn nhầm; multistep TB 7,0/10 (bật)
   so với 6,5/10 (tắt), chưa đạt ngưỡng 9/10 → `USE_GRAPH` tắt. Tag `phase4-ok2`. Chờ chủ dự án.
+- 2026-10-20: duyệt Pha 4 (D28: bật `USE_GRAPH` mặc định vì yêu cầu đồ án; điều kiện 9/10 giữ nguyên, không đạt).
+  `golden_multistep_v2` + định tuyến từng ý (D29): v2 bật 7/10, tắt 1/10; `tool_not_misused` 100%. Phần E trên nhánh
+  `phase-7`: `/api/chat/stream`, frontend agent; kịch bản demo `docs/demo_script.md`. Tiếp theo: D (có thể bỏ), I, H.
