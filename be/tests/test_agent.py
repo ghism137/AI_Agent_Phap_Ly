@@ -163,10 +163,44 @@ class AgentTests(unittest.TestCase):
         for runner in (pipeline(FakeLLM(rag=[RAG])), AgentRunner(pipeline(FakeLLM(rag=[RAG])))):
             with patch("api.main.get_pipeline", return_value=runner):
                 out = chat(ChatRequest(message="Điều kiện là gì?", thread_id="conv-1"))
-            self.assertEqual(set(out), {"answer", "sources", "status", "steps", "thread_id", "waiting_for_user"})
+            self.assertEqual(set(out), {"answer", "sources", "status", "steps", "thread_id", "waiting_for_user",
+                                        "tool", "missing_fields", "decline_reason"})
             self.assertEqual(out["status"], "answered")
         self.assertEqual(out["thread_id"], "conv-1")  # the graph runner keeps the conversation id
         self.assertTrue(out["steps"])
+
+    def test_sse_streams_steps_then_the_same_body_as_chat(self):
+        import json
+        from fastapi.testclient import TestClient
+        from api.main import ChatRequest, app, chat
+
+        def events(text):
+            blocks = [b.split("\n") for b in text.strip().split("\n\n") if b.startswith("event:")]
+            return [(lines[0][7:], json.loads(lines[1][6:])) for lines in blocks]
+        body = {"message": "Tính tiền làm thêm giờ cho tôi.", "thread_id": "s1"}
+        streamed = {}
+        for name, make in (("graph", lambda: AgentRunner(pipeline(FakeLLM(tool=[{"tool": "lao_dong.overtime", "facts": {}}])))),
+                           ("pipeline", lambda: pipeline(FakeLLM(tool=[{"tool": "lao_dong.overtime", "facts": {}}])))):
+            with patch("api.main.get_pipeline", return_value=make()):
+                got = streamed[name] = events(TestClient(app).post("/api/chat/stream", json=body).text)
+            with patch("api.main.get_pipeline", return_value=make()):
+                plain = chat(ChatRequest(**body))
+            self.assertEqual(got[-1][0], "done")
+            for key in ("answer", "status", "missing_fields", "waiting_for_user"):
+                self.assertEqual(got[-1][1][key], plain[key], (name, key))
+        steps = [d for k, d in streamed["graph"] if k == "step"]
+        self.assertIn({"phase": "start", "node": "tool", "detail": ""}, steps)
+        self.assertIn("end", {s["phase"] for s in steps})
+        self.assertEqual([k for k, _ in streamed["pipeline"]], ["done"])  # USE_GRAPH=0: nothing to stream
+        fields = plain["missing_fields"]  # ask-back form: question text and choices from legal_tools.specs
+        self.assertEqual([f["name"] for f in fields], ["hourly_wage", "hours", "day_type", "night"])
+        self.assertEqual(fields[2]["choices"][0], {"value": "weekday", "label": "ngày thường"})
+        self.assertEqual([c["label"] for c in fields[3]["choices"]], ["Có", "Không"])
+        broken = Mock()
+        broken.stream.side_effect = RuntimeError("LLM down")
+        with patch("api.main.get_pipeline", return_value=broken):
+            got = events(TestClient(app).post("/api/chat/stream", json=body).text)
+        self.assertEqual(got, [("error", {"status": 502, "message": "LLM down"})])
 
     def test_multistep_eval_resumes_with_the_graph_and_with_history(self):
         import json

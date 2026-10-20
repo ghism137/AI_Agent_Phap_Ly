@@ -26,6 +26,7 @@ export default function App() {
   } = useConversations()
 
   const [isLoading, setIsLoading] = useState(false)
+  const [progress, setProgress] = useState([]) // các bước agent đang/đã chạy (SSE)
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
   const [isIndexInfoOpen, setIsIndexInfoOpen] = useState(false)
@@ -108,16 +109,21 @@ export default function App() {
       }
 
       setIsLoading(true)
+      setProgress([])
 
       try {
         // Lấy lịch sử hội thoại của đúng cuộc trò chuyện convId nếu cần
         const targetConv = conversations.find((c) => c.id === convId)
         const history = targetConv ? targetConv.messages : []
 
-        const res = await sendChatMessage(trimmedText, history)
+        const res = await sendChatMessage(trimmedText, history, {
+          threadId: convId, // trả lời câu hỏi lại → agent chạy tiếp đúng chỗ đã dừng
+          onStep: (step) => setProgress((prev) => [...prev, step])
+        })
 
         // 3. Luôn ghi câu trả lời AI vào đúng convId đã gửi
-        addAssistantMessage(convId, res.answer, res.sources || [])
+        const { answer, sources, ...agent } = res
+        addAssistantMessage(convId, answer, sources || [], null, agent)
       } catch (err) {
         console.error('Lỗi khi truy vấn trợ lý pháp lý:', err)
         // 4. Luôn ghi lỗi AI vào đúng convId đã gửi
@@ -194,6 +200,7 @@ export default function App() {
         onSendMessage={handleSendMessage}
         onRetryLastMessage={handleRetryLastMessage}
         isLoading={isLoading}
+        progress={progress}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         isSidebarOpen={isSidebarOpen}
         theme={theme}

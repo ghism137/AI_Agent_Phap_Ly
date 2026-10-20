@@ -1,17 +1,22 @@
-"""FastAPI backend for the web UI: /api/health, /api/index-info, /api/chat."""
+"""FastAPI backend for the web UI: /api/health, /api/index-info, /api/chat, /api/chat/stream (SSE)."""
 
 from __future__ import annotations
 
 import inspect
+import json
 import logging
 import os
+import queue
 import threading
+from collections.abc import Iterator
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from legal_tools.specs import TOOL_SPECS
 from retrieval.qdrant_store import QdrantStore  # also loads .env
 
 logger = logging.getLogger("api")
@@ -84,6 +89,42 @@ def to_sources(citations: list[dict[str, Any]]) -> list[dict[str, str]]:
     ]
 
 
+def to_response(result: dict[str, Any]) -> dict[str, Any]:
+    """One body for /api/chat and the SSE `done` event; old fields unchanged, Part E fields added (E1, E3)."""
+    return {"answer": result["answer"], "sources": to_sources(result.get("citations", [])),
+            "status": result.get("status"), "steps": result.get("steps", []), "thread_id": result.get("thread_id"),
+            "waiting_for_user": result.get("waiting_for_user", False), "tool": _tool_view(result.get("tool_call")),
+            "missing_fields": _missing_fields(result), "decline_reason": result.get("decline_reason")}
+
+
+def _tool_view(call: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Parameters used and legal bases of a rule result, labelled from legal_tools.specs (written by code, not LLM)."""
+    if not call:
+        return None
+    params = TOOL_SPECS.get(call["name"], {}).get("params", {})
+    inputs = [{"name": k, "label": params.get(k, {}).get("ask", k), "value": v.get("text") if isinstance(v, dict) else v}
+              for k, v in (call.get("inputs") or {}).items() if params.get(k, {}).get("kind") != "config"]
+    bases = [*((call.get("output") or {}).get("legal_bases") or []), *(call.get("extra_bases") or [])]
+    return {"name": call["name"], "description": TOOL_SPECS.get(call["name"], {}).get("description", call["name"]),
+            "inputs": [i for i in inputs if i["value"] not in (None, "")],
+            "bases": [{k: b.get(k) for k in ("document", "article", "clause")} for b in bases]}
+
+
+def _missing_fields(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Form fields for the facts an ask-back needs: the question and, for choices, the allowed labels."""
+    if result.get("status") != "need_more_info" or not result.get("tool_call"):
+        return []
+    params = TOOL_SPECS.get(result["tool_call"]["name"], {}).get("params", {})
+    fields = []
+    for name in result.get("missing") or []:
+        spec = params.get(name, {})
+        choices = [{"value": k, "label": v} for k, v in (spec.get("choices") or {}).items()]
+        if spec.get("kind") == "flag":
+            choices = [{"value": "yes", "label": "Có"}, {"value": "no", "label": "Không"}]
+        fields.append({"name": name, "kind": spec.get("kind"), "ask": spec.get("ask", name), "choices": choices})
+    return fields
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     checks = {"qdrant": False, "collection": False}
@@ -123,20 +164,61 @@ def index_info() -> dict[str, Any]:
     }
 
 
+def _status_for(exc: Exception) -> tuple[int, str]:
+    if isinstance(exc, ValueError):  # empty question, missing .env / API key
+        return 400, str(exc)
+    if isinstance(exc, RuntimeError):  # LLM request failed
+        return 502, str(exc)
+    logger.exception("chat failed")
+    return 503, "Dịch vụ truy hồi chưa sẵn sàng (kiểm tra Qdrant và model)."
+
+
+def _run(runner: Any, req: ChatRequest) -> dict[str, Any]:
+    extra = {"thread_id": req.thread_id} if "thread_id" in inspect.signature(runner.answer).parameters else {}
+    return runner.answer(req.message, history=req.history, **extra)
+
+
 @app.post("/api/chat")
 def chat(req: ChatRequest) -> dict[str, Any]:
     try:
         with _lock:
-            runner = get_pipeline()
-            extra = {"thread_id": req.thread_id} if "thread_id" in inspect.signature(runner.answer).parameters else {}
-            result = runner.answer(req.message, history=req.history, **extra)
-    except ValueError as exc:  # empty question, missing .env / GROQ_API_KEY
-        raise _error(400, str(exc)) from None
-    except RuntimeError as exc:  # LLM request failed
-        raise _error(502, str(exc)) from None
-    except Exception:
-        logger.exception("chat failed")
-        raise _error(503, "Dịch vụ truy hồi chưa sẵn sàng (kiểm tra Qdrant và model).") from None
-    return {"answer": result["answer"], "sources": to_sources(result.get("citations", [])),
-            "status": result.get("status"), "steps": result.get("steps", []), "thread_id": result.get("thread_id"),
-            "waiting_for_user": result.get("waiting_for_user", False)}
+            result = _run(get_pipeline(), req)
+    except Exception as exc:
+        raise _error(*_status_for(exc)) from None
+    return to_response(result)
+
+
+@app.post("/api/chat/stream")
+def chat_stream(req: ChatRequest) -> StreamingResponse:
+    """SSE (Part E2): `step` events while the agent works, then `done` (same body as /api/chat) or `error`.
+    The graph runs in its own thread (one chat at a time, as /api/chat); a client that disconnects stops reading
+    only, the answer still finishes. ": ping" comments keep the connection alive during ~100 s lookups."""
+    events: queue.Queue = queue.Queue()
+
+    def work() -> None:
+        try:
+            with _lock:
+                runner = get_pipeline()
+                if hasattr(runner, "stream"):
+                    extra = {"thread_id": req.thread_id}
+                    for kind, data in runner.stream(req.message, history=req.history, **extra):
+                        events.put((kind, to_response(data) if kind == "done" else data))
+                else:  # USE_GRAPH=0: the single-step pipeline has no steps to stream
+                    events.put(("done", to_response(_run(runner, req))))
+        except Exception as exc:
+            status, message = _status_for(exc)
+            events.put(("error", {"status": status, "message": message}))
+
+    def body() -> Iterator[str]:
+        threading.Thread(target=work, daemon=True).start()
+        while True:
+            try:
+                kind, data = events.get(timeout=15)
+            except queue.Empty:
+                yield ": ping\n\n"
+                continue
+            yield f"event: {kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+            if kind in ("done", "error"):
+                return
+
+    return StreamingResponse(body(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})

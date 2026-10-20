@@ -1,0 +1,57 @@
+/* Phần agent (Phần E): dùng lại biến giao diện của index.css nên tự theo chế độ sáng/tối. */
+.agent-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+
+.agent-card {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-main);
+}
+.agent-card-declined { border-color: var(--danger); background-color: var(--danger-bg); }
+.agent-card-title { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 8px; }
+
+.agent-table { width: 100%; border-collapse: collapse; }
+.agent-table th, .agent-table td { padding: 4px 6px; border-top: 1px solid var(--border-subtle); vertical-align: top; }
+.agent-table th { text-align: left; font-weight: 400; color: var(--text-secondary); width: 65%; }
+.agent-table td { font-family: var(--font-mono); text-align: right; overflow-wrap: anywhere; }
+
+.agent-bases { margin: 8px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 12px; }
+
+.agent-form { display: flex; flex-direction: column; gap: 8px; }
+.agent-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.agent-field input, .agent-field select {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  color: var(--text-main);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+.agent-field input:focus-visible, .agent-field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.agent-submit {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.agent-submit:hover:not(:disabled) { background-color: var(--primary-hover); }
+.agent-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.agent-steps { font-size: 12px; color: var(--text-muted); }
+.agent-steps summary { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.agent-steps ol { margin: 6px 0 0; padding-left: 20px; }
+.agent-steps li { margin: 2px 0; overflow-wrap: anywhere; }
+
+.agent-progress { display: block; font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
+
+.demo-warning {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 0 16px 6px;
+}

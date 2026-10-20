@@ -187,13 +187,12 @@ export function useConversations() {
    * - Không bao giờ sửa tiêu đề cuộc trò chuyện
    * - Cập nhật dạng functional setConversations(prev => ...)
    */
-  const addAssistantMessage = useCallback((convId, content, sources = [], error = null) => {
+  const addAssistantMessage = useCallback((convId, content, sources = [], error = null, agent = null) => {
     const now = new Date().toISOString()
     const assistantMsg = {
-      role: 'assistant',
-      content: content || '',
+      role: 'assistant', content: content || '',
       sources: Array.isArray(sources) ? sources : [],
-      error: error || null,
+      error: error || null, agent: agent || null, // agent: status, steps, tool, missingFields (Phần E)
       createdAt: now
     }
 

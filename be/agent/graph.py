@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import time
 import uuid
+from collections.abc import Iterator
 from typing import Any
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -87,6 +88,13 @@ class AgentRunner:
 
     def answer(self, question: str, history: list[dict[str, Any]] | None = None, thread_id: str | None = None,
                **filters: Any) -> dict[str, Any]:
+        for _kind, data in self.stream(question, history, thread_id, **filters):
+            pass
+        return data  # the last event is always ("done", result)
+
+    def stream(self, question: str, history: list[dict[str, Any]] | None = None, thread_id: str | None = None,
+               **filters: Any) -> Iterator[tuple[str, dict[str, Any]]]:
+        """("step", {"phase": "start"|"end", "node", "detail", ...}) as nodes run (Part E2, SSE), then ("done", result)."""
         thread_id = thread_id or str(uuid.uuid4())
         checkpoint = self._latest.get(thread_id)
         config = {"configurable": {"thread_id": checkpoint or "", "deadline": time.monotonic() + TIMEOUT_S},
@@ -98,16 +106,30 @@ class AgentRunner:
             config["configurable"]["thread_id"] = checkpoint
             payload = {"question": question, "history": history or [], "filters": filters, "user_answers": [],
                        "parts": [], "steps": [], "retried": False, "timed_out": False}
+        waiting = False
         try:
-            state = self.graph.invoke(payload, config)
+            for mode, chunk in self.graph.stream(payload, config, stream_mode=["tasks", "updates"]):
+                if mode == "tasks" and "input" in chunk:  # a node starts
+                    yield "step", {"phase": "start", "node": chunk["name"], "detail": _start_detail(chunk)}
+                elif mode == "updates":
+                    waiting = waiting or "__interrupt__" in chunk
+                    for update in chunk.values():
+                        for step in (update.get("steps") or []) if isinstance(update, dict) else []:
+                            yield "step", {"phase": "end", **step}
+            state = self.graph.get_state(config).values
         except GraphRecursionError:
             state = self.graph.get_state(config).values
             state["final"] = {**(state.get("tool_result") or {}), "status": "step_limit",
                               "answer": "Đã dừng vì vượt số bước cho phép; chưa đủ căn cứ để trả lời đầy đủ.",
                               "citations": []}
-        if "__interrupt__" in state:  # waiting for the user: same shape as the pipeline's need_more_info answer
-            final = state["tool_result"]
-        else:
-            final = state["final"]
-        return {**final, "steps": state.get("steps", []), "thread_id": thread_id,
-                "waiting_for_user": "__interrupt__" in state}
+        # waiting for the user: same shape as the pipeline's need_more_info answer
+        final = state["tool_result"] if waiting else state["final"]
+        yield "done", {**final, "steps": state.get("steps", []), "thread_id": thread_id, "waiting_for_user": waiting}
+
+
+def _start_detail(task: dict[str, Any]) -> str:
+    """What a starting node works on, for the progress line: the sub-question of a lookup."""
+    state = task.get("input") or {}
+    if task["name"] == "execute" and state.get("cursor", 0) < len(state.get("plan") or []):
+        return state["plan"][state["cursor"]]["query"]
+    return ""

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { progressText } from '../agentLabels'
 import {
   PanelLeft,
   Moon,
@@ -43,6 +44,7 @@ export function ChatWindow({
   onSendMessage,
   onRetryLastMessage,
   isLoading,
+  progress = [],
   onToggleSidebar,
   isSidebarOpen,
   theme,
@@ -151,6 +153,7 @@ export function ChatWindow({
                     message={msg}
                     onRetry={isLastAi && msg.error ? onRetryLastMessage : undefined}
                     isLastAiMessage={isLastAi}
+                    onSubmitFacts={isLastAi ? onSendMessage : undefined}
                   />
                 )
               })}
@@ -168,8 +171,8 @@ export function ChatWindow({
                         <span className="typing-dot" />
                         <span className="typing-dot" />
                       </div>
-                      <span className="typing-label">
-                        Trợ lý đang đối soát cơ sở dữ liệu luật...
+                      <span className="typing-label agent-progress" aria-live="polite">
+                        {progressText(progress)}
                       </span>
                     </div>
                   </div>
@@ -184,6 +187,7 @@ export function ChatWindow({
 
       {/* Ô nhập câu hỏi dưới cùng */}
       <footer className="chat-footer-wrapper">
+        <p className="demo-warning">Bản thử nghiệm phục vụ đồ án: đừng nhập thông tin cá nhân (họ tên, CCCD, địa chỉ, số điện thoại).</p>
         <Composer onSend={onSendMessage} isLoading={isLoading} />
       </footer>
     </main>
