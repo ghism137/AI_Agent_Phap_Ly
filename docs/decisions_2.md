@@ -132,3 +132,18 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
 - Điều kiện bật mặc định: tools 100% ✓; chặn nhầm trên `golden_tools` = 0 ✓; không lọt ✓ (3/4 bộ); multistep ≥ 9/10 ✗
   (7/10). **`USE_GRAPH` giữ tắt.** Chưa gắn `phase4-ok2`: chờ đo held-out v2. Nhận xét: mỗi bộ chạy một lần, 10 câu;
   dao động 2 câu giữa hai buổi cùng mã cho thấy cần chạy lặp (2–3 lần) trước khi kết luận theo ngưỡng 9/10.
+
+### D27. Đo bù và đo lặp (2026-10-20, commit `a6a262c`; dấu vân tay khớp mọi lượt, `gpt-5.6-sol`)
+- **Held-out v2, đồ thị bật** (lần đầu đo sau D25): citation đúng 9/10, tính đúng 3/3, từ chối đúng 2/2 (cả bản chặt),
+  `numbers_grounded_v2` 12/12, validator chặn nhầm 0/14, bỏ sót 0/12; 18 phút, 34 lượt gọi LLM, 187k token vào.
+- **Multistep lặp** (hoàn thành đúng): bật 7, 6, 8 → **TB 7,0/10**; tắt 6, 7 → TB 6,5/10 (buổi D24: 5/10 → TB 3 lần
+  tắt 6,0). Theo câu: MS03 bật 3/3, tắt 0/2 (tắt chỉ tính bằng tool, bỏ ý thời hiệu); MS04 1/3 với 0/2; MS06 2/3 với
+  2/2; MS01, MS02 trượt nhiều ở cả hai. Thời gian bật 23–41 phút/lượt (~40 lượt gọi, ~190k token), tắt 11–12 phút.
+- Nguồn trượt khi bật (dữ liệu đã lưu): bộ chọn tool trả "none" cho câu tính toán có hai ý (MS01 ×3, MS02 ×2, MS07 ×1)
+  → mất kết quả rule; trích không nguyên văn (`invalid_grounding`); MS04 như D25 (d). Không ca nào do đồ thị hay D25.
+- Kiểm tra rò rỉ: 0 ca ở held-out v2 và cả 3 lượt multistep bật.
+- **Kết luận:** điều kiện "multistep ≥ 9/10" không đạt ở lượt nào (7, 6, 8) → **`USE_GRAPH` giữ tắt** theo đúng điều kiện.
+  Các điều kiện còn lại đạt (tools 100%, chặn nhầm `golden_tools` 0, không lọt). Đồ thị hơn pipeline ~0,5–1 câu/10 ở
+  multistep, không kém ở bộ khác, chậm hơn ~2 lần ở multistep. Gắn tag `phase4-ok2`.
+- Đề xuất (cần chủ dự án quyết): (1) điều kiện bật theo trung bình nhiều lượt và so với pipeline thay cho ngưỡng 9/10 một
+  lượt; (2) bộ chọn tool ổn định hơn với câu nhiều ý (ví dụ chỉ đưa ý tính toán vào bộ chọn tool) — thay đổi Pha 2, cần duyệt.
