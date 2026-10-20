@@ -49,3 +49,6 @@ Kiểm tra cú pháp các lệnh: xem mục "Đã kiểm tra" cuối file.
 - 2026-10-21: **khôi phục thử snapshot vào collection tạm `restore_check`** (lệnh 3c với tên collection khác, không đụng
   `legal_chunks`): `{"result":true,"status":"ok"}`; `restore_check 13196 46dc7fb2…dc2e7` — **trùng checksum bản gốc**; đã xóa
   `restore_check`; `legal_chunks` trước/sau: 13196 / `46dc7fb2…dc2e7`. Bản sao lưu dùng được.
+- 2026-10-21: index thử 4 mẫu rồi index hết vào `legal_forms`: **198 điểm = kỳ vọng** (212 − 14), 156 khóa; `legal_chunks`
+  trước/sau mỗi lần: 13196 / `46dc7fb2…dc2e7`; file đệm luật `embeddings.npy` giữ nguyên SHA256 `f96ad35a…`; file đệm biểu mẫu
+  riêng `embeddings_legal_forms.npy` (+ `.sha256`). Xóa `legal_forms` theo lệnh 3b là quay về trạng thái trước index.
