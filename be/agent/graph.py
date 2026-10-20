@@ -1,4 +1,4 @@
-"""LangGraph wiring and the runner used by the API / eval when USE_GRAPH is on.
+"""LangGraph wiring and the runner used by the API / eval (default; USE_GRAPH=0 turns it off, D28).
 
 Flow: rewrite -> route -> (chitchat | tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check -> synthesize -> final_check).
 All branching is plain Python on the state; the LLM only fills steps that code then validates.

@@ -147,3 +147,14 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
   multistep, không kém ở bộ khác, chậm hơn ~2 lần ở multistep. Gắn tag `phase4-ok2`.
 - Đề xuất (cần chủ dự án quyết): (1) điều kiện bật theo trung bình nhiều lượt và so với pipeline thay cho ngưỡng 9/10 một
   lượt; (2) bộ chọn tool ổn định hơn với câu nhiều ý (ví dụ chỉ đưa ý tính toán vào bộ chọn tool) — thay đổi Pha 2, cần duyệt.
+
+## 2026-10-20 — Duyệt Pha 4 (tag `phase4-ok2`)
+
+### D28. Bật `USE_GRAPH` mặc định
+- Chủ dự án duyệt Pha 4 và quyết định **bật đồ thị mặc định vì đồ án bắt buộc dùng LangGraph**, không phải vì đạt điều
+  kiện đo. Điều kiện "multistep ≥ 9/10" ghi ở D26 **giữ nguyên, không sửa**: điều kiện đó **không đạt**.
+- Số liệu đủ 5 lượt multistep sau D25 (commit `98c7189`/`a6a262c`, hoàn thành đúng): bật 7/10, 6/10, 8/10 (TB 7,0);
+  tắt 6/10, 7/10 (TB 6,5). Trước D25 (D24, `ab620ef`): bật 9/10, tắt 5/10.
+- `api/main.py`: `USE_GRAPH` mặc định `"1"`; `USE_GRAPH=0` chạy pipeline một bước (giữ để so sánh và tái lập).
+- Việc tiếp theo được duyệt: bộ đo mới `golden_multistep_v2.json` (tạo trước khi sửa code), định tuyến từng ý qua bộ
+  chọn tool (không đổi `tool_router`), Phần E, D, I nếu còn thời gian, Phần H cuối.

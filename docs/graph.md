@@ -1,7 +1,7 @@
 # Đồ thị agent (Pha 4, LangGraph 1.2.12)
 
-Mã: `be/agent/` (`state.py`, `planner.py`, `nodes.py`, `graph.py`). Bật bằng biến môi trường `USE_GRAPH=1`
-(mặc định tắt: `/api/chat` chạy pipeline một bước cũ). Quyết định: `docs/decisions_2.md` (D22, D23).
+Mã: `be/agent/` (`state.py`, `planner.py`, `nodes.py`, `graph.py`). Bật mặc định (D28); `USE_GRAPH=0` chạy pipeline một bước cũ.
+Quyết định: `docs/decisions_2.md` (D22, D23, D28).
 
 ## Sơ đồ
 

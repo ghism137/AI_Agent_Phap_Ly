@@ -34,7 +34,7 @@ _state: dict[str, Any] = {}
 class ChatRequest(BaseModel):
     message: str
     history: list[dict[str, Any]] = []  # sanitised by rag.reflection.clean_history; never logged
-    thread_id: str | None = None  # conversation id; with USE_GRAPH=1 an answer to an ask-back resumes this thread
+    thread_id: str | None = None  # conversation id; with the graph (default) an answer to an ask-back resumes this thread
 
 
 def _error(status: int, message: str) -> HTTPException:
@@ -64,7 +64,7 @@ def get_pipeline() -> Any:
             embedder = BgeM3Embedder()
             retriever = RerankingRetriever(Retriever(embedder, get_store()), CrossEncoderReranker())
             pipeline = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
-            if os.getenv("USE_GRAPH") == "1":  # Part C: LangGraph agent; off by default until eval shows it is not worse
+            if os.getenv("USE_GRAPH", "1") == "1":  # LangGraph agent by default (D28); USE_GRAPH=0 = single-step pipeline
                 from agent.graph import AgentRunner
                 pipeline = AgentRunner(pipeline)
             _state["pipeline"] = pipeline

@@ -1,6 +1,6 @@
 """Part C (C8): run golden_multistep.json, including the user's answers to ask-backs. Measurement only.
 
-USE_GRAPH=1 -> LangGraph agent, answers resume the same thread_id; otherwise the single-step pipeline, answers are
+USE_GRAPH unset or 1 (default, D28) -> LangGraph agent, answers resume the same thread_id; otherwise the single-step pipeline, answers are
 sent with the conversation history (what the frontend does today).
 Usage (in be/): python -m eval.run_multistep --out NAME
 Metrics: completed_correct (final status, tool and every expected Điều present), ask_back_correct, not_over_limit,
