@@ -1,6 +1,7 @@
-# FORM-MAP: đề xuất cho Phần I (hỗ trợ biểu mẫu) — CHỜ DUYỆT
+# FORM-MAP: Phần I (hỗ trợ biểu mẫu) — APPROVED
 
-Trạng thái: **đề xuất, chưa index, chưa sửa code hệ thống** (2026-10-21, nhánh `post-final`). Dữ liệu: `DATA/legal_forms`
+Trạng thái: **APPROVED** — người duyệt: chủ dự án, ngày 2026-10-21 (`docs/approvals.md`, mục FM1), đồng ý cả 7 điểm ở mục 7
+kèm các điều kiện ở mục 8. Đề xuất ban đầu viết 2026-10-21 trên nhánh `post-final`. Dữ liệu: `DATA/legal_forms`
 (commit `e71c0c8`). Số liệu dưới đây đo bằng bản chạy thử ngoại tuyến trên `v1/form_chunks.jsonl` (không LLM).
 
 ## 1. Phạm vi chức năng (đã thống nhất với chủ dự án)
@@ -100,3 +101,17 @@ Nghị định 219/2025 dùng chỉ số trên dính chữ ("động10/Type") �
 5. Payload mục 3 và khóa `form_key` = văn bản + số mẫu.
 6. Nhận câu hỏi biểu mẫu bằng từ khóa (mục 4); câu không có từ khóa đi đường luật như cũ.
 7. Bộ đo mục 5 (~12 + ~8 câu, tạo trước khi chạy).
+
+## 8. Điều kiện khi duyệt (chủ dự án, 2026-10-21)
+1. Không sinh văn bản. Yêu cầu "điền giúp tôi" bị từ chối; có cảnh báo không nhập thông tin cá nhân.
+2. Chỉ index 212 biểu mẫu. Hỏi về phụ lục thì nói chưa hỗ trợ.
+3. Mẫu bị cắt mảnh: index kèm cảnh báo ở ĐẦU câu trả lời; không được nói "đây là toàn bộ các mục".
+4. Mẫu trùng: gộp CHỈ khi văn bản sau chuẩn hóa giống hệt (so bằng hash); gần giống thì liệt kê riêng kèm tên văn bản.
+5. Collection riêng `legal_forms`; khóa = văn bản + (phụ lục nếu có) + số mẫu. Trùng khóa lúc index thì DỪNG và báo.
+6. Nhận câu hỏi biểu mẫu bằng từ khóa; `form_not_misused`: 0 câu luật bị chuyển nhầm trên cả 8 bộ golden cũ (đo offline,
+   không gọi LLM, liệt kê câu bị chuyển nhầm nếu có). Có từ khóa mà không tìm thấy mẫu: quay về đường luật, nói rõ không
+   tìm thấy mẫu.
+7. `golden_forms.json` (12) + `golden_forms_heldout.json` (8) tạo TRƯỚC khi chạy, căn cứ nguyên văn từ chính mẫu, có ca bẫy
+   (mẫu không tồn tại, số mẫu trùng giữa văn bản, mẫu cắt mảnh, mẫu không có hướng dẫn, yêu cầu điền hộ). Held-out chỉ để đo.
+- Ghép ô ↔ ghi chú theo quy tắc chặt (mục 0a): chỉ khi "(n)" xuất hiện đúng một lần ở thân mẫu và đúng một ghi chú; còn lại
+  vào ghi chú chung. Kiểm tra 15 mẫu: `docs/form_samples_check.md`.
