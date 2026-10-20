@@ -89,11 +89,13 @@ def to_points(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return points
 
 
-def retrieval_text(point: dict[str, Any]) -> str:
-    """What is embedded: number, title, document and the sections to fill (not the whole form; median 2.115 chars)."""
+def retrieval_text(point: dict[str, Any], limit: int = 1200) -> str:
+    """What is embedded and reranked: number, title, document, the sections to fill and the opening of the body (forms
+    without numbered sections, like "GIẤY ĐỀ NGHỊ VAY VỐN", say what they are for there). Not the whole form."""
     p = parse(point)
     head = f"Mẫu số {point['form_no']} — {point['title']} — {point['doc_number']}"
-    return "\n".join([head, *p["sections"][:15]])[:1500]
+    body = " ".join(str(point.get("content") or "").split())[:600]
+    return "\n".join([head, *p["sections"][:12], body])[:limit]
 
 
 def main(argv: list[str]) -> int:

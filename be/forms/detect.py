@@ -1,0 +1,36 @@
+"""Which questions go to the form branch (FORM-MAP condition 6): keywords only, no LLM. Every other question keeps the
+law path exactly as before. form_not_misused (0 law questions caught) is measured on the 8 old golden sets."""
+
+from __future__ import annotations
+
+import re
+
+FORM_WORDS = re.compile(r"(?i)(mẫu\s+số|biểu\s+mẫu|mẫu\s+đơn|tờ\s+khai|giấy\s+đề\s+nghị|văn\s+bản\s+đề\s+nghị|phiếu\s+thông\s+tin"
+                        r"|theo\s+mẫu|mẫu\s+nào|dùng\s+mẫu|nộp\s+mẫu)")
+FILL = re.compile(r"(?i)\b(điền|soạn|viết|lập|làm)\s+(giúp|hộ|dùm|giùm|thay)\b")
+ANNEX = re.compile(r"(?i)\bphụ\s+lục\b")
+FORM_NO = re.compile(r"(?i)mẫu\s+số\s*:?\s*([0-9]{1,3}[a-zđ]?(?:\s*/\s*[A-Za-z0-9Đđ\-]+)?)")
+DOC_NO = re.compile(r"\b(\d{1,4})\s*/\s*(\d{4})\b")
+
+
+def is_form_question(question: str) -> bool:
+    return bool(FORM_WORDS.search(question or ""))
+
+
+def wants_filling(question: str) -> bool:
+    return bool(FILL.search(question or ""))
+
+
+def asks_annex(question: str) -> bool:
+    """A question about an appendix itself (not a form whose number names it, like "Mẫu số 09/PLIII")."""
+    return bool(ANNEX.search(question or "")) and not FORM_NO.search(question or "")
+
+
+def form_number(question: str) -> str | None:
+    match = FORM_NO.search(question or "")
+    return re.sub(r"\s+", "", match.group(1)) if match else None
+
+
+def doc_prefixes(question: str) -> list[str]:
+    """"145/2020" -> "145/2020/": matched against doc_number ("145/2020/NĐ-CP")."""
+    return [f"{n}/{y}/" for n, y in DOC_NO.findall(question or "")]

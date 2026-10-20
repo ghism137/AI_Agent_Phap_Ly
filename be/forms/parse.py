@@ -43,8 +43,17 @@ def _title(lines: list[str]) -> str:
     match = FORM_NO.match(lines[0]) if lines else None
     if match and match.group(2).strip():
         return match.group(2).strip()
-    return next((l for l in lines[1:25] if len(l) >= 12 and "|" not in l and _upper_ratio(l) > 0.85
-                 and not HEADER.match(l)), "")
+    is_title = lambda l: "|" not in l and _upper_ratio(l) > 0.85 and not HEADER.match(l) and not SECTION.match(l)
+    start = next((i for i, l in enumerate(lines[1:25], 1) if len(l) >= 12 and is_title(l)), None)
+    if start is None:  # an official letter names itself in its subject line: "V/v: Đề nghị hỗ trợ kinh phí … | CỘNG HÒA …"
+        subject = next((l for l in lines[1:25] if l.lower().startswith("v/v")), "")
+        return subject.split("|")[0].split(":", 1)[-1].strip()
+    title = [lines[start]]  # a title wrapped onto up to 2 more upper-case lines ("… VAY VỐN" / "HỖ TRỢ TẠO VIỆC LÀM …")
+    for line in lines[start + 1:start + 3]:
+        if not (is_title(line) and len(line) <= 120 and not SECTION.match(line)):
+            break
+        title.append(line)
+    return " ".join(title)
 
 
 def _ends_block(line: str) -> bool:
