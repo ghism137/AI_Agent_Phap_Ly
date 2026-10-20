@@ -1,0 +1,153 @@
+{
+ "version": 1,
+ "notes": "Phần C sau D28: 10 câu nhiều ý (5 tính toán hai ý, 1 có hỏi lại; 5 tra cứu hai ý), diễn đạt và chủ đề khác golden_multistep.json, tạo 2026-10-20 TRƯỚC khi viết định tuyến từng ý. Chỉ để ĐO. articles_all = Điều của ý tra cứu (ý tính toán được kiểm bằng tool + status). basis cắt nguyên văn tự động từ be/ingestion_output.json; kết quả rule tính bằng legal_tools.runner (không LLM).",
+ "cases": [
+  {
+   "id": "V01",
+   "question": "Cuối tuần vừa rồi là ngày nghỉ hằng tuần, tôi tăng ca 4 giờ, không làm ban đêm, lương giờ của tôi là 70.000 đồng. Công ty phải trả tôi tối thiểu bao nhiêu tiền làm thêm? Ngoài ra, một tháng công ty được cho làm thêm nhiều nhất mấy giờ?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 107"
+    ]
+   },
+   "basis": "Điều 107 (VBPLHN2026): \"Người sử dụng lao động được sử dụng người lao động làm thêm giờ khi đáp ứng đầy đủ các yêu cầu sau đây: a) Phải được sự đồng ý của người lao động; b) Bảo đảm số giờ làm t…\" ; rule: Điều 98 K1b 200% → 70.000 × 4 × 2 = 560.000 đ"
+  },
+  {
+   "id": "V02",
+   "question": "Khách hàng nợ tôi 50 triệu đồng tiền hàng, không phải khoản vay, đã trả chậm 90 ngày, hai bên không thỏa thuận lãi suất chậm trả. Tôi đòi được bao nhiêu tiền lãi chậm trả, và nếu việc chậm trả gây thiệt hại cho tôi thì bên kia có phải bồi thường không?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "dan_su.late_payment",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 360"
+    ]
+   },
+   "basis": "Điều 360 (91_2015_QH13_296215): \"Trách nhiệm bồi thường thiệt hại do vi phạm nghĩa vụ Trường hợp có thiệt hại do vi phạm nghĩa vụ gây ra thì bên có nghĩa vụ phải bồi thường toàn bộ thiệt hại, trừ trường …\" ; rule: Điều 357 + 468: 50.000.000 × 10% × 90/365 ≈ 1.232.877 đ"
+  },
+  {
+   "id": "V03",
+   "question": "Tôi nhận 15 triệu đồng tiền đặt cọc bán xe, nhưng sau đó tôi từ chối bán, hai bên không có thỏa thuận riêng về tiền cọc. Tôi phải trả lại người mua bao nhiêu? Còn hợp đồng mua bán, nếu đã ký thì có hiệu lực từ lúc nào?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "dan_su.deposit",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 401"
+    ]
+   },
+   "basis": "Điều 401 (91_2015_QH13_296215): \"Hợp đồng được giao kết hợp pháp có hiệu lực từ thời điểm giao kết, trừ trường hợp có thỏa thuận khác hoặc luật liên quan có q…\" ; rule: Điều 328 K2: bên nhận cọc từ chối → trả 15.000.000 + 15.000.000 = 30.000.000 đ"
+  },
+  {
+   "id": "V04",
+   "question": "Tôi làm thực tế 48 tháng, trong đó 36 tháng đã đóng bảo hiểm thất nghiệp, 0 tháng đã được chi trả trợ cấp, lương bình quân 06 tháng liền kề là 12.000.000 đồng, hai bên thỏa thuận chấm dứt hợp đồng lao động. Trợ cấp thôi việc của tôi là bao nhiêu, và công ty phải thanh toán hết cho tôi trong thời hạn mấy ngày?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": "lao_dong.severance",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 48"
+    ]
+   },
+   "basis": "Điều 48 (VBPLHN2026): \"Trong thời hạn 14 ngày làm việc kể từ ngày chấm dứt hợp đồng lao động, hai bên có trách nhi…\" ; rule: Điều 46: (48 − 36) tháng = 1 năm × 1/2 × 12.000.000 = 6.000.000 đ"
+  },
+  {
+   "id": "V05",
+   "question": "Tôi được nghỉ phép năm bao nhiêu ngày, và khi đi nghỉ phép thì có được ứng trước tiền lương không?",
+   "turns": [
+    "Năm nay tôi làm đủ 12 tháng, công việc trong điều kiện bình thường, đã làm cho công ty 7 năm."
+   ],
+   "expect": {
+    "ask_back": true,
+    "tool": "lao_dong.leave",
+    "status": "tool_result",
+    "articles_all": [
+     "Điều 101"
+    ]
+   },
+   "basis": "Điều 101 (VBPLHN2026): \"Khi nghỉ hằng năm, người lao động được tạm ứng một khoản tiền ít nhất bằng ti…\" ; rule: Điều 113 K1a + Điều 114: 12 + 1 = 13 ngày"
+  },
+  {
+   "id": "V06",
+   "question": "Những hành vi nào khiến người lao động có thể bị sa thải, và khi xử lý kỷ luật có cần sự tham gia của tổ chức đại diện người lao động không?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 125",
+     "Điều 122"
+    ]
+   },
+   "basis": "Điều 125 (VBPLHN2026): \"Áp dụng hình thức xử lý kỷ luật sa thải Hình thức xử lý kỷ luật sa thải được người sử dụng lao động…\" ; Điều 122 (VBPLHN2026): \"Việc xử lý kỷ luật lao động được quy định như sau: a) Người sử dụng lao động phải chứng minh được lỗi của người lao động; b) Phải có sự tham gia của tổ chức đại diện ngườ…\""
+  },
+  {
+   "id": "V07",
+   "question": "Một hợp đồng lao động phải ghi những nội dung chủ yếu nào, và có bắt buộc phải lập thành văn bản không?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 21",
+     "Điều 14"
+    ]
+   },
+   "basis": "Điều 21 (VBPLHN2026): \"Hợp đồng lao động phải có những nội dung chủ yếu sau đây: a) Tên, địa chỉ của người sử dụng lao động và họ t…\" ; Điều 14 (VBPLHN2026): \"Hợp đồng lao động phải được giao kết bằng văn bản và được làm thành 02 bản, người lao động giữ 01 bản, người…\""
+  },
+  {
+   "id": "V08",
+   "question": "Trộm cắp tài sản ở khung cơ bản bị phạt tù bao lâu, và nếu người phạm tội tự thú thì có được coi là tình tiết giảm nhẹ không?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 173",
+     "Điều 51"
+    ]
+   },
+   "basis": "Điều 173 (135_VBHN-VPQH_672275): \"Tội trộm cắp tài sản 1.[94] Người nào trộm cắp tài sản của người khác trị giá từ 2.000.000 đồng đến dưới 50.000.000 đồng hoặc dưới 2.000.000 đồng nhưng thuộc một trong cá…\" ; Điều 51 (135_VBHN-VPQH_672275): \"Các tình tiết sau đây là tình tiết giảm nhẹ trách nhiệm hình sự: a) Người phạm tội đã ngăn chặn hoặc làm giảm bớt tác hại của tội phạm; b) Người phạm tội tự nguyện sửa ch…\""
+  },
+  {
+   "id": "V09",
+   "question": "Trẻ 14 tuổi tự mua bán tài sản có giá trị thì giao dịch đó cần ai đồng ý, và hợp đồng ký giả tạo để che giấu một giao dịch khác bị xử lý ra sao?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 21",
+     "Điều 124"
+    ]
+   },
+   "basis": "Điều 21 (91_2015_QH13_296215): \"Người từ đủ sáu tuổi đến chưa đủ mười lăm tuổi khi xác lập, thực hiện giao dịch dân sự phải được người đại…\" ; Điều 124 (91_2015_QH13_296215): \"Giao dịch dân sự vô hiệu do giả tạo 1. Khi các bên xác lập giao dịch dân sự một cách giả tạo nh…\""
+  },
+  {
+   "id": "V10",
+   "question": "Một tuần người lao động làm việc bình thường tối đa bao nhiêu giờ, và làm liên tục từ 6 giờ trở lên thì được nghỉ giữa giờ ít nhất bao lâu?",
+   "turns": [],
+   "expect": {
+    "ask_back": false,
+    "tool": null,
+    "status": "answered",
+    "articles_all": [
+     "Điều 105",
+     "Điều 109"
+    ]
+   },
+   "basis": "Điều 105 (VBPLHN2026): \"Thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày và không quá 48 giờ trong 01 tuần. 2. Người sử dụng lao động có quyền quy định thời giờ làm v…\" ; Điều 109 (VBPLHN2026): \"Người lao động làm việc theo thời giờ làm việc quy định tại Điều 105 của Bộ luật này từ 06 giờ trở lên trong một ngày thì được nghỉ giữa giờ ít nhất 30 phút liên tục, làm…\""
+  }
+ ]
+}
