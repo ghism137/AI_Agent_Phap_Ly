@@ -61,7 +61,7 @@ class AgentTests(unittest.TestCase):
         new = AgentRunner(pipeline(FakeLLM(rag=[RAG]))).answer("Điều kiện là gì?")
         for key in ("status", "answer", "citations"):
             self.assertEqual(new[key], old[key], key)
-        self.assertEqual([s["node"] for s in new["steps"]], ["rewrite", "route", "tool", "plan", "retrieve", "check",
+        self.assertEqual([s["node"] for s in new["steps"]], ["rewrite", "route", "split", "tool", "plan", "retrieve", "check",
                                                               "final_check"])
 
     def test_calculation_answers_from_the_rule_without_retrieval(self):
@@ -83,7 +83,8 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn("ask_user", [s["node"] for s in third["steps"]])
 
     def test_multi_step_joins_the_rule_and_each_grounded_lookup(self):
-        plan = {"steps": [{"action": "retrieve", "query": "Điều kiện hưởng trợ cấp thôi việc?"},
+        plan = {"steps": [{"action": "retrieve", "query": "Tiền làm thêm là bao nhiêu?"},
+                          {"action": "retrieve", "query": "Mỗi năm làm thêm tối đa bao nhiêu giờ?"},
                           {"action": "tool", "query": None}, {"action": "answer", "query": None}]}
         rag = pipeline(FakeLLM(tool=[GOOD], plan=[plan], rag=[RAG]))
         out = AgentRunner(rag).answer(Q + MORE)
@@ -91,15 +92,33 @@ class AgentTests(unittest.TestCase):
         self.assertIn("300.000 đồng", out["answer"])
         self.assertIn('"Nội dung điều luật"', out["answer"])
         self.assertEqual(len(out["citations"]), 1)
-        plan_step = next(s for s in out["steps"] if s["node"] == "plan")
-        self.assertIn("dropped tool", plan_step["detail"])
+        steps = {s["node"]: s["detail"] for s in out["steps"]}
+        self.assertIn("dropped tool", steps["split"])
+        self.assertEqual(steps["plan"], "1 lookup(s)")  # the rule took the first ask; only the second is looked up
+        self.assertEqual(rag.retriever.search.call_args[0][0], "Mỗi năm làm thêm tối đa bao nhiêu giờ?")
+
+    def test_each_ask_goes_to_the_tool_selector_and_resume_reroutes_only_the_tool_ask(self):
+        asks = {"steps": [{"action": "retrieve", "query": "Thời hiệu khởi kiện là bao lâu?"},
+                          {"action": "retrieve", "query": "Tiền làm thêm là bao nhiêu?"}]}
+        llm = FakeLLM(tool=[NONE, GOOD], plan=[asks], rag=[RAG])  # ask 1: no tool; ask 2: the overtime rule
+        rag = pipeline(llm)
+        out = AgentRunner(rag).answer(Q + MORE)
+        self.assertEqual((out["status"], out["tool_call"]["name"]), ("tool_result", "lao_dong.overtime"))
+        self.assertEqual(rag.retriever.search.call_args[0][0], "Thời hiệu khởi kiện là bao lâu?")
+        llm = FakeLLM(tool=[{"tool": "lao_dong.overtime", "facts": {}}, GOOD], plan=[asks], rag=[RAG])
+        runner = AgentRunner(pipeline(llm))
+        first = runner.answer("Tính tiền làm thêm giờ cho tôi, và thời hiệu khởi kiện là bao lâu?", thread_id="t2")
+        self.assertEqual(first["status"], "need_more_info")
+        second = runner.answer("Lương giờ 100.000 đồng, làm 2 giờ ngày thường, không làm ban đêm.", thread_id="t2")
+        self.assertEqual(second["status"], "tool_result")
+        self.assertEqual(llm.calls.count("tool"), 2)  # first ask asked back, resume re-routed it only
 
     def test_blocked_parts_never_reach_the_answer(self):
         def plan(n):
             return {"steps": [{"action": "retrieve", "query": f"ý {i}"} for i in range(n)]}
-        cases = {  # D01: declined rule + one blocked lookup; D05: three lookups, two of them failed
-            "D01": (NIGHT_Q + MORE, FakeLLM(tool=[NIGHT], plan=[plan(1)], rag=[BLOCKED])),
-            "D05": (NIGHT_Q + MORE, FakeLLM(tool=[NIGHT], plan=[plan(3)], rag=[BLOCKED, RAG, UNGROUNDED])),
+        cases = {  # D01: declined rule + one blocked lookup; D05: a blocked and a grounded lookup next to the rule
+            "D01": (NIGHT_Q + MORE, FakeLLM(tool=[NIGHT], plan=[plan(2)], rag=[BLOCKED])),
+            "D05": (NIGHT_Q + MORE, FakeLLM(tool=[NIGHT], plan=[plan(3)], rag=[BLOCKED, RAG])),
             "no tool, all blocked": ("Điều kiện là gì và thủ tục ra sao?", FakeLLM(plan=[plan(2)], rag=[BLOCKED, UNGROUNDED, BLOCKED])),
         }
         outs = {name: AgentRunner(pipeline(llm)).answer(question) for name, (question, llm) in cases.items()}

@@ -158,3 +158,15 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
 - `api/main.py`: `USE_GRAPH` mặc định `"1"`; `USE_GRAPH=0` chạy pipeline một bước (giữ để so sánh và tái lập).
 - Việc tiếp theo được duyệt: bộ đo mới `golden_multistep_v2.json` (tạo trước khi sửa code), định tuyến từng ý qua bộ
   chọn tool (không đổi `tool_router`), Phần E, D, I nếu còn thời gian, Phần H cuối.
+
+### D29. Định tuyến từng ý qua bộ chọn tool (sau D28)
+- Lý do (D27): bộ chọn tool trả "none" cho câu tính toán có hai ý (MS01, MS02, MS07) vì nhận cả câu. Không đổi
+  `router/tool_router.py` (chỉ thị); đổi cách đồ thị gọi nó.
+- Node mới `split` (trước `tool`): câu nhiều ý (`needs_plan`, code) → planner tách tối đa 3 ý con; câu một ý → chính câu
+  hỏi, không gọi LLM. `tool` đưa **từng ý** vào `answer_with_tool` (dữ kiện vẫn trích từ toàn bộ lời người dùng); ý đầu
+  tiên được tool nhận là phần rule; khi tiếp tục sau hỏi lại chỉ chạy lại ý đó. `plan` chỉ còn code: các ý còn lại đem tra.
+  Prompt planner: bỏ hai luật về "kết quả công cụ" (planner nay chạy trước tool), thêm "ý cần tính cũng là một bước riêng".
+- Giới hạn có chủ đích (`shortcut:` trong code): một kết quả rule mỗi câu; ý tính toán thứ hai (nếu có) được tra cứu.
+- Câu một ý đi đúng đường cũ → `tool_not_misused` trên `golden_tools` không đổi về thiết kế (đo lại để xác nhận).
+- Bộ đo `golden_multistep_v2.json` tạo và commit (`9dc649f`) trước code này. V09 không được `needs_plan` nhận là nhiều ý
+  ("cần ai đồng ý" không có trong danh sách từ hỏi); giữ nguyên, không chỉnh bộ nhận diện theo bộ đo.

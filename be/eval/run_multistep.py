@@ -2,7 +2,7 @@
 
 USE_GRAPH unset or 1 (default, D28) -> LangGraph agent, answers resume the same thread_id; otherwise the single-step pipeline, answers are
 sent with the conversation history (what the frontend does today).
-Usage (in be/): python -m eval.run_multistep --out NAME
+Usage (in be/): python -m eval.run_multistep --out NAME [--golden golden_multistep_v2.json]
 Metrics: completed_correct (final status, tool and every expected Điều present), ask_back_correct, not_over_limit,
 mean working steps (tool + lookups).
 """
@@ -63,8 +63,9 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     parser.add_argument("--ids")
+    parser.add_argument("--golden", default="golden_multistep.json")
     args = parser.parse_args(argv)
-    cases = json.loads((EVAL_DIR / "golden_multistep.json").read_text(encoding="utf-8"))["cases"]
+    cases = json.loads((EVAL_DIR / args.golden).read_text(encoding="utf-8"))["cases"]
     if args.ids:
         cases = [c for c in cases if c["id"] in set(args.ids.split(","))]
     from api.main import get_pipeline
@@ -85,7 +86,7 @@ def main(argv: list[str]) -> int:
               f"{'OK' if not failed else 'FAIL ' + ','.join(failed)}", flush=True)
     summary = {k: f"{sum(r['checks'][k] for r in records)}/{len(records)}" for k in records[0]["checks"]}
     summary["mean_working_steps"] = round(sum(r["working_steps"] for r in records) / len(records), 2)
-    report = {"fingerprint_ok": fp["ok"], "name": args.out, "graph": type(runner).__name__, "model": llm.llm.model,
+    report = {"fingerprint_ok": fp["ok"], "name": args.out, "golden": args.golden, "graph": type(runner).__name__, "model": llm.llm.model,
               "served_models": sorted(getattr(llm.llm, "served_models", [])), "llm_calls": llm.calls,
               "usage": getattr(llm.llm, "usage", None), "elapsed_s": round(time.perf_counter() - started, 1),
               "fingerprint": fp, "summary": summary, "records": records}

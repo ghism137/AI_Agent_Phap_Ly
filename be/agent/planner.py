@@ -1,7 +1,6 @@
-"""Planner: the LLM proposes extra lookup steps from a closed list; code keeps only valid ones.
-
-The tool step (phase 2, decision D7) always runs first and asking the user is triggered only by missing tool facts,
-so the planner's own "tool" / "ask_user" / "retrieve_again" entries are logged and dropped.
+"""Planner: splits a question with several asks into one sub-question per ask (closed action list); code keeps only
+valid ones. Each ask then goes through the phase 2 tool selector (D7, D29); asks no tool handles are looked up.
+The planner's own "tool" / "ask_user" / "retrieve_again" entries are logged and dropped: code triggers those.
 """
 
 from __future__ import annotations
@@ -28,8 +27,8 @@ Quy tắc:
 - Câu hỏi chỉ có một ý: đúng một bước "retrieve" với chính câu hỏi, rồi "answer".
 - Câu hỏi gồm nhiều ý (ví dụ hỏi "được những gì", "quyền lợi gì", "phải làm gì" khi nghỉ việc): tách thành tối đa
   3 bước "retrieve", mỗi bước một ý (điều kiện hưởng, thời hạn báo trước, thủ tục...).
-- Nếu hệ thống ĐÃ tính xong bằng công cụ và người dùng chỉ hỏi con số đó: không cần "retrieve", chỉ "answer".
-- Không tra lại điều mà kết quả công cụ đã trả lời."""
+- Ý cần tính (tiền làm thêm, lãi, trợ cấp, tiền cọc, số ngày nghỉ...) cũng là một bước "retrieve" riêng: ghi lại đúng
+  ý người dùng hỏi, KHÔNG tự tính, KHÔNG thêm con số."""
 
 
 # Code decides whether the planner (one LLM call, 10-70 s) is needed at all: a question with two asks joined by

@@ -53,12 +53,31 @@ class Nodes:
     def chitchat(self, state: AgentState) -> dict:
         return {"final": {**self._base(state), "answer": GREETING, "citations": [], "status": "chitchat"}}
 
-    def tool(self, state: AgentState) -> dict:
+    def split(self, state: AgentState) -> dict:
+        """Several asks (detected by code): the planner writes one sub-question per ask. One ask: the query itself."""
         started = time.perf_counter()
-        result = self.p.answer_with_tool(state["query"], reflect_question(state["question"]), state.get("history"),
-                                         self._base(state), extra_user_texts=state.get("user_answers"))
-        detail = "none" if result is None else f"{result['tool_call']['name']}: {result['status']}"
-        return {"tool_result": result, **_step("tool", detail, started)}
+        if not planner.needs_plan(state["query"]):  # no LLM call (D25 e1)
+            return {"asks": [state["query"]], **_step("split", "one question", started)}
+        try:
+            raw = self.p.llm.generate(planner.build_prompt(state["query"], "chưa dùng công cụ"),
+                                      system_instruction=planner.SYSTEM, schema=planner.SCHEMA, reasoning_effort="none")
+        except RuntimeError as exc:  # planner down: the whole question is one ask, as in the single-step pipeline
+            raw = {"error": str(exc)}
+        steps, notes = planner.validate_plan(raw, state["query"], tool_answered=False)
+        return {"asks": [s["query"] for s in steps], **_step("split", "; ".join([f"{len(steps)} ask(s)", *notes]), started)}
+
+    def tool(self, state: AgentState) -> dict:
+        """Each ask goes through the phase 2 tool selector (unchanged, D29); the first ask a tool takes is the rule part.
+        shortcut: one rule result per question (later asks are looked up); several tools per question if users need it."""
+        started = time.perf_counter()
+        asks = [state["tool_ask"]] if state.get("tool_ask") else state["asks"]  # resume: only the ask that asked back
+        for ask in asks:
+            result = self.p.answer_with_tool(ask, reflect_question(state["question"]), state.get("history"),
+                                             self._base(state), extra_user_texts=state.get("user_answers"))
+            if result is not None:
+                detail = f"{result['tool_call']['name']}: {result['status']}" + (f" ({ask})" if len(state["asks"]) > 1 else "")
+                return {"tool_result": result, "tool_ask": ask, **_step("tool", detail, started)}
+        return {"tool_result": None, "tool_ask": None, **_step("tool", "none", started)}
 
     def ask_user(self, state: AgentState) -> dict:
         # Re-runs from the top on resume (LangGraph interrupt semantics): keep this node free of side effects.
@@ -68,20 +87,10 @@ class Nodes:
         return {"user_answers": [str(answer)], "steps": [{"node": "ask_user", "detail": "resumed", "latency_s": 0.0}]}
 
     def plan(self, state: AgentState) -> dict:
+        """Code only: every ask the tool did not take is looked up (one ask with a rule answer: no lookup)."""
         started = time.perf_counter()
-        tool = state.get("tool_result")
-        summary = "chưa dùng công cụ" if tool is None else f"{tool['tool_call']['name']} → {tool['status']}"
-        if not planner.needs_plan(state["query"]):  # one ask: the single-step pipeline's plan, no LLM call (fix e)
-            steps, _ = planner.validate_plan({"steps": []}, state["query"], tool_answered=tool is not None)
-            return {"plan": steps, "cursor": 0, **_step("plan", f"{len(steps)} lookup(s); one question, planner skipped", started)}
-        try:
-            raw = self.p.llm.generate(planner.build_prompt(state["query"], summary), system_instruction=planner.SYSTEM,
-                                      schema=planner.SCHEMA, reasoning_effort="none")
-        except RuntimeError as exc:  # planner down: fall back to the single-step pipeline
-            raw = {"error": str(exc)}
-        steps, notes = planner.validate_plan(raw, state["query"], tool_answered=tool is not None)
-        detail = "; ".join([f"{len(steps)} lookup(s)", *notes])
-        return {"plan": steps, "cursor": 0, **_step("plan", detail, started)}
+        steps = [{"action": "retrieve", "query": a} for a in state["asks"] if a != state.get("tool_ask")]
+        return {"plan": steps, "cursor": 0, **_step("plan", f"{len(steps)} lookup(s)", started)}
 
     def execute(self, state: AgentState) -> dict:
         started = time.perf_counter()

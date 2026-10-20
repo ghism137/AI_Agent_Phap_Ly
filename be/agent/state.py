@@ -15,6 +15,8 @@ class AgentState(TypedDict, total=False):
     query: str                                  # standalone question after the phase 1 rewrite
     rewrite: dict[str, Any]
     route: dict[str, Any]                       # semantic router result
+    asks: list[str]                             # one sub-question per ask (the query itself when it has one ask)
+    tool_ask: str | None                        # the ask a tool handled; resume re-routes only this one
     user_answers: Annotated[list[str], add]     # answers given to ask-backs (interrupt/resume)
     tool_result: dict[str, Any] | None          # phase 2 tool outcome, None when no tool applies
     plan: list[dict[str, Any]]                  # validated steps still to run: {"action", "query"}

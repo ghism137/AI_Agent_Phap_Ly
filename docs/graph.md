@@ -18,6 +18,7 @@ graph TD;
 	rewrite(rewrite)
 	route(route)
 	chitchat(chitchat)
+	split(split)
 	tool(tool)
 	ask_user(ask_user)
 	plan(plan)
@@ -35,7 +36,8 @@ graph TD;
 	plan -.-> synthesize;
 	rewrite --> route;
 	route -.-> chitchat;
-	route -.-> tool;
+	route -.-> split;
+	split --> tool;
 	synthesize --> final_check;
 	tool -.-> ask_user;
 	tool -.-> plan;
@@ -54,9 +56,10 @@ graph TD;
 | `rewrite` | `rag.reflection.rewrite_followup` (Pha 1) | Viết lại câu nối tiếp thành câu độc lập |
 | `route` | `SemanticRouter` + `reflect_route` | Phân loại intent/domain |
 | `chitchat` | — | Câu chào cố định |
-| `tool` | `RagPipeline.answer_with_tool` (Pha 2 + validator Pha 3) | Chọn tool, trích dữ kiện, rule tính; kèm câu trả lời của người dùng cho câu hỏi lại |
+| `split` | `agent.planner` (code nhận câu nhiều ý; LLM + code kiểm tra) | Câu một ý: chính câu hỏi, không gọi LLM. Câu nhiều ý: LLM tách thành tối đa 3 ý con (D29) |
+| `tool` | `RagPipeline.answer_with_tool` (Pha 2 + validator Pha 3) | Đưa **từng ý** vào bộ chọn tool (không đổi `tool_router`); ý đầu tiên có tool là phần tính bằng rule; khi tiếp tục sau hỏi lại chỉ chạy lại ý đó |
 | `ask_user` | `langgraph.types.interrupt` | Dừng, chờ người dùng trả lời câu hỏi lại; tiếp tục bằng `Command(resume=...)` cùng `thread_id` |
-| `plan` | `agent.planner` (code nhận câu nhiều ý; LLM + code kiểm tra) | Câu một ý: kế hoạch như pipeline một bước, không gọi LLM. Câu nhiều ý: LLM đề xuất tối đa 3 bước tra cứu từ danh sách đóng |
+| `plan` | — (code) | Mọi ý tool không nhận → một bước tra cứu; câu một ý đã có kết quả rule → không tra |
 | `execute` | `RagPipeline.answer_with_rag` (RAG + validator) | Chạy một bước tra cứu; lặp đến hết kế hoạch hoặc quá thời gian |
 | `check` | — (code) | Chưa có phần nào có căn cứ và không có kết quả tool: thêm một `retrieve_again` với cả câu hỏi |
 | `synthesize` | — (code) | Ghép kết quả tool và các phần tra cứu đã qua validator; phần bị chặn/không có căn cứ chỉ thành một câu "chưa tìm thấy đủ căn cứ"; không gọi LLM |
@@ -64,7 +67,7 @@ graph TD;
 
 ## Cạnh có điều kiện (quyết định bằng code, không bằng LLM)
 
-- `route`: intent `chitchat` → `chitchat`, còn lại → `tool` (D7: mọi câu pháp lý qua bộ chọn tool).
+- `route`: intent `chitchat` → `chitchat`, còn lại → `split` → `tool` (D7, D29: mọi ý pháp lý qua bộ chọn tool).
 - `tool`: trạng thái `need_more_info` → `ask_user`; còn lại (kết quả, từ chối, hoặc không có tool) → `plan`.
 - `plan`: có bước tra cứu → `execute`; không (rule đã trả lời đủ) → `synthesize`.
 - `execute`: còn bước và chưa quá thời gian → `execute`; hết → `check`.

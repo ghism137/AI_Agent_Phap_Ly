@@ -1,6 +1,7 @@
 """LangGraph wiring and the runner used by the API / eval (default; USE_GRAPH=0 turns it off, D28).
 
-Flow: rewrite -> route -> (chitchat | tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check -> synthesize -> final_check).
+Flow: rewrite -> route -> (chitchat | split -> tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check
+-> synthesize -> final_check).
 All branching is plain Python on the state; the LLM only fills steps that code then validates.
 """
 
@@ -25,7 +26,7 @@ TIMEOUT_S = float(os.getenv("AGENT_TIMEOUT_S", "900"))  # each lookup reranks on
 
 
 def _after_route(state: AgentState) -> str:
-    return "chitchat" if state["route"]["intent"] == "chitchat" else "tool"
+    return "chitchat" if state["route"]["intent"] == "chitchat" else "split"
 
 
 def _after_tool(state: AgentState) -> str:
@@ -48,11 +49,12 @@ def _after_check(state: AgentState) -> str:
 def build_graph(pipeline: Any, checkpointer: Any = None):
     nodes = Nodes(pipeline)
     g = StateGraph(AgentState)
-    for name in ("rewrite", "route", "chitchat", "tool", "ask_user", "plan", "execute", "check", "synthesize", "final_check"):
+    for name in ("rewrite", "route", "chitchat", "split", "tool", "ask_user", "plan", "execute", "check", "synthesize", "final_check"):
         g.add_node(name, getattr(nodes, name))
     g.add_edge(START, "rewrite")
     g.add_edge("rewrite", "route")
-    g.add_conditional_edges("route", _after_route, ["chitchat", "tool"])
+    g.add_conditional_edges("route", _after_route, ["chitchat", "split"])
+    g.add_edge("split", "tool")
     g.add_edge("chitchat", END)
     g.add_conditional_edges("tool", _after_tool, ["ask_user", "plan"])
     g.add_edge("ask_user", "tool")
