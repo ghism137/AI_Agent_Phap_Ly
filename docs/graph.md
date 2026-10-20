@@ -26,17 +26,21 @@ graph TD;
 	check(check)
 	synthesize(synthesize)
 	final_check(final_check)
+	form_lookup(form_lookup)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> rewrite;
 	ask_user --> tool;
 	check -.-> execute;
 	check -.-> synthesize;
 	execute -.-> check;
+	form_lookup -.-> __end__;
+	form_lookup -.-> split;
 	plan -.-> execute;
 	plan -.-> synthesize;
 	rewrite --> route;
 	route -.-> __end__;
 	route -.-> chitchat;
+	route -.-> form_lookup;
 	route -.-> split;
 	split --> tool;
 	synthesize --> final_check;
@@ -65,6 +69,7 @@ graph TD;
 | `check` | — (code) | Chưa có phần nào có căn cứ và không có kết quả tool: thêm một `retrieve_again` với cả câu hỏi |
 | `synthesize` | — (code) | Ghép kết quả tool và các phần tra cứu đã qua validator; phần bị chặn/không có căn cứ chỉ thành một câu "chưa tìm thấy đủ căn cứ"; không gọi LLM |
 | `final_check` | `validator.checks.validate_final` | Kiểm tra lại toàn văn đã ghép (số, tên văn bản, Điều/Khoản, chữ lạ) với mọi căn cứ của các phần; không qua → "chưa đủ căn cứ" + trích dẫn hợp lệ |
+| `form_lookup` | `forms.answer.answer_for` + `validator.checks.validate_form` (Phần I, chỉ khi `FORMS_ENABLED=1`) | Câu hỏi biểu mẫu (từ khóa): trả lời bằng code từ `legal_forms` (mục cần điền, ô có/không có hướng dẫn, nguồn); "điền giúp" → từ chối; phụ lục → chưa hỗ trợ; không thấy mẫu → ghi chú rồi đi đường luật |
 
 ## Cạnh có điều kiện (quyết định bằng code, không bằng LLM)
 

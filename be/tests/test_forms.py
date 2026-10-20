@@ -84,5 +84,87 @@ class ExclusionTests(unittest.TestCase):
         self.assertTrue(all(p["is_fragment"] for p in split))             # both warn as fragments
 
 
+
+def _fake_index(texts):
+    """FormIndex built in memory from {form_key: content}: no Qdrant, no models."""
+    from forms.lookup import FormIndex
+    index = FormIndex.__new__(FormIndex)
+    index.forms = {}
+    for key, text in texts.items():
+        doc, no = key.split("#")
+        payload = {"part": 1, "content": text, "is_fragment": False, "form_no": no, "title": parse({"content": text})["title"],
+                   "doc_number": doc, "doc_type": "nghi_dinh", "content_hash": key, "source_refs": [{"source_id": "src:x"}]}
+        index.forms[key] = FormIndex._form(key, {"p": [payload]})
+    index.search = lambda query, limit=3: []
+    return index
+
+
+class FormNodeTests(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from test_agent import FakeLLM, RAG, pipeline
+        self.FakeLLM, self.RAG, self.pipeline = FakeLLM, RAG, pipeline
+        self.index = _fake_index({"145/2020/NĐ-CP#09/PLIII": FORM, "88/2020/NĐ-CP#03": FORM.replace("09/PLIII", "03"),
+                                  "61/2020/NĐ-CP#03": FORM.replace("09/PLIII", "03")})
+
+    def run_q(self, question, enabled, forms):
+        from unittest.mock import patch
+        from agent.graph import AgentRunner
+        llm = self.FakeLLM(rag=[self.RAG])
+        rag = self.pipeline(llm)
+        if forms is not None:
+            rag.forms = forms
+        with patch.dict("os.environ", {"FORMS_ENABLED": enabled}):
+            out = AgentRunner(rag).answer(question)
+        return out, llm, rag
+
+    def test_switch_off_never_calls_the_form_node(self):
+        from unittest.mock import Mock
+        import json
+        trap = Mock(side_effect=AssertionError("form index used while FORMS_ENABLED=0"))
+        trap.by_number = trap.search = trap
+        questions = [c["question"] for c in json.load(open(Path(__file__).resolve().parents[1] / "eval/golden.json",
+                                                             encoding="utf-8"))["cases"][:8]]
+        questions += ["Mẫu số 09/PLIII Nghị định 145/2020/NĐ-CP gồm những mục nào?", "Điền giúp tôi tờ khai này."]
+        for q in questions:
+            with self.subTest(q):
+                off, _, _ = self.run_q(q, "0", trap)
+                before, _, _ = self.run_q(q, "0", None)        # as before Part I: no form index at all
+                self.assertNotIn("form_lookup", [s["node"] for s in off["steps"]])
+                for key in ("status", "answer"):
+                    self.assertEqual(off[key], before[key], key)
+                self.assertEqual([s["node"] for s in off["steps"]], [s["node"] for s in before["steps"]])
+
+    def test_switch_on_answers_forms_by_code_and_keeps_the_law_path(self):
+        out, llm, rag = self.run_q("Mẫu số 09/PLIII Nghị định 145/2020/NĐ-CP gồm những mục nào?", "1", self.index)
+        self.assertEqual(out["status"], "form_form")
+        self.assertEqual([s["node"] for s in out["steps"]][-1], "form_lookup")
+        self.assertIn('(2) "1. Địa chỉ trụ sở (2):": "Ghi đầy đủ địa chỉ nơi đặt trụ sở chính của doanh nghiệp."', out["answer"])
+        self.assertIn("3. Ô mẫu không có hướng dẫn:\n- Không có.", out["answer"])  # (5) has a shared note: general, not "none"
+        self.assertIn('- "(5), (6) Ghi rõ số nhà, đường phố."', out["answer"])
+        self.assertIn("Mẫu chỉ để tham khảo", out["answer"])
+        self.assertEqual(llm.calls.count("rag"), 0)
+        rag.retriever.search.assert_not_called()
+        amb, _, _ = self.run_q("Mẫu số 03 gồm những gì?", "1", self.index)
+        self.assertEqual(amb["status"], "form_ambiguous")
+        self.assertIn("Nghị định 88/2020/NĐ-CP", amb["answer"])
+        refused, _, _ = self.run_q("Điền giúp tôi Mẫu số 03 Nghị định 88/2020/NĐ-CP.", "1", self.index)
+        self.assertEqual(refused["status"], "form_refused")
+        self.assertIn("thông tin cá nhân", refused["answer"])
+        missing, _, _ = self.run_q("Mẫu số 99 Nghị định 145/2020/NĐ-CP gồm những gì?", "1", self.index)
+        self.assertTrue(missing["answer"].startswith("Không tìm thấy Mẫu số 99 của văn bản 145/2020"))
+        self.assertIn("retrieve", [s["node"] for s in missing["steps"]])  # then the law path as before
+        law, _, _ = self.run_q("Điều kiện là gì?", "1", self.index)
+        self.assertNotIn("form_lookup", [s["node"] for s in law["steps"]])
+
+    def test_validator_quotes_must_come_from_the_form(self):
+        from validator.checks import validate_form
+        good = '- (2) "1. Địa chỉ trụ sở (2):": "Ghi đầy đủ địa chỉ nơi đặt trụ sở chính của doanh nghiệp." Mẫu số 09/PLIII'
+        self.assertEqual(validate_form({"answer": good, "status": "form_form"}, [FORM], ["Nghị định 145/2020/NĐ-CP"])["status"],
+                         "form_form")  # form number and "(n)" marks are not unsourced numbers
+        bad = '- (2) "Ghi địa chỉ thường trú của giám đốc."'
+        self.assertEqual(validate_form({"answer": bad, "status": "form_form"}, [FORM], [])["status"], "validation_failed")
+
+
 if __name__ == "__main__":
     unittest.main()

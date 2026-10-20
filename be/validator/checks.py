@@ -143,3 +143,23 @@ def unknown_articles(question: str, articles: dict[str, set[str]] | None) -> lis
     scope = docs or set(articles)
     return [(number, sorted(docs)) for kind, number in sorted(references(question))
             if kind == "điều" and not any(number in articles[d] for d in scope)]
+
+
+QUOTED = re.compile(r'"([^"]+)"')
+CODE_META = re.compile(r"(?m)^Nguồn dữ liệu:.*$|\(nguồn: [0-9a-f]{8}\)|\(nguồn: full\)")
+
+
+def validate_form(result: dict, contents: list[str], names: list[str]) -> dict:
+    """Form answers (Part I): every straight-quoted string must come verbatim from the forms it names; the rest (form
+    numbers, marks "(n)", document numbers) is checked like any answer against those forms and their document names.
+    Source ids and the "@source" tag are metadata written by code, not checked as numbers."""
+    squash = lambda t: re.sub(r"\s+", "", t)
+    corpus = squash("\n".join(contents))
+    bad = [q for q in QUOTED.findall(result["answer"]) if squash(q) not in corpus]
+    verdict = check(CODE_META.sub(" ", QUOTED.sub(" ", result["answer"])), [*contents, *names])
+    problems = [{"type": "quote", "value": q[:60]} for q in bad] + verdict["problems"]
+    result = {**result, "validation": {"ok": not problems, "problems": problems, "warnings": []}}
+    if not problems:
+        return result
+    return {**result, "status": "validation_failed", "pre_validation_answer": result["answer"],
+            "answer": f"{FAILED} (có đoạn trích không khớp nguyên văn mẫu)."}

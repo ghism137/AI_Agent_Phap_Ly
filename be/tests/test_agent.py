@@ -175,7 +175,7 @@ class AgentTests(unittest.TestCase):
             with patch("api.main.get_pipeline", return_value=runner):
                 out = chat(ChatRequest(message="Điều kiện là gì?", thread_id="conv-1"))
             self.assertEqual(set(out), {"answer", "sources", "status", "steps", "thread_id", "waiting_for_user",
-                                        "tool", "missing_fields", "decline_reason", "model"})
+                                        "tool", "missing_fields", "decline_reason", "model", "form"})
             self.assertEqual(out["status"], "answered")
         self.assertEqual(out["thread_id"], "conv-1")  # the graph runner keeps the conversation id
         self.assertTrue(out["steps"])

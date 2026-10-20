@@ -68,12 +68,20 @@ def get_pipeline() -> Any:
 
             llm = OpenAICompatClient()  # fail on a missing key before loading models
             embedder = BgeM3Embedder()
-            retriever = RerankingRetriever(Retriever(embedder, get_store()), CrossEncoderReranker())
+            reranker = CrossEncoderReranker()
+            retriever = RerankingRetriever(Retriever(embedder, get_store()), reranker)
             pipeline = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
             try:  # Điều numbers per document, for questions naming a Điều that does not exist
                 pipeline.articles = get_store().articles_by_doc()
             except Exception as exc:  # the check is skipped, chat still works
                 logger.warning("article list unavailable: %s", type(exc).__name__)
+            from agent.graph import forms_enabled
+            if forms_enabled():  # Part I: blank forms in their own collection, same embedder and reranker
+                try:
+                    from forms.lookup import FormIndex
+                    pipeline.forms = FormIndex(QdrantStore(collection_name="legal_forms").client, embedder, reranker)
+                except Exception as exc:  # no form index: form questions say so and take the law path
+                    logger.warning("form index unavailable: %s", type(exc).__name__)
             if os.getenv("USE_GRAPH", "1") == "1":  # LangGraph agent by default (D28); USE_GRAPH=0 = single-step pipeline
                 from agent.graph import AgentRunner
                 pipeline = AgentRunner(pipeline)
@@ -100,7 +108,7 @@ def to_response(result: dict[str, Any]) -> dict[str, Any]:
             "status": result.get("status"), "steps": result.get("steps", []), "thread_id": result.get("thread_id"),
             "waiting_for_user": result.get("waiting_for_user", False), "tool": _tool_view(result.get("tool_call")),
             "missing_fields": _missing_fields(result), "decline_reason": result.get("decline_reason"),
-            "model": result.get("model")}
+            "model": result.get("model"), "form": result.get("form")}
 
 
 def _tool_view(call: dict[str, Any] | None) -> dict[str, Any] | None:

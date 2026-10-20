@@ -60,3 +60,5 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
 10. **Phần I bị chặn ở khóa trùng (2026-10-21):** 14 đoạn "mục lục danh sách mẫu" mang nhãn như chính mẫu (Nghị định
     374/2025 Mẫu 05, 06, 07, 08, 09, 13, 25, 26, 27, 31, 35; Nghị định 146/2018 Mẫu 1, 4, 8) và Thông tư 11/2022 Mẫu 02 có
     2 nguồn cắt phần khác nhau. Cần chủ dự án chọn cách xử lý trước khi index (xem báo cáo ngày 2026-10-21).
+11. **Biểu mẫu — diễn giải bằng ngôn ngữ đơn giản**, có validator chặn ý không có trong ghi chú gốc (Phần I chỉ trích
+    nguyên văn, không để LLM viết lại hay diễn giải).

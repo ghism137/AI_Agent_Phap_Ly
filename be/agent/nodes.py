@@ -14,7 +14,7 @@ from legal_tools.specs import TOOL_SPECS
 from rag.prompt import INSUFFICIENT, build_prompt
 from rag.reflection import EVIDENCE_HEADER, clean_history, reflect_question, reflect_route, rewrite_followup
 from rag.doc_names import display_name
-from validator.checks import unknown_articles, validate_final
+from validator.checks import unknown_articles, validate_final, validate_form
 
 GREETING = "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?"
 PART_MISSING = "Chưa tìm thấy đủ căn cứ trong dữ liệu cho một phần câu hỏi."
@@ -144,7 +144,26 @@ class Nodes:
         users += [reflect_question(state["question"]), *state.get("user_answers", [])]
         final = validate_final(state["final"], sources, users, TOOL_SPECS, EVIDENCE_HEADER)
         detail = "ok" if final["final_validation"]["ok"] else "blocked"
+        if state.get("form_note"):  # written by code, said after validation so its form number is not checked as law
+            final = {**final, "answer": f"{state['form_note']}\n\n{final['answer']}"}
         return {"final": final, **_step("final_check", detail, started)}
+
+    def form_lookup(self, state: AgentState) -> dict:
+        """Part I (behind FORMS_ENABLED): a form question answered by code from `legal_forms`; refusal for "điền giúp",
+        "not supported" for appendices; no form found -> a note, then the law path as before (FORM-MAP condition 6)."""
+        from forms.answer import answer_for, doc_name
+        started = time.perf_counter()
+        index = getattr(self.p, "forms", None)
+        if index is None:  # switch on but no form index loaded: law path, said plainly
+            return {"form_note": "Chưa tải được dữ liệu biểu mẫu; trả lời theo dữ liệu luật.",
+                    **_step("form_lookup", "no form index", started)}
+        found = answer_for(state["query"], index)
+        if found["kind"] == "not_found":
+            return {"form_note": found["answer"], **_step("form_lookup", "not_found → law path", started)}
+        names = [doc_name(index.forms[item["key"]]) for item in (found.get("form") or {}).get("items", [])]
+        final = validate_form({**self._base(state), "answer": found["answer"], "citations": [],
+                               "status": f"form_{found['kind']}", "form": found.get("form")}, found["contents"], names)
+        return {"final": final, **_step("form_lookup", found["kind"], started)}
 
 
 def _no_such_article(missing: list[tuple[str, list[str]]], articles: dict[str, set[str]]) -> str:

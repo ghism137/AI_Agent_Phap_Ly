@@ -20,16 +20,28 @@ from langgraph.graph import StateGraph
 from langgraph.types import Command
 
 from agent.nodes import Nodes
+from forms.detect import is_form_question
 from agent.state import AgentState
 
 RECURSION_LIMIT = 30  # ~2 graph steps per working step; the plan itself is capped at 4 working steps
 TIMEOUT_S = float(os.getenv("AGENT_TIMEOUT_S", "900"))  # each lookup reranks on CPU (~100 s)
 
 
+def forms_enabled() -> bool:
+    """Part I switch, read on every question: FORMS_ENABLED=0 never calls the form node (behaviour of `before-forms`)."""
+    return os.getenv("FORMS_ENABLED", "0") == "1"
+
+
 def _after_route(state: AgentState) -> str:
     if state.get("final"):  # route answered already: the question names a Điều that does not exist
         return END
-    return "chitchat" if state["route"]["intent"] == "chitchat" else "split"
+    if state["route"]["intent"] == "chitchat":
+        return "chitchat"
+    return "form_lookup" if forms_enabled() and is_form_question(state["query"]) else "split"
+
+
+def _after_form(state: AgentState) -> str:
+    return END if state.get("final") else "split"  # no form found: the law path answers, after the form note
 
 
 def _after_tool(state: AgentState) -> str:
@@ -52,11 +64,12 @@ def _after_check(state: AgentState) -> str:
 def build_graph(pipeline: Any, checkpointer: Any = None):
     nodes = Nodes(pipeline)
     g = StateGraph(AgentState)
-    for name in ("rewrite", "route", "chitchat", "split", "tool", "ask_user", "plan", "execute", "check", "synthesize", "final_check"):
+    for name in ("rewrite", "route", "chitchat", "split", "tool", "ask_user", "plan", "execute", "check", "synthesize", "final_check", "form_lookup"):
         g.add_node(name, getattr(nodes, name))
     g.add_edge(START, "rewrite")
     g.add_edge("rewrite", "route")
-    g.add_conditional_edges("route", _after_route, ["chitchat", "split", END])
+    g.add_conditional_edges("route", _after_route, ["chitchat", "split", "form_lookup", END])
+    g.add_conditional_edges("form_lookup", _after_form, ["split", END])
     g.add_edge("split", "tool")
     g.add_edge("chitchat", END)
     g.add_conditional_edges("tool", _after_tool, ["ask_user", "plan"])
