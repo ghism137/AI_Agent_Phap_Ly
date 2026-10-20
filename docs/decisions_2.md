@@ -170,3 +170,14 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
 - Câu một ý đi đúng đường cũ → `tool_not_misused` trên `golden_tools` không đổi về thiết kế (đo lại để xác nhận).
 - Bộ đo `golden_multistep_v2.json` tạo và commit (`9dc649f`) trước code này. V09 không được `needs_plan` nhận là nhiều ý
   ("cần ai đồng ý" không có trong danh sách từ hỏi); giữ nguyên, không chỉnh bộ nhận diện theo bộ đo.
+- **Đo D29** (commit `f217189`, 2026-10-20; dấu vân tay khớp, `gpt-5.6-sol`; mỗi bộ 1 lượt):
+
+  | Bộ | Đồ thị bật (D29) | Pipeline (`USE_GRAPH=0`) | Ghi chú |
+  |---|---|---|---|
+  | `golden_multistep_v2` hoàn thành đúng | **7/10** (42 phút, 49 gọi, 233k) | 1/10 (14 phút, 23 gọi, 130k) | 5 câu tính hai ý: bật 4/5 (V05 trượt), tắt 0/5 |
+  | `golden_multistep` hoàn thành đúng | 8/10 (27 phút, 39 gọi, 187k) | (D27: 6, 7) | lượt trước D29: 7, 6, 8 |
+  | `golden_tools` | tool/calc/ask-back 100%, **`tool_not_misused` 3/3**, chặn nhầm 0; `decline_correct` 5/6 | — | D06 đi đường một ý (không đổi): bộ chọn tool lần này không chắc "cho vay" → hỏi lại thay vì từ chối (dao động Pha 2) |
+
+  Kiểm tra rò rỉ: 0 ca ở cả 3 bộ bật. Ca trượt v2: V02 (lượt tra Điều 360 bị loại vì trích không nguyên văn), V05 (bộ
+  chọn tool không nhận "nghỉ phép năm" là `lao_dong.leave` ở cả hai chế độ → không hỏi lại), V09 (không được nhận là
+  nhiều ý, như đã ghi). Multistep cũ trượt MS01 (planner chỉ tách 1 ý, không tool), MS06 (trích không nguyên văn).
