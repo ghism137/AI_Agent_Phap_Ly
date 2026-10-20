@@ -19,6 +19,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(PROJECT_ROOT / ".env")
 
 
+LAW_PAYLOAD_KEYS = ("chunk_id", "content", "domain", "doc_type", "doc_name", "year", "chapter", "article", "clause",
+                    "point", "status", "source_file")
+
+
 def deterministic_point_id(chunk_id: str) -> str:
     """Map a source chunk ID to a stable UUID accepted by Qdrant."""
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"legal-chunk:{chunk_id}"))
@@ -92,6 +96,7 @@ class QdrantStore:
         chunks: Sequence[dict[str, Any]],
         vectors: Sequence[Sequence[float]],
         batch_size: int = 64,
+        payload_keys: Sequence[str] = LAW_PAYLOAD_KEYS,
     ) -> int:
 
         if len(chunks) != len(vectors):
@@ -139,23 +144,7 @@ class QdrantStore:
             ):
                 chunk_id = str(chunk["chunk_id"])
 
-                payload = {
-                    key: chunk.get(key)
-                    for key in (
-                        "chunk_id",
-                        "content",
-                        "domain",
-                        "doc_type",
-                        "doc_name",
-                        "year",
-                        "chapter",
-                        "article",
-                        "clause",
-                        "point",
-                        "status",
-                        "source_file",
-                    )
-                }
+                payload = {key: chunk.get(key) for key in payload_keys}
 
                 points.append(
                     PointStruct(

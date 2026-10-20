@@ -140,3 +140,42 @@ class LegalParserTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VectorCacheTests(unittest.TestCase):
+    """Part I fix: one cache per dataset, checked against the texts it was built from (temporary folder only)."""
+
+    def test_cache_is_per_dataset_and_checked_by_content(self):
+        import tempfile
+        from unittest.mock import Mock
+
+        import numpy as np
+
+        from ingestion.indexer import cache_file, index_chunks
+
+        root = Path("/project")
+        self.assertEqual(cache_file(root, Path("ingestion_output.json")).name, "embeddings.npy")  # law cache keeps its name
+        self.assertEqual(cache_file(root, Path("legal_forms.json")).name, "embeddings_legal_forms.npy")
+
+        class Embedder:
+            calls = 0
+
+            def encode(self, texts):
+                Embedder.calls += 1
+                return np.array([[float(len(t)), float(Embedder.calls)] for t in texts])
+
+        store = Mock()
+        store.upsert.side_effect = lambda chunks, vectors, **_: len(chunks)
+        laws = [{"chunk_id": "a", "content": "Điều 1"}, {"chunk_id": "b", "content": "Điều 2"}]
+        forms = [{"chunk_id": "x", "content": "Mẫu số 01"}, {"chunk_id": "y", "content": "Mẫu số 02"}]  # same count
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "embeddings.npy"
+            index_chunks(laws, Embedder(), store, cache_path=cache)
+            index_chunks(laws, Embedder(), store, cache_path=cache)
+            self.assertEqual(Embedder.calls, 1)  # same texts: reused
+            index_chunks(forms, Embedder(), store, cache_path=cache)
+            self.assertEqual(Embedder.calls, 2)  # same count, other texts: recomputed, never reused
+            legacy = Path(tmp) / "legacy.npy"
+            np.save(legacy, np.zeros((2, 2)))  # a cache saved before checksums existed
+            index_chunks(laws, Embedder(), store, cache_path=legacy)
+            self.assertEqual(Embedder.calls, 2)  # trusted on count, as before

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -39,35 +40,58 @@ def build_retrieval_text(chunk: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def cache_file(project_root: Path, input_path: Path) -> Path:
+    """One vector cache per dataset (Part I fix): the law index keeps its historical name; any other input gets its own
+    file, so indexing forms can never overwrite or reuse the law vectors."""
+    name = "embeddings.npy" if input_path.name == "ingestion_output.json" else f"embeddings_{input_path.stem}.npy"
+    return project_root / "embeddings_output" / name
+
+
+def _texts_checksum(texts: list[str]) -> str:
+    return hashlib.sha256("\n\x00".join(texts).encode("utf-8")).hexdigest()
+
+
+def _load_cache(cache_path: Path | None, count: int, checksum: str) -> Any:
+    if not cache_path or not cache_path.exists():
+        return None
+    sidecar = cache_path.with_suffix(".sha256")
+    if sidecar.exists():
+        if sidecar.read_text(encoding="utf-8").strip() != checksum:
+            print(f"Cache {cache_path.name} was built from other texts. Recomputing...")
+            return None
+    else:
+        # shortcut: a cache saved before checksums (the law cache) is trusted on count alone; rebuild it to get a sidecar
+        print(f"Cache {cache_path.name} has no checksum; trusting it only because the count matches.")
+    vectors = np.load(cache_path)
+    if len(vectors) != count:
+        print("Cached vector count does not match chunks. Recomputing...")
+        return None
+    print(f"Loaded cached embeddings from {cache_path}")
+    return vectors
+
+
 def index_chunks(
-    chunks: list[dict[str, Any]], embedder: Any, store: Any, cache_path: Path | None = None
+    chunks: list[dict[str, Any]], embedder: Any, store: Any, cache_path: Path | None = None,
+    text_for: Any = build_retrieval_text, payload_keys: tuple[str, ...] | None = None,
 ) -> int:
-    """Embed and upsert chunks, caching vectors to disk to prevent re-computation."""
+    """Embed and upsert chunks; vectors are cached on disk with a checksum of the texts they were computed from."""
     if not chunks:
         return 0
-
-    vectors = None
-    # 1. Kiểm tra nếu đã có cache vector từ trước
-    if cache_path and cache_path.exists():
-        print(f"Loading cached embeddings from {cache_path}...")
-        vectors = np.load(cache_path)
-        if len(vectors) != len(chunks):
-            print("Cached vector count does not match chunks. Recomputing...")
-            vectors = None
-
-    # 2. Nếu chưa có cache, tiến hành encode và lưu lại
+    texts = [text_for(chunk) for chunk in chunks]
+    checksum = _texts_checksum(texts)
+    vectors = _load_cache(cache_path, len(chunks), checksum)
     if vectors is None:
-        texts = [build_retrieval_text(chunk) for chunk in chunks]
         vectors = embedder.encode(texts)
         if cache_path:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             np.save(cache_path, vectors)
+            cache_path.with_suffix(".sha256").write_text(checksum, encoding="utf-8")
             print(f"Saved embeddings cache to {cache_path}")
 
     if len(vectors) != len(chunks):
         raise ValueError(
             "Embedder returned a different number of vectors than chunks")
-    return store.upsert(chunks, vectors)
+    return store.upsert(chunks, vectors) if payload_keys is None else store.upsert(chunks, vectors, payload_keys=payload_keys)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,8 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     if not isinstance(chunks, list):
         raise ValueError(f"Expected a JSON array of chunks in {args.input}")
 
-    # Đường dẫn lưu cache vector vào thư mục embeddings_output
-    cache_path = project_root / "embeddings_output" / "embeddings.npy"
+    cache_path = cache_file(project_root, args.input)
 
     count = index_chunks(
         chunks,
