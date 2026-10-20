@@ -21,6 +21,8 @@ be/.env
 # Windows
 Thumbs.db
 be/embeddings_output/embeddings.npy
+be/embeddings_output/embeddings_*.npy
+be/embeddings_output/*.sha256
 
 # Eval runs: keep only the committed baseline
 be/eval/results/*
