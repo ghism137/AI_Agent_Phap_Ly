@@ -10,7 +10,7 @@ import re
 import unicodedata
 from typing import Any
 
-from rag.doc_names import all_names, normalize
+from rag.doc_names import all_names, mentioned_docs, normalize
 from validator.numbers import all_numbers, quantities, references
 
 DOC_TYPES = ("văn bản hợp nhất", "thông tư liên tịch", "bộ luật", "nghị định", "nghị quyết", "thông tư", "quyết định",
@@ -132,3 +132,14 @@ def validate_final(result: dict, sources: dict[str, dict], user_texts: list[str]
         return result
     return {**result, "status": "validation_failed", "pre_validation_answer": result["answer"],
             "answer": f"{FAILED} ({describe(verdict['problems'])})." + (evidence_header + evidence if evidence else "")}
+
+
+def unknown_articles(question: str, articles: dict[str, set[str]] | None) -> list[tuple[str, list[str]]]:
+    """Điều numbers the question names that do not exist: in the document it names, or in no indexed document when it
+    names none. [(number, [doc_name, ...])]. Without the article list (tests, eval stubs) nothing is checked."""
+    if not articles:
+        return []
+    docs = mentioned_docs(question, articles) & set(articles)
+    scope = docs or set(articles)
+    return [(number, sorted(docs)) for kind, number in sorted(references(question))
+            if kind == "điều" and not any(number in articles[d] for d in scope)]

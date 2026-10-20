@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 
@@ -41,3 +42,15 @@ def is_known_name(name: str) -> bool:
 def all_names() -> list[str]:
     """Every official name, short name and alias in the table (for substring checks by the validator)."""
     return [n for doc in _documents().values() for n in (doc["official_name"], doc["short_name"], *doc["aliases"])]
+
+
+def mentioned_docs(text: str, indexed: Iterable[str]) -> set[str]:
+    """doc_names a question names: by official name/alias in the table, or by number/year ("145/2020" -> 145_2020_...).
+    Only the 3 main documents have table entries (D8), so the number form covers the others."""
+    wanted = f" {normalize(text)} "
+    found = {doc_name for doc_name, doc in _documents().items()
+             if any(re.search(rf"(?<!\w){re.escape(normalize(n))}(?!\w)", wanted)
+                    for n in (doc["official_name"], doc["short_name"], *doc["aliases"]) if normalize(n))}
+    numbers = {f"{n}_{y}_" for n, y in re.findall(r"\b(\d{1,4})\s*/\s*(\d{4})\b", text or "")}
+    found |= {d for d in indexed if any(d.startswith(prefix) for prefix in numbers)}
+    return found

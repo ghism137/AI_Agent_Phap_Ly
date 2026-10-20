@@ -35,6 +35,7 @@ graph TD;
 	plan -.-> execute;
 	plan -.-> synthesize;
 	rewrite --> route;
+	route -.-> __end__;
 	route -.-> chitchat;
 	route -.-> split;
 	split --> tool;
@@ -54,7 +55,7 @@ graph TD;
 | Node | Bọc code | Việc |
 |---|---|---|
 | `rewrite` | `rag.reflection.rewrite_followup` (Pha 1) | Viết lại câu nối tiếp thành câu độc lập |
-| `route` | `SemanticRouter` + `reflect_route` | Phân loại intent/domain |
+| `route` | `SemanticRouter` + `reflect_route` | Phân loại intent/domain; câu hỏi nêu Điều không có trong văn bản được nhắc (hoặc trong mọi văn bản) → trả lời ngay bằng code (bước `reference_check`), không tra cứu |
 | `chitchat` | — | Câu chào cố định |
 | `split` | `agent.planner` (code nhận câu nhiều ý; LLM + code kiểm tra) | Câu một ý: chính câu hỏi, không gọi LLM. Câu nhiều ý: LLM tách thành tối đa 3 ý con (D29) |
 | `tool` | `RagPipeline.answer_with_tool` (Pha 2 + validator Pha 3) | Đưa **từng ý** vào bộ chọn tool (không đổi `tool_router`); ý đầu tiên có tool là phần tính bằng rule; khi tiếp tục sau hỏi lại chỉ chạy lại ý đó |
@@ -67,7 +68,7 @@ graph TD;
 
 ## Cạnh có điều kiện (quyết định bằng code, không bằng LLM)
 
-- `route`: intent `chitchat` → `chitchat`, còn lại → `split` → `tool` (D7, D29: mọi ý pháp lý qua bộ chọn tool).
+- `route`: Điều được hỏi không tồn tại (D32) → kết thúc; intent `chitchat` → `chitchat`; còn lại → `split` → `tool` (D7, D29).
 - `tool`: trạng thái `need_more_info` → `ask_user`; còn lại (kết quả, từ chối, hoặc không có tool) → `plan`.
 - `plan`: có bước tra cứu → `execute`; không (rule đã trả lời đủ) → `synthesize`.
 - `execute`: còn bước và chưa quá thời gian → `execute`; hết → `check`.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import uuid
 from collections.abc import Sequence
 from pathlib import Path  # NEW
@@ -52,6 +53,22 @@ class QdrantStore:
         self.collection_name = collection_name
         self._vector_params = VectorParams
         self._distance = Distance.COSINE
+
+    def articles_by_doc(self) -> dict[str, set[str]]:
+        """{doc_name: {"112", "12a", ...}}: the Điều numbers each indexed document has (payload only, no vectors).
+        Read once at startup so a question naming a Điều that does not exist is answered by code (post-final fix)."""
+        found: dict[str, set[str]] = {}
+        offset = None
+        while True:
+            points, offset = self.client.scroll(self.collection_name, limit=5000, offset=offset,
+                                                with_payload=["doc_name", "article"], with_vectors=False)
+            for point in points:
+                payload = point.payload or {}
+                number = re.search(r"(\d+[a-zđ]?)\s*$", str(payload.get("article") or "").lower())
+                if number:
+                    found.setdefault(str(payload.get("doc_name")), set()).add(number.group(1))
+            if offset is None:
+                return found
 
     def ensure_collection(self, vector_size: int) -> None:
         collections = self.client.get_collections().collections

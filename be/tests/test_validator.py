@@ -10,7 +10,7 @@ from legal_tools.render import render_outcome
 from legal_tools.runner import run_tool
 from legal_tools.specs import TOOL_SPECS
 from rag.reflection import EVIDENCE_HEADER
-from validator.checks import check, doc_mentions, validate_rag, validate_tool
+from validator.checks import check, doc_mentions, unknown_articles, validate_rag, validate_tool
 from validator.numbers import references
 
 ART35 = ("Điều 35. Quyền đơn phương chấm dứt hợp đồng lao động của người lao động\n1. Người lao động có quyền đơn phương "
@@ -79,6 +79,19 @@ class AllowsTests(unittest.TestCase):
         self.assertFalse(check("phạt tù 173 tháng", [fu03])["ok"])
         self.assertTrue(check("báo trước 30 ngày theo Điều 35", ["Điều 35. ... ít nhất 30 ngày"])["ok"])
         self.assertEqual(references("Điều 12, 30 ngày"), {("điều", "12")})  # a unit ends the list
+
+    def test_question_naming_a_missing_article(self):
+        articles = {"VBPLHN2026": {str(n) for n in range(1, 221)}, "91_2015_QH13_296215": {str(n) for n in range(1, 690)},
+                    "145_2020_ND-CP_459400": {str(n) for n in range(1, 120)}}
+        self.assertEqual(unknown_articles("Theo Điều 999 Bộ luật Lao động thì người lao động được gì?", articles),
+                         [("999", ["VBPLHN2026"])])
+        self.assertEqual(unknown_articles("Điều 300 Bộ luật Lao động quy định gì?", articles),  # BLDS has 300, BLLĐ not
+                         [("300", ["VBPLHN2026"])])
+        self.assertEqual(unknown_articles("Điều 999 quy định gì?", articles), [("999", [])])  # no document named
+        for ok in ("Điều 112 Bộ luật Lao động quy định gì?", "Điều 300 quy định gì?", "Điều 46 Nghị định 145/2020/NĐ-CP",
+                   "Tôi làm thêm 30 ngày", "Người lao động được nghỉ Tết mấy ngày?"):
+            self.assertEqual(unknown_articles(ok, articles), [], ok)
+        self.assertEqual(unknown_articles("Điều 999 Bộ luật Lao động", None), [])  # no article list: nothing checked
 
     def test_letters_outside_the_latin_script_fail(self):
         fu03 = "Vì vậy, cần xác định конкрет thể hành vi trộm cắp thuộc trường hợp nào."  # seen in FU03 (graph on)

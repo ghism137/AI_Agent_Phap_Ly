@@ -27,6 +27,8 @@ TIMEOUT_S = float(os.getenv("AGENT_TIMEOUT_S", "900"))  # each lookup reranks on
 
 
 def _after_route(state: AgentState) -> str:
+    if state.get("final"):  # route answered already: the question names a Điều that does not exist
+        return END
     return "chitchat" if state["route"]["intent"] == "chitchat" else "split"
 
 
@@ -54,7 +56,7 @@ def build_graph(pipeline: Any, checkpointer: Any = None):
         g.add_node(name, getattr(nodes, name))
     g.add_edge(START, "rewrite")
     g.add_edge("rewrite", "route")
-    g.add_conditional_edges("route", _after_route, ["chitchat", "split"])
+    g.add_conditional_edges("route", _after_route, ["chitchat", "split", END])
     g.add_edge("split", "tool")
     g.add_edge("chitchat", END)
     g.add_conditional_edges("tool", _after_tool, ["ask_user", "plan"])

@@ -12,7 +12,8 @@ export const NODE_LABELS = {
   retrieve_again: 'Tra cứu lại',
   check: 'Kiểm tra kết quả tra cứu',
   synthesize: 'Ghép câu trả lời',
-  final_check: 'Kiểm tra căn cứ lần cuối'
+  final_check: 'Kiểm tra căn cứ lần cuối',
+  reference_check: 'Kiểm tra số Điều được hỏi'
 }
 
 const DEFAULT_TEXT = 'Trợ lý đang đối soát cơ sở dữ liệu luật...'

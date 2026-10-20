@@ -54,3 +54,6 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
 6. **Bộ nhận diện câu nhiều ý** (`needs_plan`) sót dạng hỏi "cần ai…" (V09).
 7. **Truy xuất hybrid** dense + sparse BGE-M3 (cần index lại) và thử `AITeamVN/Vietnamese_Reranker`.
 8. **Validator hiểu nghĩa**: LLM chấm từng ý (chỉ cảnh báo, không chặn) bổ sung cho kiểm tra chữ/số hiện có.
+9. **Tên chính thức cho 148 văn bản** chưa có trong `be/config/official_doc_names.json` (chỉ có BLLĐ, BLDS, BLHS): câu trả
+   lời đang hiện mã file (`56_2026_TT-BXD_713655`). Mỗi mục cần bằng chứng từ tiêu đề chính file `.docx` như D8 (ví dụ
+   Thông tư 56: "Số: 56/2026/TT-BXD, Hà Nội, ngày 06 tháng 7 năm 2026", Bộ Xây dựng) và chưa đối chiếu nguồn chính thức.

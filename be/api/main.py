@@ -70,6 +70,10 @@ def get_pipeline() -> Any:
             embedder = BgeM3Embedder()
             retriever = RerankingRetriever(Retriever(embedder, get_store()), CrossEncoderReranker())
             pipeline = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
+            try:  # Điều numbers per document, for questions naming a Điều that does not exist
+                pipeline.articles = get_store().articles_by_doc()
+            except Exception as exc:  # the check is skipped, chat still works
+                logger.warning("article list unavailable: %s", type(exc).__name__)
             if os.getenv("USE_GRAPH", "1") == "1":  # LangGraph agent by default (D28); USE_GRAPH=0 = single-step pipeline
                 from agent.graph import AgentRunner
                 pipeline = AgentRunner(pipeline)

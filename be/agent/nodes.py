@@ -13,7 +13,8 @@ from agent.state import AgentState
 from legal_tools.specs import TOOL_SPECS
 from rag.prompt import INSUFFICIENT, build_prompt
 from rag.reflection import EVIDENCE_HEADER, clean_history, reflect_question, reflect_route, rewrite_followup
-from validator.checks import validate_final
+from rag.doc_names import display_name
+from validator.checks import unknown_articles, validate_final
 
 GREETING = "Xin chào! Bạn muốn tra cứu vấn đề pháp luật nào?"
 PART_MISSING = "Chưa tìm thấy đủ căn cứ trong dữ liệu cho một phần câu hỏi."
@@ -48,7 +49,17 @@ class Nodes:
     def route(self, state: AgentState) -> dict:
         started = time.perf_counter()
         route = reflect_route(self.p.router.route(state["query"]))
-        return {"route": route, **_step("route", route["intent"], started)}
+        step = _step("route", route["intent"], started)
+        articles = getattr(self.p, "articles", None)  # {doc_name: Điều numbers}, read from the index at startup
+        missing = [] if route["intent"] == "chitchat" else unknown_articles(state["query"], articles)
+        if not missing:
+            return {"route": route, **step}
+        # The question names a Điều that does not exist: say so instead of answering another article (post-final fix)
+        final = {**self._base({**state, "route": route}), "answer": _no_such_article(missing, articles), "citations": [],
+                 "status": "insufficient_context"}
+        detail = "; ".join(f"Điều {n} không có" for n, _ in missing)
+        return {"route": route, "final": final, "steps": [*step["steps"], {"node": "reference_check", "detail": detail,
+                                                                           "latency_s": 0.0}]}
 
     def chitchat(self, state: AgentState) -> dict:
         return {"final": {**self._base(state), "answer": GREETING, "citations": [], "status": "chitchat"}}
@@ -134,6 +145,19 @@ class Nodes:
         final = validate_final(state["final"], sources, users, TOOL_SPECS, EVIDENCE_HEADER)
         detail = "ok" if final["final_validation"]["ok"] else "blocked"
         return {"final": final, **_step("final_check", detail, started)}
+
+
+def _no_such_article(missing: list[tuple[str, list[str]]], articles: dict[str, set[str]]) -> str:
+    """Written by code from the index: which Điều is missing and, for a named document, the range it does have."""
+    lines = []
+    for number, docs in missing:
+        if len(docs) == 1:
+            have = sorted(int(n) for n in articles[docs[0]] if n.isdigit())
+            lines.append(f"Dữ liệu không có Điều {number} của {display_name(docs[0])} (văn bản này trong dữ liệu có từ "
+                         f"Điều {have[0]} đến Điều {have[-1]}).")
+        else:
+            lines.append(f"Không tìm thấy Điều {number} trong các văn bản của dữ liệu.")
+    return " ".join(lines) + " Bạn kiểm tra lại số điều, hoặc hỏi theo nội dung cần tra cứu."
 
 
 def _combine(tool: dict | None, parts: list[dict], base: dict, timed_out: bool) -> dict:

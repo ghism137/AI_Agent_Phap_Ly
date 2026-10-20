@@ -203,3 +203,21 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
   trống (`[CÓ hoặc KHÔNG]`, `[ĐÃ DUYỆT hoặc CHƯA DUYỆT]`) → coi là không đạt, không làm. Dữ liệu mẫu trắng vẫn ở
   `DATA/legal_forms` (commit `e71c0c8`), chưa index; collection luật không bị đụng tới.
 - Các mục tối ưu đã phát hiện ghi vào `future_work.md` theo thứ tự ưu tiên, không làm trong đồ án.
+
+## 2026-10-21 — Sau bản `final` (nhánh `post-final`, tag `final` giữ nguyên)
+
+### D32. Câu hỏi nêu Điều không tồn tại
+- Lỗi chủ dự án phát hiện khi thử tay (câu bẫy "Theo Điều 999 Bộ luật Lao động thì người lao động được gì?"): hệ thống
+  trả nội dung Điều 112 như thể trả lời Điều 999. Không bịa số (mọi trích dẫn nguyên văn), nhưng **không nói tiền đề sai**:
+  truy xuất theo nghĩa bỏ qua số Điều; validator chỉ kiểm câu trả lời, không kiểm câu hỏi.
+- Sửa (code, không LLM): khi khởi động, `QdrantStore.articles_by_doc()` đọc danh sách Điều của 142 văn bản đã index
+  (0,4 giây, chỉ payload). Node `route` dùng `validator.checks.unknown_articles`: đọc số Điều trong câu hỏi (bộ đọc D25 b),
+  xác định văn bản được nhắc (`rag.doc_names.mentioned_docs`: tên/bí danh trong danh mục hoặc số hiệu "145/2020"); Điều
+  không có trong văn bản đó (hoặc trong mọi văn bản nếu không nêu văn bản) → trả lời ngay "Dữ liệu không có Điều N của
+  <văn bản> (văn bản này có từ Điều a đến Điều b)", trạng thái `insufficient_context`, bước `reference_check`, không tra cứu.
+  Không đọc được danh sách Điều thì bỏ qua kiểm tra (chat vẫn chạy).
+- Kiểm tra: test offline 122/122 (cả chiều không chặn nhầm: Điều 112 BLLĐ, "Điều 300" không nêu văn bản vì BLDS có, Điều 46
+  NĐ 145/2020, câu có "30 ngày"); thử thật: Điều 999 BLLĐ, Điều 300 BLLĐ, Điều 999 → báo không có (2,5 giây khi đã nạp
+  model); Điều 112 BLLĐ → tra cứu bình thường. **Không chạy lại eval**; số liệu ở `final_report_notes.md` là của bản `final`.
+- Phát hiện phụ: chỉ 3/151 văn bản có tên chính thức trong `official_doc_names.json` (D8); 148 văn bản còn lại hiển thị
+  mã file (ví dụ `56_2026_TT-BXD_713655`). Ghi vào `future_work.md`.

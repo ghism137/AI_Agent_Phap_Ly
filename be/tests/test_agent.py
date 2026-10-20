@@ -146,6 +146,17 @@ class AgentTests(unittest.TestCase):
         ok = validate_final({**joined, "answer": joined["answer"].replace("7 triệu", "mức")}, sources, [], {}, EVIDENCE_HEADER)
         self.assertEqual(ok["status"], "answered")
 
+    def test_question_naming_a_missing_article_is_answered_by_code(self):
+        rag = pipeline(FakeLLM(rag=[RAG]))
+        rag.articles = {"VBPLHN2026": {str(n) for n in range(1, 221)}}
+        out = AgentRunner(rag).answer("Theo Điều 999 Bộ luật Lao động thì người lao động được gì?")
+        self.assertEqual(out["status"], "insufficient_context")
+        self.assertIn("không có Điều 999 của Bộ luật Lao động 2019", out["answer"])
+        self.assertIn("từ Điều 1 đến Điều 220", out["answer"])
+        self.assertEqual([s["node"] for s in out["steps"]], ["rewrite", "route", "reference_check"])
+        rag.retriever.search.assert_not_called()
+        self.assertEqual(AgentRunner(rag).answer("Điều 112 Bộ luật Lao động quy định gì?")["status"], "answered")
+
     def test_tool_error_falls_back_to_lookup(self):
         out = AgentRunner(pipeline(FakeLLM(rag=[RAG], fail_tool=True))).answer("Điều kiện là gì?")
         self.assertEqual(out["status"], "answered")
