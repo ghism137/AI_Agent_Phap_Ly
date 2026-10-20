@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Calculator, Ban, ListChecks, Send } from 'lucide-react'
 import { NODE_LABELS } from '../agentLabels'
+import { FormChecklist } from './FormChecklist'
 import '../agent.css'
 
 const isNumber = (v) => /^\d+(\.\d+)?$/.test(String(v))
@@ -16,6 +17,7 @@ export function AgentPanel({ agent, isLast, onSubmitFacts }) {
         <ToolCard tool={agent.tool} declined={agent.status === 'tool_declined'} />
       )}
       {showForm && <MissingForm fields={agent.missingFields} onSubmit={onSubmitFacts} />}
+      {agent.form && <FormChecklist form={agent.form} />}
       {agent.steps?.length > 0 && <StepList steps={agent.steps} />}
       {agent.model && <span className="agent-model">Model trả lời: {agent.model}</span>}
     </div>

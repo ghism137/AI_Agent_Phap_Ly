@@ -13,7 +13,8 @@ export const NODE_LABELS = {
   check: 'Kiểm tra kết quả tra cứu',
   synthesize: 'Ghép câu trả lời',
   final_check: 'Kiểm tra căn cứ lần cuối',
-  reference_check: 'Kiểm tra số Điều được hỏi'
+  reference_check: 'Kiểm tra số Điều được hỏi',
+  form_lookup: 'Tra biểu mẫu'
 }
 
 const DEFAULT_TEXT = 'Trợ lý đang đối soát cơ sở dữ liệu luật...'

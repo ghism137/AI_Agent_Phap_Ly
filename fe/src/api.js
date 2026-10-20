@@ -284,6 +284,7 @@ function normalize(data) {
     tool: data.tool || null,
     missingFields: Array.isArray(data.missing_fields) ? data.missing_fields : [],
     declineReason: data.decline_reason || null,
+    form: data.form || null, // Phần I: biểu mẫu (checklist)
     model: data.model || null // model thật đã trả lời (backend báo)
   }
 }
