@@ -36,3 +36,9 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 - 2026-10-20 — **Giai đoạn 1 xong** (đóng dấu Phần E): tag `phase7-ok` (`98c73f8`), bundle `../backup-phase7.bundle`;
   chạy lại 6 câu demo qua API thật (đều đúng), cập nhật `docs/demo_script.md`. D31: bỏ D, F, G; Phần I không làm.
   **Kế tiếp: giai đoạn 3 (Phần H, eval cuối)** — đóng băng code từ commit giai đoạn 1.
+- 2026-10-20 20:35 — **Giai đoạn 3 (Phần H) đang chạy.** Code đóng băng ở `d7bfeb5` (nhánh `phase-7`); test offline đạt;
+  Qdrant 13.196 điểm. Eval đầy đủ một lần, đồ thị bật, từng bộ một → `be/eval/results/final_<bộ>.json|.log` theo thứ
+  tự: golden, golden_followup, golden_tools, golden_heldout, golden_heldout_validator, golden_heldout_validator_v2,
+  golden_multistep, golden_multistep_v2. **Nếu gián đoạn:** chạy lại vòng lặp trong `be/` (bỏ qua bộ đã có `.json`):
+  `run_eval --golden <bộ>.json --out final_<bộ>` cho 6 bộ đầu, `run_multistep --golden <bộ>.json --out final_<bộ>` cho
+  2 bộ multistep; ghi rõ bộ nào chạy ở lượt nối tiếp. Sau đó: bảng số liệu (giai đoạn 3.4), giai đoạn 4.
