@@ -5,9 +5,9 @@ Quy tắc chặt (FORM-MAP duyệt 2026-10-21): ghép `(n)` chỉ khi ký hiệu
 ## Tóm tắt
 
 - **Tự kiểm 22/22 cặp khớp nghĩa (Đ), 0 ghép sai (S), 0 không chắc.** Một số dòng chứa ô là cả hàng tiêu đề bảng (ví dụ mẫu 3 ô (7), mẫu 9 ô (3)): ghi chú đúng với cột của hàng đó.
-- Độ phủ theo **đoạn** (212 đoạn, bỏ hàng số thứ tự cột): 324 ô — ghép 176 (54%), mơ hồ 81 (25%), không có hướng dẫn 67 (21%).
-- Độ phủ theo **mẫu** (185 mẫu, ghép các phần của cùng một mẫu trước khi tách — cách module dùng khi trả lời): 302 ô — **ghép 192 (64%), mơ hồ 99 (33%), không có hướng dẫn 11 (4%)**; 56 mẫu có ít nhất một ô được ghép. Mẫu cắt mảnh (6, 8, 13, 14 dưới đây) hiện "không có hướng dẫn" ở mức đoạn vì ghi chú nằm ở phần khác của mẫu.
-- "Mơ hồ": có ghi chú nhưng ký hiệu lặp lại (ví dụ "(1)" vừa là tên cơ sở vừa ở chỗ khác) hoặc một ghi chú gộp nhiều ký hiệu ("- (3), (4), (10) Ghi rõ …"); ghi chú hiện ở mục ghi chú chung, ô không bị gọi là "không có hướng dẫn".
+- Độ phủ theo **đoạn** (212 đoạn, bỏ hàng số thứ tự cột): 324 ô — ghép 171 (53%), mơ hồ 86 (27%), không có hướng dẫn 67 (21%).
+- Độ phủ theo **mẫu** (185 mẫu, ghép các phần của cùng một mẫu trước khi tách — cách module dùng khi trả lời): 302 ô — **ghép 182 (60%), mơ hồ 109 (36%), không có hướng dẫn 11 (4%)**; 53 mẫu có ít nhất một ô được ghép. Mẫu cắt mảnh (6, 8, 13, 14 dưới đây) hiện "không có hướng dẫn" ở mức đoạn vì ghi chú nằm ở phần khác của mẫu.
+- "Mơ hồ": có ghi chú nhưng ký hiệu lặp lại (ví dụ "(1)" vừa là tên cơ sở vừa ở chỗ khác) hoặc một ghi chú gộp nhiều ký hiệu ("- (3), (4), (10) Ghi rõ …", "(1), (2) Ghi rõ số nhà …"); ghi chú hiện ở mục ghi chú chung, ô không bị gọi là "không có hướng dẫn".
 - **Mẫu không lấy được số (mục 0b):** 1/212 — Thông tư 11/2022/TT-BLĐTBXH, Mẫu số 03 (`provision_id` …/item:1). Nguyên nhân: bảng tiêu đề bị làm phẳng thành chữ, "Mẫu số 03" nằm ở ô bên phải của dòng thứ 3 ("Xã/phường /thị trấn: | Mẫu số 03"), không ở dòng đầu. Đã xử lý: tìm "Mẫu số" trong ô bảng của 5 dòng đầu → 212/212.
 
 ## 1. 88/2020/NĐ-CP — Mẫu số 04 — GIÁM ĐỐC SỞ LAO ĐỘNG - THƯƠNG BINH VÀ XÃ HỘI ...............

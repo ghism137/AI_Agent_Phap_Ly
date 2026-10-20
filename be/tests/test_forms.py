@@ -22,6 +22,7 @@ FORM = "\n".join([
     "(2) Ghi đầy đủ địa chỉ nơi đặt trụ sở",
     "chính của doanh nghiệp.",                      # wraps onto the next line
     "(3) Đánh dấu X vào ô tương ứng.",
+    "(5), (6) Ghi rõ số nhà, đường phố.",            # one note for two marks: general, so (5) is ambiguous
 ])
 
 
@@ -32,9 +33,9 @@ class FormParseTests(unittest.TestCase):
         self.assertEqual(p["title"], "BÁO CÁO TÌNH HÌNH HOẠT ĐỘNG CHO THUÊ LẠI LAO ĐỘNG")
         self.assertEqual([(g["mark"], g["note"]) for g in p["guided"]],
                          [("2", "Ghi đầy đủ địa chỉ nơi đặt trụ sở chính của doanh nghiệp."), ("3", "Đánh dấu X vào ô tương ứng.")])
-        self.assertEqual(p["ambiguous"], ["1"])            # a note exists, the mark repeats: shown as a general note
-        self.assertEqual([u["mark"] for u in p["unguided"]], ["5"])  # no note at all for (5)
-        self.assertEqual(p["general_notes"], ["(1) Tên doanh nghiệp thực hiện báo cáo."])
+        self.assertEqual(p["ambiguous"], ["1", "5"])       # a note exists but the mark repeats / the note is shared
+        self.assertEqual(p["unguided"], [])
+        self.assertEqual(p["general_notes"], ["(1) Tên doanh nghiệp thực hiện báo cáo.", "(5), (6) Ghi rõ số nhà, đường phố."])
         self.assertEqual(p["sections"][:2], ["1. Địa chỉ trụ sở (2):", "2. Loại hình (3): Doanh nghiệp nhà nước (1)"])
 
     def test_number_in_a_table_cell_mid_form_notes_and_grouped_notes(self):

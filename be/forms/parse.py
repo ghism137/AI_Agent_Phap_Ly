@@ -67,8 +67,12 @@ def _notes(lines: list[str]) -> tuple[list[str], list[tuple[str | None, str]]]:
                 notes.append((None, head.group(2).strip()))
             continue
         numbered = NOTE_LINE.match(line)
+        grouped = bool(numbered) and bool(MARK.match(re.sub(r"^[\s,;]*(và\s+)?", "", numbered.group(2))))
         in_block = current == "block" or (current == "numbered" and not _ends_block(line))
-        if numbered and (in_block or i > sign):
+        if grouped and (in_block or i > sign):
+            notes.append((None, line))  # "(1), (2) Ghi rõ …": one note for several marks is general, not a pair
+            current = "numbered" if current != "block" else "block"
+        elif numbered and (in_block or i > sign):
             notes.append((numbered.group(1), numbered.group(2).strip()))
             current = "numbered" if current != "block" else "block"
         elif current == "block" and not _ends_block(line):
