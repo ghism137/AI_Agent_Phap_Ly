@@ -191,3 +191,15 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
 - Giao diện: ô chọn model cạnh nút gửi; cảnh báo "đừng nhập thông tin cá nhân" chuyển thành biểu tượng ⓘ (theo ý chủ
   dự án) và nói thêm câu hỏi được gửi tới dịch vụ AI bên ngoài; thẻ lỗi 502 gợi ý đổi model.
 - Lưu ý dữ liệu: chọn Groq thì câu hỏi được gửi tới Groq (dịch vụ đã dùng ở baseline Pha 0).
+
+## 2026-10-20 — Phạm vi kết thúc đồ án
+
+### D31. Bỏ Phần D, F, G; Phần I không làm
+- **Bỏ Phần D (MongoDB).** Hệ quả: lịch sử hội thoại chỉ lưu trong trình duyệt (`localStorage`, mất khi xóa dữ liệu
+  trình duyệt hoặc đổi máy); checkpoint LangGraph trong RAM (`InMemorySaver`) nên câu đang chờ hỏi lại **mất khi khởi
+  động lại server**; không có danh sách hội thoại phía server (E4 chỉ còn cảnh báo ⓘ).
+- **Bỏ Phần F** (chưa mục nào trong `approvals.md` được duyệt) và **Phần G** (lĩnh vực mới cần rule được duyệt trước).
+- **Phần I (biểu mẫu):** chỉ thị đặt điều kiện `LÀM_PHẦN_I = CÓ` và `FORM-MAP = ĐÃ DUYỆT`; hai công tắc gửi đến vẫn để
+  trống (`[CÓ hoặc KHÔNG]`, `[ĐÃ DUYỆT hoặc CHƯA DUYỆT]`) → coi là không đạt, không làm. Dữ liệu mẫu trắng vẫn ở
+  `DATA/legal_forms` (commit `e71c0c8`), chưa index; collection luật không bị đụng tới.
+- Các mục tối ưu đã phát hiện ghi vào `future_work.md` theo thứ tự ưu tiên, không làm trong đồ án.

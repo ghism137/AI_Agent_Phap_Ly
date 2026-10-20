@@ -31,3 +31,26 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
 - Pha 3 (Legal Validator): chưa làm; module `be/rag/doc_names.py` đã sẵn cho kiểm tra tên văn bản.
 - Pha 5 (MongoDB cho hội thoại/metadata): hoãn — không có người dùng thật, hạn nộp.
 - Pha 6 (mở rộng tool/lĩnh vực): hoãn — mỗi rule mới phải đề xuất công thức + căn cứ và được duyệt trước.
+
+## Sau đồ án (D31, 2026-10-20)
+
+### Phần đã bỏ
+- **Phần D — MongoDB:** lưu hội thoại phía server và checkpoint bền vững (`langgraph-checkpoint` dạng DB) để câu đang chờ
+  hỏi lại không mất khi khởi động lại server; danh sách hội thoại (E4).
+- **Phần I — biểu mẫu (Pha 3b):** collection riêng cho `DATA/legal_forms`, locator `form_no`, node tra biểu mẫu, mở rộng
+  validator, `golden_forms.json` + held-out tạo trước khi chạy. Điều kiện bắt đầu: chủ dự án đặt `LÀM_PHẦN_I = CÓ` và
+  duyệt bảng ánh xạ biểu mẫu (FORM-MAP); sao lưu index và checksum 13.196 điểm luật trước khi đụng tới index.
+- **Phần F** (sửa rule, chờ mục `APPROVED`), **Phần G** (lĩnh vực mới).
+
+### Tối ưu theo thứ tự ưu tiên (đã phát hiện, chưa làm)
+1. **Độ trễ reranker** (~80/100 giây mỗi lần tra, CPU fp32, 20 đoạn × 512 token). Đo sơ bộ 17 câu: 256 token ~44 giây,
+   chỉ Top 10 ~40 giây, giữ hạng gần như nguyên; GPU (ví dụ Kaggle) <1 giây nhưng gửi câu hỏi ra dịch vụ ngoài → cần
+   duyệt. Đo đủ 32 câu bằng `bench_retrieval` trước khi đổi.
+2. **Câu ngoài dữ liệu bị tra 2 lần** (~4 phút): bỏ `retrieve_again` khi lượt đầu không có đoạn nào vượt ngưỡng.
+3. **Bộ chọn tool không ổn định** (Pha 2): "nghỉ phép năm" không nhận là `lao_dong.leave` (V05); D06 lúc từ chối lúc hỏi lại.
+4. **Trích không nguyên văn** (`invalid_grounding`, nguyên nhân trượt nhiều nhất ở multistep/followup): nhắc chép
+   nguyên văn chặt hơn hoặc thử lại một lần khi trích sai.
+5. **Bỏ cả phần vì một con số sai** (MS04): bỏ riêng câu chứa con số không nguồn khi phần còn lại vẫn đúng nghĩa.
+6. **Bộ nhận diện câu nhiều ý** (`needs_plan`) sót dạng hỏi "cần ai…" (V09).
+7. **Truy xuất hybrid** dense + sparse BGE-M3 (cần index lại) và thử `AITeamVN/Vietnamese_Reranker`.
+8. **Validator hiểu nghĩa**: LLM chấm từng ý (chỉ cảnh báo, không chặn) bổ sung cho kiểm tra chữ/số hiện có.

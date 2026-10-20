@@ -10,12 +10,12 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 | Pha 2 | Tool calling + Rule Engine, model fingerprint, tối ưu nhánh tool (C9) | `phase-2` | `75c5356` | `phase2-ok` | Xong (chờ duyệt đóng) |
 | Pha 2b | Gói gọn tài liệu pháp lý, tên văn bản chính thức (`doc_title`), không đổi rule | `phase-3` | `f1c2b3c` | `phase2b-ok` | Xong |
 | Phần B (Pha 3) | Legal Validator | `phase-3` | (tag) | `phase3-ok` | Xong (eval đo trên `07844ae`, sửa sau đo ở `c09a296`) |
-| Pha 3b (Phần I) | Hỗ trợ điền biểu mẫu (collection riêng) | — | — | — | Mẫu trắng đã commit `e71c0c8` (chưa index); làm sau Phần G, trước Phần H |
+| Pha 3b (Phần I) | Hỗ trợ điền biểu mẫu | — | — | — | Không làm (D31: công tắc chưa điền); mẫu trắng ở `e71c0c8`, chưa index |
 | Phần C (Pha 4) | Agent LangGraph (`USE_GRAPH`, mặc định tắt) | `phase-4` | (tag) | `phase4-ok`, `phase4-ok2` | Xong; sửa sau duyệt D25, đo D26–D27; chưa đạt điều kiện bật mặc định |
-| Phần D (Pha 5) | MongoDB hội thoại/trace | `phase-5` | — | — | Chưa làm |
-| Phần E (Pha 7) | Frontend cho agent: SSE + dự phòng, `thread_id`, thẻ rule/hỏi lại/từ chối, tiến trình | `phase-7` | (commit) | — | Xong E1–E3, E5 (backend); E4 chỉ cảnh báo (chưa làm D); chưa kiểm trên trình duyệt |
-| Phần F (Pha 2b rules) | Sửa rule, chỉ mục `APPROVED` trong `docs/approvals.md` | `phase-2b-rules` | — | — | Chờ duyệt pháp lý |
-| Phần G (Pha 6) | Mở rộng lĩnh vực | `phase-6-<tên>` | — | — | Chưa làm |
+| Phần D (Pha 5) | MongoDB hội thoại/trace | — | — | — | Bỏ (D31) |
+| Phần E (Pha 7) | Frontend cho agent: SSE + dự phòng, `thread_id`, thẻ rule/hỏi lại/từ chối, tiến trình, chọn model (D30) | `phase-7` | `98c73f8` | `phase7-ok` | Xong; chủ dự án đã thử trên trình duyệt |
+| Phần F (Pha 2b rules) | Sửa rule, chỉ mục `APPROVED` | — | — | — | Bỏ (D31): chưa mục nào được duyệt |
+| Phần G (Pha 6) | Mở rộng lĩnh vực | — | — | — | Bỏ (D31) |
 | Phần H | Kết thúc, eval cuối | — | — | — | Chưa làm |
 
 ## Nhật ký
@@ -33,3 +33,6 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
 - 2026-10-20: duyệt Pha 4 (D28: bật `USE_GRAPH` mặc định vì yêu cầu đồ án; điều kiện 9/10 giữ nguyên, không đạt).
   `golden_multistep_v2` + định tuyến từng ý (D29): v2 bật 7/10, tắt 1/10; `tool_not_misused` 100%. Phần E trên nhánh
   `phase-7`: `/api/chat/stream`, frontend agent; kịch bản demo `docs/demo_script.md`. Tiếp theo: D (có thể bỏ), I, H.
+- 2026-10-20 — **Giai đoạn 1 xong** (đóng dấu Phần E): tag `phase7-ok` (`98c73f8`), bundle `../backup-phase7.bundle`;
+  chạy lại 6 câu demo qua API thật (đều đúng), cập nhật `docs/demo_script.md`. D31: bỏ D, F, G; Phần I không làm.
+  **Kế tiếp: giai đoạn 3 (Phần H, eval cuối)** — đóng băng code từ commit giai đoạn 1.
