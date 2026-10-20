@@ -48,3 +48,13 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
   ghim phiên bản. Vệ sinh repo: không có khóa thật trong cây làm việc hay lịch sử (file `.env` cũ ở `98a30a8` chỉ có giá
   trị rỗng; README cũ có khóa mẫu `gsk_xxx…`); `be/ingestion_output.json` (21 MB) đã commit từ trước, không bí mật.
   Tag `final`, bundle `../backup-final.bundle`. **Chưa push, chưa merge vào `mainV3`: chờ chủ dự án quyết.**
+- 2026-10-21 — **Phần I (biểu mẫu) DỪNG ở bước 2 (index), chờ chủ dự án** (nhánh `post-final`, tag `before-forms` = `2d659ab`).
+  Đã xong: kiểm tra Git (`final` = `phase-7` = `c3dbe55` không đổi); `docs/rollback_forms.md`; sao lưu index luật
+  `..\backup-index-20261021\` (snapshot + `embeddings_output`, SHA256); checksum `legal_chunks` 13.196 / `46dc7fb2…dc2e7`;
+  sửa file đệm vector (mỗi bộ dữ liệu một file, có checksum nội dung); mục 0 (`be/forms/parse.py`, ghép chặt,
+  `docs/form_samples_check.md`: 22/22 cặp khớp, độ phủ theo mẫu 60% ghép / 36% mơ hồ / 4% không hướng dẫn; mẫu 03 Thông tư
+  11/2022 lấy được số); FORM-MAP = APPROVED (FM1); bộ đo `golden_forms.json` (12) + `golden_forms_heldout.json` (8).
+  **Dừng vì điều kiện 5:** `python -m forms.index --check` thấy **15 khóa trùng giữa các bản khác nội dung**: 14 khóa có
+  thêm một đoạn "mục lục danh sách mẫu" (26–773 ký tự, Nghị định 374/2025 và 146/2018) và 1 mẫu lấy từ 2 nguồn bị cắt khác
+  nhau (Thông tư 11/2022 Mẫu 02). **Không ghi gì vào index**: `legal_chunks` vẫn 13.196 / `46dc7fb2…`, `legal_forms` chưa
+  tạo. Quy tắc tự động thử (độ dài + có "Mẫu số" khác) bắt nhầm 5 đoạn thật → không tự chọn. `FORMS_ENABLED` chưa có trong code.

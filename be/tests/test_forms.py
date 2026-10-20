@@ -49,5 +49,18 @@ class FormParseTests(unittest.TestCase):
         self.assertTrue(p["fragment"])
 
 
+
+class FormKeyTests(unittest.TestCase):
+    def test_key_collision_allows_parts_and_identical_copies_only(self):
+        from forms.index import key_collisions
+        row = lambda prov, text, h: {"doc_number": "145/2020/NĐ-CP", "provision_id": prov, "content_hash": h,
+                                     "content": f"Mẫu số 09/PLIII\n{text}", "is_fragment": False}
+        parts = [row("p1", "phần 1", "h1"), row("p1", "phần 2", "h2")]          # one provision split in two
+        copy = [row("p2", "phần 1", "h1"), row("p2", "phần 2", "h2")]           # the same parts from another source
+        self.assertEqual(key_collisions(parts + copy), {})
+        toc = [row("p3", "Thông báo về việc …", "h9")]                        # a list-of-forms line under the same key
+        self.assertEqual(list(key_collisions(parts + toc)), ["145/2020/NĐ-CP#09/PLIII"])
+
+
 if __name__ == "__main__":
     unittest.main()

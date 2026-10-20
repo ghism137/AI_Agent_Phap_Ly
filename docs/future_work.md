@@ -57,3 +57,6 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
 9. **Tên chính thức cho 148 văn bản** chưa có trong `be/config/official_doc_names.json` (chỉ có BLLĐ, BLDS, BLHS): câu trả
    lời đang hiện mã file (`56_2026_TT-BXD_713655`). Mỗi mục cần bằng chứng từ tiêu đề chính file `.docx` như D8 (ví dụ
    Thông tư 56: "Số: 56/2026/TT-BXD, Hà Nội, ngày 06 tháng 7 năm 2026", Bộ Xây dựng) và chưa đối chiếu nguồn chính thức.
+10. **Phần I bị chặn ở khóa trùng (2026-10-21):** 14 đoạn "mục lục danh sách mẫu" mang nhãn như chính mẫu (Nghị định
+    374/2025 Mẫu 05, 06, 07, 08, 09, 13, 25, 26, 27, 31, 35; Nghị định 146/2018 Mẫu 1, 4, 8) và Thông tư 11/2022 Mẫu 02 có
+    2 nguồn cắt phần khác nhau. Cần chủ dự án chọn cách xử lý trước khi index (xem báo cáo ngày 2026-10-21).
