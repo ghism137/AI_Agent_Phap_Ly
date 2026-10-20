@@ -46,3 +46,6 @@ Kiểm tra cú pháp các lệnh: xem mục "Đã kiểm tra" cuối file.
   biên dịch được; body JSON của lệnh khôi phục parse được; `final`, `before-forms` tồn tại; `docker cp`, `curl.exe` có sẵn.
   Các lệnh xóa/khôi phục **không** được chạy thử (sẽ đổi dữ liệu).
 - Bước 2 chạy thật 2 lần trước Phần I: `legal_chunks 13196 46dc7fb2…dc2e7` (giống nhau).
+- 2026-10-21: **khôi phục thử snapshot vào collection tạm `restore_check`** (lệnh 3c với tên collection khác, không đụng
+  `legal_chunks`): `{"result":true,"status":"ok"}`; `restore_check 13196 46dc7fb2…dc2e7` — **trùng checksum bản gốc**; đã xóa
+  `restore_check`; `legal_chunks` trước/sau: 13196 / `46dc7fb2…dc2e7`. Bản sao lưu dùng được.
