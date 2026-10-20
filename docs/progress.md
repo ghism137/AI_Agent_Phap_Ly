@@ -58,3 +58,11 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
   thêm một đoạn "mục lục danh sách mẫu" (26–773 ký tự, Nghị định 374/2025 và 146/2018) và 1 mẫu lấy từ 2 nguồn bị cắt khác
   nhau (Thông tư 11/2022 Mẫu 02). **Không ghi gì vào index**: `legal_chunks` vẫn 13.196 / `46dc7fb2…`, `legal_forms` chưa
   tạo. Quy tắc tự động thử (độ dài + có "Mẫu số" khác) bắt nhầm 5 đoạn thật → không tự chọn. `FORMS_ENABLED` chưa có trong code.
+- 2026-10-21 — **Phần I tiếp tục (A + B2 được duyệt).** Loại 14 đoạn mục lục (`form_map.md` §9), Thông tư 11/2022 Mẫu 02 giữ 2
+  nguồn (`#02@full`, `#02@5c10d6e2`). Khôi phục thử snapshot vào `restore_check`: 13.196 điểm, checksum trùng; đã xóa.
+  Index `legal_forms`: **198 điểm = kỳ vọng**, 156 khóa; `legal_chunks` không đổi sau mỗi bước. Đã có: `be/forms/`
+  (parse, detect, lookup dense+rerank, answer bằng code, index), node `form_lookup` sau công tắc `FORMS_ENABLED`
+  (**mặc định 0** đến khi đo xong), `validate_form`, trường `form` ở API, thẻ checklist ở frontend, `eval/run_forms.py`.
+  `form_not_misused` ngoại tuyến **139/139**. Test offline 130/130. **Đang đo** (nền): `p8_golden_forms*`, hồi quy
+  `p8_{golden,golden_tools,golden_heldout_validator_v2}_forms{1,0}` trong `be/eval/results/`. Nếu gián đoạn: chạy lại vòng
+  lặp (bỏ qua bộ đã có `.json`). Sau đo: bật mặc định nếu đạt, phụ lục báo cáo, README, demo, tag `phase8-ok`, bundle.
