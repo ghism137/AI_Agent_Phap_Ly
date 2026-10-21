@@ -66,3 +66,7 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
   `form_not_misused` ngoại tuyến **139/139**. Test offline 130/130. **Đang đo** (nền): `p8_golden_forms*`, hồi quy
   `p8_{golden,golden_tools,golden_heldout_validator_v2}_forms{1,0}` trong `be/eval/results/`. Nếu gián đoạn: chạy lại vòng
   lặp (bỏ qua bộ đã có `.json`). Sau đo: bật mặc định nếu đạt, phụ lục báo cáo, README, demo, tag `phase8-ok`, bundle.
+- 2026-10-21 — **Phần I xong, tag `phase8-ok`.** golden_forms 12/12 đúng loại (validator_ok 11/12: GF06 bị chặn ở đường
+  luật), held-out 8/8 đúng loại, key 4/5 (HF02). Hồi quy citation tổng 25/29 cả khi bật lẫn tắt (final 26/29); node mẫu
+  không chạy ở câu luật nào. **`FORMS_ENABLED` vẫn mặc định 0** vì còn 2 kiểm tra chưa đạt; phụ lục trong
+  `final_report_notes.md`, demo F1–F5 trong `demo_script.md`. Bundle `../backup-phase8.bundle`. Chưa push, chưa merge.

@@ -131,3 +131,49 @@ Mẫu số khác nhau giữa các chỉ số vì mỗi chỉ số chỉ chấm n
 - **Tính pháp lý:** chỉ mang tính tham khảo, không thay thế tư vấn pháp lý; chưa có chuyên gia xác nhận.
 - **Đo lường:** báo riêng in-sample, "đã xem", held-out; held-out chia nhóm chính / `needs_review` (D19).
 - Kịch bản demo và thời gian quan sát: `docs/demo_script.md`.
+
+## Phụ lục — Phần I: biểu mẫu trống (2026-10-21, sau bản final)
+Các bảng ở trên là số của bản `final` và **không đổi**. Phần I nằm sau công tắc `FORMS_ENABLED` (**mặc định tắt**, xem
+I.4); collection riêng `legal_forms` (198 điểm = 212 − 14 đoạn danh sách bị loại, quyết định A + B2 trong
+`approvals.md` FM1); `legal_chunks` giữ nguyên 13.196 điểm, checksum `46dc7fb2…dc2e7` trước/sau mọi bước.
+Câu trả lời biểu mẫu do code dựng từ nội dung mẫu (không gọi LLM), qua `validate_form`.
+
+### I.1 Bộ biểu mẫu (FORMS_ENABLED=1, endpoint `gpt-5.6-sol`)
+| Bộ | kind_correct | key_correct | notes_verbatim | fragment_warning_first | refusal_with_privacy | validator_ok | LLM / token / thời gian |
+|---|---|---|---|---|---|---|---|
+| golden_forms (12, in-sample) | 12/12 | 8/8 | 3/3 | 1/1 | 1/1 | 11/12 | 10 lần, 36.722+1.992 token, 212 giây |
+| golden_forms_heldout (8) | 8/8 | 4/5 | 1/1 | 1/1 | 1/1 | 8/8 | 11 lần, 39.577+2.031 token, 270 giây |
+
+- **GF06** (Mẫu số 99/PLIII không tồn tại): báo "Không tìm thấy" đúng, rồi đi đường tra luật; câu trả lời luật bị
+  validator chặn (con số không có trong căn cứ) nên trả câu từ chối an toàn. Lỗi nằm ở đường luật, không ở mẫu.
+- **HF02** (held-out, "đề nghị hỗ trợ học nghề"): top 3 là 88/2020 #03, 23/2021 #03, 88/2020 #07; mẫu kỳ vọng
+  61/2020 #03 không có. Không chỉnh theo held-out.
+- Câu hỏi biểu mẫu trả lời trong 0,3–1,2 giây khi có số mẫu; ~30 giây khi phải tìm theo nội dung (rerank CPU).
+- `form_not_misused` (offline, 8 bộ cũ): **139/139**, không câu luật nào bị bắt nhầm là câu hỏi mẫu.
+- Ghép ghi chú: mẫu kiểm 22/22 cặp đúng (`form_samples_check.md`); độ phủ ô: 60% có hướng dẫn, 36% mơ hồ (không ghép),
+  4% không có hướng dẫn.
+
+### I.2 Hồi quy luật (USE_GRAPH bật, mỗi bộ chạy một lần)
+| Bộ | final | FORMS_ENABLED=1 | FORMS_ENABLED=0 |
+|---|---|---|---|
+| golden — citation_valid | 15/16 | 14/16 (F03 bị chặn) | 15/16 (F04 bị chặn) |
+| golden_tools — citation_valid | 3/3 | 3/3 | 2/3 (N02 bị chặn) |
+| golden_heldout_validator_v2 — citation_valid | 8/10 | 8/10 | 8/10 |
+| Tổng | 26/29 | 25/29 | 25/29 |
+| Lần gọi LLM / token vào (golden, tools, hv2) | — | 65/34/36; 236k/136k/147k | 66/34/35; 240k/136k/142k |
+
+- Node `form_lookup` **không chạy ở câu nào** trong 67 câu hồi quy khi bật (kiểm trong `steps`), nên đường đi giống
+  hệt bản tắt. Các khác biệt (F03/F04/N02 bị chặn vì cùng đoạn "khoản 1, 2, 3… Điều 34"; W13 có lượt thiếu
+  `termination_reason`) là dao động của LLM giữa các lượt, xuất hiện ở cả hai chế độ.
+- Thời gian: lượt hv2 bật ghi 35.438 giây vì máy ngủ giữa chừng; trung vị mỗi câu ~74–115 giây như bản final.
+- File: `be/eval/results/p8_*.json|log`.
+
+### I.3 Demo qua API (cổng 8001, FORMS_ENABLED=1)
+145/2020 Mẫu 04/PLIII (12 ô có hướng dẫn, 31 giây câu đầu do nạp model); 88/2020 Mẫu 11 (7 ô, 0,4 giây);
+"Mẫu số 01" → liệt kê 6 văn bản; 09/2020 Mẫu 01 → "không có hướng dẫn"; "Điền giúp tôi…" → từ chối kèm cảnh báo
+thông tin cá nhân.
+
+### I.4 Vì sao công tắc vẫn tắt mặc định
+Điều kiện duyệt là chỉ bật mặc định khi mọi kiểm tra đạt. Còn hai kiểm tra chưa đạt: GF06 `validator_ok` và HF02
+`key_correct`. Bật bằng `FORMS_ENABLED=1` trong `be/.env` khi chủ dự án chấp nhận. Hạn chế: tiêu đề vài mẫu lấy chưa
+đúng (ví dụ 23/2021 Mẫu 01 "THỦ TRƯỞNG ĐƠN VỊ"); ngưỡng rerank 0,3 đặt trên ít câu; hiệu lực của mẫu chưa kiểm tra pháp lý.

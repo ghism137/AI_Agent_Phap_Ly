@@ -89,11 +89,22 @@ khi model chính hết token. Câu demo và thời gian đo: [docs/demo_script.m
 |---|---|
 | `GET /api/health` | Qdrant và collection sẵn sàng |
 | `GET /api/index-info` | Thông tin collection |
-| `POST /api/chat` | `{message, history?, thread_id?, model?: "sol"\|"groq"}` → `answer`, `sources`, `status`, `steps`, `tool`, `missing_fields`, `decline_reason`, `model`, `waiting_for_user` |
+| `POST /api/chat` | `{message, history?, thread_id?, model?: "sol"\|"groq"}` → `answer`, `sources`, `status`, `steps`, `tool`, `missing_fields`, `decline_reason`, `model`, `waiting_for_user`, `form` |
 | `POST /api/chat/stream` | Như trên, trả SSE: `step` (từng bước), `done` (cùng nội dung `/api/chat`), `error` |
 
 `status`: `answered`, `tool_result`, `need_more_info` (hỏi lại; gửi câu trả lời với cùng `thread_id` để chạy tiếp),
-`tool_declined`, `validation_failed`, `insufficient_context`, `chitchat`.
+`tool_declined`, `validation_failed`, `insufficient_context`, `chitchat`; khi bật biểu mẫu thêm `form_form`,
+`form_candidates`, `form_ambiguous`, `form_refused`, `form_annex`.
+
+## Biểu mẫu (Phần I, mặc định tắt)
+
+Tra cứu **mẫu trống** đi kèm văn bản (collection riêng `legal_forms`, 198 điểm từ `DATA/legal_forms`): các mục cần
+điền, ô có hướng dẫn chính thức (trích nguyên văn), ô không có hướng dẫn, nguồn. Câu trả lời do code dựng, không gọi
+LLM; **không điền hay soạn văn bản thay người dùng** ("điền giúp" bị từ chối). Mẫu chỉ để tham khảo; hiệu lực chưa kiểm
+tra pháp lý. Bật: `FORMS_ENABLED=1` trong `be/.env`; khi tắt, hành vi giống bản `final`.
+Index lại (giữ nguyên `legal_chunks`, so checksum trước/sau): `..\venv\Scripts\python.exe -m forms.index`.
+Đo: `FORMS_ENABLED=1 python -m eval.run_forms --golden golden_forms.json --out <tên>`; `--misused` (offline).
+Khôi phục: [docs/rollback_forms.md](docs/rollback_forms.md); thiết kế: [docs/form_map.md](docs/form_map.md).
 
 ## Test và đánh giá (chạy trong `be/`)
 
@@ -122,12 +133,13 @@ be/                 backend Python
   router/           phân loại câu hỏi, bộ chọn tool
   legal_tools/      đặc tả tool, trích dữ kiện, hiển thị kết quả
   rules/            rule pháp lý bằng code (lao động, dân sự)
+  forms/            biểu mẫu: tách mẫu, nhận diện câu hỏi, tìm, dựng câu trả lời, index
   validator/        kiểm tra căn cứ trước khi trả lời
   llm/              adapter LLM (OpenAI-compatible, Groq)
   eval/             bộ câu vàng, chạy và chấm đánh giá
   tests/            test offline
 fe/                 frontend React + Vite
-DATA/               văn bản luật gốc (.docx), DATA/legal_forms: mẫu biểu trắng (chưa index)
+DATA/               văn bản luật gốc (.docx), DATA/legal_forms: mẫu biểu trắng (index vào `legal_forms`)
 docs/               kế hoạch, quyết định, tiến độ, kịch bản demo, ghi chú báo cáo
 ```
 

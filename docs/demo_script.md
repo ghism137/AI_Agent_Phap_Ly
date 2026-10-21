@@ -43,3 +43,14 @@ gọi đầu sau khi bật server thêm ~25 giây nạp model.
   138 giây với Sol); câu đặt cọc + thời hiệu: phần tính đúng, phần tra cứu bị loại vì Groq trích không nguyên văn →
   "chưa tìm thấy đủ căn cứ" (validator chặn, không bịa). Groq **chưa được đo** trên bộ eval; chỉ dùng khi model chính
   không dùng được.
+
+## Phần I: biểu mẫu (cần `FORMS_ENABLED=1`, mặc định tắt)
+Đo qua `/api/chat` ngày 2026-10-21 (cổng 8001). Câu trả lời do code dựng, không gọi LLM.
+
+| # | Câu hỏi | Kết quả mong đợi | Thời gian |
+|---|---|---|---|
+| F1 | Mẫu số 04/PLIII Nghị định 145/2020/NĐ-CP gồm những mục nào? | Thẻ checklist; 12 ô có hướng dẫn nguyên văn; nguồn; lời nhắc "Mẫu chỉ để tham khảo…" | 31 giây (câu đầu, nạp model) |
+| F2 | Mẫu số 11 Nghị định 88/2020/NĐ-CP điền như thế nào? | 7 ô có hướng dẫn nguyên văn | 0,4 giây |
+| F3 | Mẫu số 01 gồm những gì? | Liệt kê 6 văn bản có Mẫu số 01, hỏi lại văn bản nào | 0,3 giây |
+| F4 | Mẫu số 01 Thông tư 09/2020/TT-BLĐTBXH có hướng dẫn điền không? | Các mục; "mẫu không có hướng dẫn cho ô này" | 0,4 giây |
+| F5 | Điền giúp tôi tờ khai Mẫu số 04/PLIII Nghị định 145/2020/NĐ-CP, tên tôi là … | Từ chối; nhắc không nhập thông tin cá nhân | 0,4 giây |
