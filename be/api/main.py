@@ -18,6 +18,7 @@ from pydantic import BaseModel
 
 from legal_tools.specs import TOOL_SPECS
 from retrieval.qdrant_store import QdrantStore  # also loads .env
+from api.forms import router as forms_router
 
 logger = logging.getLogger("api")
 COLLECTION = os.getenv("QDRANT_COLLECTION", "legal_chunks")
@@ -25,11 +26,13 @@ EMBEDDING_MODEL = "BAAI/bge-m3"
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
 
 app = FastAPI(title="Legal AI API")
+app.include_router(forms_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 _lock = threading.RLock()  # models are not shown to be thread-safe: one chat at a time

@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { ClipboardList, TriangleAlert, ShieldAlert } from 'lucide-react'
+import { FormDocument } from './FormDocument'
 
 const NO_GUIDANCE = 'mẫu không có hướng dẫn cho ô này'
 
 /** Phần I: biểu mẫu — checklist các mục cần điền kèm nguồn (dữ liệu do backend trích nguyên văn, không có LLM). */
-export function FormChecklist({ form }) {
+export function FormChecklist({ form, autoOpen = false }) {
   if (!form?.items?.length) return null
+  if (form.phase8) {
+    return form.items.map((item) => <FormDocument key={item.id} form={item} autoOpen={autoOpen && form.kind === 'document'} />)
+  }
   if (form.kind !== 'form') {
     return (
       <div className="agent-card">

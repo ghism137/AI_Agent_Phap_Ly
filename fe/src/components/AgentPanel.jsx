@@ -17,7 +17,7 @@ export function AgentPanel({ agent, isLast, onSubmitFacts }) {
         <ToolCard tool={agent.tool} declined={agent.status === 'tool_declined'} />
       )}
       {showForm && <MissingForm fields={agent.missingFields} onSubmit={onSubmitFacts} />}
-      {agent.form && <FormChecklist form={agent.form} />}
+      {agent.form && <FormChecklist form={agent.form} autoOpen={isLast} />}
       {agent.steps?.length > 0 && <StepList steps={agent.steps} />}
       {agent.model && <span className="agent-model">Model trả lời: {agent.model}</span>}
     </div>

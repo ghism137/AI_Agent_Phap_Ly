@@ -114,7 +114,7 @@ class FormNodeTests(unittest.TestCase):
         rag = self.pipeline(llm)
         if forms is not None:
             rag.forms = forms
-        with patch.dict("os.environ", {"FORMS_ENABLED": enabled}):
+        with patch.dict("os.environ", {"FORMS_ENABLED": enabled, "FORMS_PHASE8": "0"}):
             out = AgentRunner(rag).answer(question)
         return out, llm, rag
 

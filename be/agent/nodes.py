@@ -49,6 +49,10 @@ class Nodes:
     def route(self, state: AgentState) -> dict:
         started = time.perf_counter()
         route = reflect_route(self.p.router.route(state["query"]))
+        from agent.graph import forms_enabled
+        from forms.detect import is_form_question
+        if forms_enabled() and is_form_question(state["query"]):
+            route = {**route, "intent": "legal_question"}
         step = _step("route", route["intent"], started)
         articles = getattr(self.p, "articles", None)  # {doc_name: Điều numbers}, read from the index at startup
         missing = [] if route["intent"] == "chitchat" else unknown_articles(state["query"], articles)
@@ -154,13 +158,15 @@ class Nodes:
         from forms.answer import answer_for, doc_name
         started = time.perf_counter()
         index = getattr(self.p, "forms", None)
-        if index is None:  # switch on but no form index loaded: law path, said plainly
+        from forms.catalog import enabled
+        if index is None and not enabled():
             return {"form_note": "Chưa tải được dữ liệu biểu mẫu; trả lời theo dữ liệu luật.",
                     **_step("form_lookup", "no form index", started)}
         found = answer_for(state["query"], index)
-        if found["kind"] == "not_found":
+        if found["kind"] == "not_found" and not found.get("phase8"):
             return {"form_note": found["answer"], **_step("form_lookup", "not_found → law path", started)}
-        names = [doc_name(index.forms[item["key"]]) for item in (found.get("form") or {}).get("items", [])]
+        names = [item.get("doc") or doc_name(index.forms[item["key"]])
+                 for item in (found.get("form") or {}).get("items", [])]
         final = validate_form({**self._base(state), "answer": found["answer"], "citations": [],
                                "status": f"form_{found['kind']}", "form": found.get("form")}, found["contents"], names)
         return {"final": final, **_step("form_lookup", found["kind"], started)}

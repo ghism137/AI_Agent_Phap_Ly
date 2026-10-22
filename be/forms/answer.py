@@ -73,6 +73,10 @@ def view(form: dict[str, Any]) -> dict[str, Any]:
 def answer_for(question: str, index: Any) -> dict[str, Any]:
     """{kind, answer, form (view for the UI), contents (texts the quotes must come from)}; kind "not_found" means: go
     back to the law path and say no form was found (condition 6)."""
+    from forms.documents import answer_document
+    document = answer_document(question, index)
+    if document is not None:
+        return document
     if detect.wants_filling(question):
         return {"kind": "refused", "answer": "Hệ thống không điền hay soạn văn bản thay bạn. Bạn có thể hỏi “Mẫu số … "
                 "<văn bản> gồm những mục nào?” để xem các mục cần điền và hướng dẫn chính thức của mẫu. " + PRIVACY,

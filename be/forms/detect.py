@@ -14,10 +14,23 @@ DOC_NO = re.compile(r"\b(\d{1,4})\s*/\s*(\d{4})\b")
 
 
 def is_form_question(question: str) -> bool:
+    from forms.catalog import enabled
+    if enabled() and is_document_request(question):
+        return True
     return bool(FORM_WORDS.search(question or ""))
 
 
+def is_document_request(question: str) -> bool:
+    q = question or ""
+    document = re.search(r"(?i)(hợp đồng|đơn\s+(?:xin|đề nghị)|phiếu\s+(?:đăng ký|dự tuyển|thông tin)|giấy phép|báo cáo|thông báo|văn bản|tờ khai)", q)
+    request = re.search(r"(?i)(\bxem\b|\btải\b|\bin\b|nội dung\s+(?:của\s+)?mẫu|mẫu\s+(?:hợp đồng|đơn|phiếu|giấy|báo cáo)|(?:viết|chép)\s+(?:lại|nội dung)|(?:soạn|viết|điền)\s+giúp|(?:cần|muốn)\s+(?:một\s+)?(?:mẫu\s+)?(?:hợp đồng|đơn\s+(?:xin|đề nghị)|phiếu|văn bản|giấy))", q)
+    return bool(document and request)
+
+
 def wants_filling(question: str) -> bool:
+    from forms.catalog import enabled
+    if enabled() and re.search(r"(?i)(?:in|chép|viết)\s+(?:lại\s+)?nội dung\s+(?:của\s+)?mẫu", question or ""):
+        return False
     return bool(FILL.search(question or ""))
 
 

@@ -1,0 +1,39 @@
+.form-document-card { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid #d6dbe0; }
+.form-document-label { display: grid; gap: 5px; flex: 1; min-width: 0; }
+.form-document-label strong { font-size: 13px; line-height: 1.5; }
+.form-document-label span { color: #64748b; font-size: 12px; }
+.form-open-button, .form-reader-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 8px 12px; color: #1e293b; cursor: pointer; font: inherit; font-size: 12px; }
+.form-open-button:hover, .form-reader-actions button:hover { background: #edf2f7; }
+.form-open-button:focus-visible, .form-reader-actions button:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.form-reader-actions button:disabled { opacity: .5; cursor: default; }
+.form-document-dialog { width: min(1060px, 96vw); height: min(92dvh, 1050px); max-height: 96dvh; margin: auto; inset: 0; padding: 0; border: 1px solid #cbd5e1; border-radius: 10px; color: #17202c; background: #eef1f4; }
+.form-document-dialog::backdrop { background: rgb(15 23 42 / 55%); }
+.form-document-dialog[open] { display: flex; flex-direction: column; }
+.form-reader-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #d6dbe0; background: white; }
+.form-reader-toolbar small { display: block; margin-top: 5px; color: #64748b; }
+.form-reader-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.form-reader-scroll { overflow: auto; padding: 22px; }
+.form-reader-note { font: 13px/1.6 system-ui, sans-serif; margin: 0 auto 18px; max-width: 820px; overflow-wrap: anywhere; }
+.form-reader-note p { margin: 5px 0; }
+.form-reader-note a, .form-reader-note span { display: block; }
+.form-document-paper { max-width: 820px; margin: 0 auto; box-sizing: border-box; padding: 52px 54px; background: white; color: #171717; border: 1px solid #dce0e4; font: 16px/1.65 'Times New Roman', serif; overflow-wrap: anywhere; }
+.form-document-paper p { white-space: pre-wrap; margin: 0 0 8px; tab-size: 4; }
+.form-document-paper .form-document-heading { font-weight: bold; margin-top: 16px; }
+.form-table-scroll { overflow-x: auto; max-width: 100%; margin: 8px 0 14px; }
+.form-document-paper table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 14px; }
+.form-document-paper td { border: 1px solid #9ca3af; padding: 6px 8px; vertical-align: top; min-width: 42px; }
+.form-document-paper td p { margin-bottom: 3px; }
+.form-reader-guidance { max-width: 820px; margin: 20px auto; padding: 14px 0; border-block: 1px solid #cbd5e1; font-size: 13px; line-height: 1.65; }
+.form-reader-guidance summary { cursor: pointer; font-weight: 600; }
+.form-reader-error { color: #991b1b; background: #fff1f2; padding: 12px; border-radius: 6px; }
+.dark .form-document-label span { color: #94a3b8; }
+.dark .form-document-card { border-color: #475569; }
+@media (max-width: 640px) {
+  .form-document-card { flex-wrap: wrap; }
+  .form-open-button { margin-left: 32px; }
+  .form-reader-toolbar { flex-wrap: wrap; padding: 12px; }
+  .form-reader-actions { width: 100%; justify-content: flex-end; }
+  .form-reader-scroll { padding: 12px; }
+  .form-document-paper { padding: 24px 18px; font-size: 16px; }
+  .form-document-dialog { width: 98vw; max-width: 98vw; }
+}

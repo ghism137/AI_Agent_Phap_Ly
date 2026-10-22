@@ -18,7 +18,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(to_sources([{**citation, "clause": None, "point": None}])[0]["clause"], "")
 
     def test_routes_registered(self):
-        paths = {route.path for route in app.routes}
+        paths = {getattr(route, "path", None) for route in app.routes}
         self.assertLessEqual({"/api/health", "/api/index-info", "/api/chat"}, paths)
 
 
