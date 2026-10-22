@@ -25,5 +25,6 @@ class AgentState(TypedDict, total=False):
     retried: bool                               # retrieve_again already used
     timed_out: bool
     final: dict[str, Any]                       # the answer returned to the caller
-    form_note: str                              # Part I: form question with no form found, said before the law answer
+    understanding: dict[str, Any]               # Phase QU: query.understand result (QU_ENABLED only)
+    form_note: str                             # Part I: form question with no form found, said before the law answer
     steps: Annotated[list[dict[str, Any]], add]  # trace shown to the user: node, detail, seconds

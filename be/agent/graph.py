@@ -1,6 +1,6 @@
 """LangGraph wiring and the runner used by the API / eval (default; USE_GRAPH=0 turns it off, D28).
 
-Flow: rewrite -> route -> (chitchat | split -> tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check
+Flow: rewrite -> route -> (chitchat | understand [Phase QU] -> form_lookup | split -> tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check
 -> synthesize -> final_check).
 All branching is plain Python on the state; the LLM only fills steps that code then validates.
 """
@@ -37,7 +37,15 @@ def _after_route(state: AgentState) -> str:
         return END
     if state["route"]["intent"] == "chitchat":
         return "chitchat"
-    return "form_lookup" if forms_enabled() and is_form_question(state["query"]) else "split"
+    return "understand"
+
+
+def _after_understand(state: AgentState) -> str:
+    if state.get("final"):  # Phase QU: a topic the law data does not cover, answered by code
+        return END
+    u = state.get("understanding")
+    form = u["form"]["form"] if u and u.get("form") else is_form_question(state["query"])  # QU off: keywords, as before
+    return "form_lookup" if forms_enabled() and form else "split"
 
 
 def _after_form(state: AgentState) -> str:
@@ -64,11 +72,13 @@ def _after_check(state: AgentState) -> str:
 def build_graph(pipeline: Any, checkpointer: Any = None):
     nodes = Nodes(pipeline)
     g = StateGraph(AgentState)
-    for name in ("rewrite", "route", "chitchat", "split", "tool", "ask_user", "plan", "execute", "check", "synthesize", "final_check", "form_lookup"):
+    for name in ("rewrite", "route", "understand", "chitchat", "split", "tool", "ask_user", "plan", "execute", "check",
+                 "synthesize", "final_check", "form_lookup"):
         g.add_node(name, getattr(nodes, name))
     g.add_edge(START, "rewrite")
     g.add_edge("rewrite", "route")
-    g.add_conditional_edges("route", _after_route, ["chitchat", "split", "form_lookup", END])
+    g.add_conditional_edges("route", _after_route, ["chitchat", "understand", END])
+    g.add_conditional_edges("understand", _after_understand, ["split", "form_lookup", END])
     g.add_conditional_edges("form_lookup", _after_form, ["split", END])
     g.add_edge("split", "tool")
     g.add_edge("chitchat", END)

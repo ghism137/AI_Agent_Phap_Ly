@@ -65,6 +65,22 @@ class Nodes:
         return {"route": route, "final": final, "steps": [*step["steps"], {"node": "reference_check", "detail": detail,
                                                                            "latency_s": 0.0}]}
 
+    def understand(self, state: AgentState) -> dict:
+        """Phase QU (QU_ENABLED): form intent (Q3), missing topic (Q4), legal terms and direct references for the trace.
+        Switch off: no state change and no step, so the trace is the one of tag `before-qu`."""
+        from query import qu_enabled
+        if not qu_enabled():
+            return {}
+        from agent.graph import forms_enabled
+        from query.understand import describe, understand
+        started = time.perf_counter()
+        u = understand(state["query"], self.p, forms_enabled())
+        step = _step("understand", describe(u), started)
+        if u["answer"]:  # a topic the law data does not cover: say so now instead of a lookup that cannot ground it
+            final = {**self._base(state), "answer": u["answer"], "citations": [], "status": "insufficient_context"}
+            return {"understanding": u, "final": final, **step}
+        return {"understanding": u, **step}
+
     def chitchat(self, state: AgentState) -> dict:
         return {"final": {**self._base(state), "answer": GREETING, "citations": [], "status": "chitchat"}}
 
@@ -115,8 +131,10 @@ class Nodes:
         part = self.p.answer_with_rag(step["query"], reflect_question(state["question"]), state.get("history"),
                                       self._base(state), state["route"], **(state.get("filters") or {}))
         part = {**part, "subquery": step["query"]}
-        return {"parts": [part], "cursor": state["cursor"] + 1,
-                **_step(step["action"], f"{part['status']} ({len(part.get('citations', []))} citation(s))", started)}
+        detail = f"{part['status']} ({len(part.get('citations', []))} citation(s))"
+        if state.get("understanding"):  # Phase QU: how the chunks were found (direct article, dense, multi-query)
+            detail += f" · {getattr(self.p.retriever, 'last_route', 'dense')}"
+        return {"parts": [part], "cursor": state["cursor"] + 1, **_step(step["action"], detail, started)}
 
     def check(self, state: AgentState) -> dict:
         """Nothing grounded yet and no rule answer: one retrieve_again with the whole question."""
@@ -162,7 +180,8 @@ class Nodes:
         if index is None and not enabled():
             return {"form_note": "Chưa tải được dữ liệu biểu mẫu; trả lời theo dữ liệu luật.",
                     **_step("form_lookup", "no form index", started)}
-        found = answer_for(state["query"], index)
+        form = (state.get("understanding") or {}).get("form") or {}
+        found = answer_for(form.get("normalized") or state["query"], index)  # Q3 spelling fix, when the LLM gave one
         if found["kind"] == "not_found" and not found.get("phase8"):
             return {"form_note": found["answer"], **_step("form_lookup", "not_found → law path", started)}
         names = [item.get("doc") or doc_name(index.forms[item["key"]])

@@ -73,7 +73,10 @@ def get_pipeline() -> Any:
             embedder = BgeM3Embedder()
             reranker = CrossEncoderReranker()
             retriever = RerankingRetriever(Retriever(embedder, get_store()), reranker)
+            from query.retriever import UnderstandingRetriever  # Phase QU; passes through while QU_ENABLED=0
+            retriever = UnderstandingRetriever(retriever, get_store(), None)
             pipeline = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
+            retriever.owner = pipeline  # reads pipeline.llm / pipeline.articles at call time
             try:  # Điều numbers per document, for questions naming a Điều that does not exist
                 pipeline.articles = get_store().articles_by_doc()
             except Exception as exc:  # the check is skipped, chat still works
