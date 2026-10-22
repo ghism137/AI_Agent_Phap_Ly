@@ -12,7 +12,9 @@ FILL = re.compile(r"(?i)\b(điền|soạn|viết|lập|làm)\s+(giúp|hộ(?!\s+
 ANNEX = re.compile(r"(?i)\bphụ\s+lục\b")
 # Natural ways to ask for a form without "mẫu số"/"mẫu đơn" ("mẫu đề nghị…", "làm đơn…", "đơn đề nghị…"); Phase 8 only.
 FORM_INTENT = re.compile(r"(?i)(mẫu\s+(?:đề\s+nghị|giấy|phiếu|báo\s+cáo|thông\s+báo|quyết\s+định|văn\s+bản|hợp\s+đồng)"
-                         r"|(?:làm|viết|lập)\s+(?:đơn|tờ\s+khai|giấy\s+đề\s+nghị)\b|đơn\s+đề\s+nghị)")
+                         # no complaint/lawsuit forms in the data: "làm đơn khiếu nại" asks about the law (QV35)
+                         r"|(?:làm|viết|lập)\s+(?:đơn|tờ\s+khai|giấy\s+đề\s+nghị)\b(?!\s+(?:khiếu|khởi|tố\s+cáo|kiện))"
+                         r"|đơn\s+đề\s+nghị)")
 # "Viết đơn giúp tôi": the helper word may follow the document name, but only as "for me" (a person or the end of the
 # request comes next), so "đơn xin hộ trợ" (a typo of "hỗ trợ") and "hợp đồng giúp việc" are not requests to fill.
 FILL_LATE = re.compile(r"(?i)\b(?:điền|soạn|viết|lập|làm)\s+(?:đơn|tờ\s+khai|hợp\s+đồng|mẫu|giấy|văn\s+bản)(?:\s+\S+){0,2}?"
