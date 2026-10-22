@@ -123,6 +123,13 @@ class Phase8Tests(unittest.TestCase):
             out = answer_document(question, self.index)
             self.assertEqual(out["form"]["items"][0]["key"], "374/2025/NĐ-CP#10", question)
         self.assertTrue(detect.wants_filling("Viết đơn giúp tôi"))
+        # "hộ trợ" is a typo of "hỗ trợ", not "viết hộ": a form request, not a refusal (seen in the UI, 23/10)
+        self.assertTrue(detect.is_form_question("Tôi muốn viết đơn xin hộ trợ thất nghiệp"))
+        self.assertFalse(detect.wants_filling("Tôi muốn viết đơn xin hộ trợ thất nghiệp"))
+        for drafting in ["Viết hộ tôi đơn xin việc", "Soạn giùm cái đơn", "Điền giúp tôi mẫu này"]:
+            self.assertTrue(detect.is_form_question(drafting) and detect.wants_filling(drafting), drafting)
+        self.assertFalse(detect.wants_filling("Thủ tục lập hộ kinh doanh theo mẫu nào?"))
+        self.assertFalse(detect.wants_filling("Làm thay đổi tờ khai thế nào?"))
         self.assertFalse(detect.wants_filling("Làm hợp đồng giúp việc gia đình theo mẫu nào?"))
         self.assertFalse(detect.is_form_question("Tôi bị đuổi việc thì nộp đơn ở đâu?"))
         self.assertEqual([r for r, s in catalog.search("đơn đề nghị hưởng trợ cấp") if s == 1.0], [])  # generic title
