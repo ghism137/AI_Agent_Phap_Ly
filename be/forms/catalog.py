@@ -69,7 +69,8 @@ def search(question: str) -> list[tuple[dict, float]]:
     ranked = []
     for item in records():
         names = [item["title"], *item.get("aliases", [])]
-        exact = any(normalize(name) in q for name in names if len(normalize(name)) > 10)
+        # Generic names ("ĐƠN ĐỀ NGHỊ", 3 words) appear in many requests: never an exact match.
+        exact = any(normalize(name) in q for name in names if len(normalize(name)) > 10 and len(normalize(name).split()) >= 4)
         tokens = set(normalize(" ".join(names)).split()) - stop
         overlap = len(wanted & tokens)
         score = 1.0 if exact else overlap / max(len(wanted), 1) * 0.8

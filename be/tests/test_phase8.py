@@ -115,6 +115,18 @@ class Phase8Tests(unittest.TestCase):
         self.assertTrue(detect.wants_filling("Điền giúp tôi mẫu hợp đồng theo thông tin của tôi"))
         self.assertFalse(detect.wants_filling("Viết nội dung mẫu hợp đồng giúp việc"))
 
+    def test_natural_requests_for_unemployment_form(self):
+        # Dense search is mocked to return nothing: the title match alone must find Nghị định 374/2025 Mẫu 10.
+        for question in ["Làm đơn hưởng trợ cấp thất nghiệp thế nào?", "Mẫu đề nghị hưởng trợ cấp thất nghiệp",
+                         "Tôi muốn nộp đơn đề nghị hưởng trợ cấp thất nghiệp"]:
+            self.assertTrue(detect.is_form_question(question), question)
+            out = answer_document(question, self.index)
+            self.assertEqual(out["form"]["items"][0]["key"], "374/2025/NĐ-CP#10", question)
+        self.assertTrue(detect.wants_filling("Viết đơn giúp tôi"))
+        self.assertFalse(detect.wants_filling("Làm hợp đồng giúp việc gia đình theo mẫu nào?"))
+        self.assertFalse(detect.is_form_question("Tôi bị đuổi việc thì nộp đơn ở đâu?"))
+        self.assertEqual([r for r, s in catalog.search("đơn đề nghị hưởng trợ cấp") if s == 1.0], [])  # generic title
+
     def test_switch_off_restores_detection_and_old_answer(self):
         with patch.dict(os.environ, {"FORMS_PHASE8": "0"}):
             self.assertFalse(detect.is_form_question("Xem mẫu hợp đồng giúp việc"))

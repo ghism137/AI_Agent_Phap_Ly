@@ -9,6 +9,12 @@ FORM_WORDS = re.compile(r"(?i)(mẫu\s+số|biểu\s+mẫu|mẫu\s+đơn|tờ\s+
                         r"|theo\s+mẫu|mẫu\s+nào|dùng\s+mẫu|nộp\s+mẫu)")
 FILL = re.compile(r"(?i)\b(điền|soạn|viết|lập|làm)\s+(giúp|hộ|dùm|giùm|thay)\b")
 ANNEX = re.compile(r"(?i)\bphụ\s+lục\b")
+# Natural ways to ask for a form without "mẫu số"/"mẫu đơn" ("mẫu đề nghị…", "làm đơn…", "đơn đề nghị…"); Phase 8 only.
+FORM_INTENT = re.compile(r"(?i)(mẫu\s+(?:đề\s+nghị|giấy|phiếu|báo\s+cáo|thông\s+báo|quyết\s+định|văn\s+bản|hợp\s+đồng)"
+                         r"|(?:làm|viết|lập)\s+(?:đơn|tờ\s+khai|giấy\s+đề\s+nghị)\b|đơn\s+đề\s+nghị)")
+# "Viết đơn giúp tôi": the helper word may follow the document name; "giúp việc"/"hộ gia đình"/"thay đổi" are not requests.
+FILL_LATE = re.compile(r"(?i)\b(?:điền|soạn|viết|lập|làm)\s+(?:đơn|tờ\s+khai|hợp\s+đồng|mẫu|giấy|văn\s+bản)(?:\s+\S+){0,2}?"
+                       r"\s+(?:giúp(?!\s+việc)|hộ(?!\s+gia)|dùm|giùm)\b")
 FORM_NO = re.compile(r"(?i)mẫu\s+số\s*:?\s*([0-9]{1,3}[a-zđ]?(?:\s*/\s*[A-Za-z0-9Đđ\-]+)?)")
 DOC_NO = re.compile(r"\b(\d{1,4})\s*/\s*(\d{4})\b")
 
@@ -24,14 +30,14 @@ def is_document_request(question: str) -> bool:
     q = question or ""
     document = re.search(r"(?i)(hợp đồng|đơn\s+(?:xin|đề nghị)|phiếu\s+(?:đăng ký|dự tuyển|thông tin)|giấy phép|báo cáo|thông báo|văn bản|tờ khai)", q)
     request = re.search(r"(?i)(\bxem\b|\btải\b|\bin\b|nội dung\s+(?:của\s+)?mẫu|mẫu\s+(?:hợp đồng|đơn|phiếu|giấy|báo cáo)|(?:viết|chép)\s+(?:lại|nội dung)|(?:soạn|viết|điền)\s+giúp|(?:cần|muốn)\s+(?:một\s+)?(?:mẫu\s+)?(?:hợp đồng|đơn\s+(?:xin|đề nghị)|phiếu|văn bản|giấy))", q)
-    return bool(document and request)
+    return bool(document and request) or bool(FORM_INTENT.search(q))
 
 
 def wants_filling(question: str) -> bool:
     from forms.catalog import enabled
     if enabled() and re.search(r"(?i)(?:in|chép|viết)\s+(?:lại\s+)?nội dung\s+(?:của\s+)?mẫu", question or ""):
         return False
-    return bool(FILL.search(question or ""))
+    return bool(FILL.search(question or "")) or (enabled() and bool(FILL_LATE.search(question or "")))
 
 
 def asks_annex(question: str) -> bool:

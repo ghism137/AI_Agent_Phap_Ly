@@ -35,6 +35,11 @@ Danh sách đầy đủ: [van_ban_ho_tro.md](van_ban_ho_tro.md).
 Hạn chế:
 - **Không có lĩnh vực khác**: hành chính, thuế, doanh nghiệp, đất đai, hôn nhân và gia đình, Luật BHXH/BHYT/BHTN…
   Câu hỏi thuộc các lĩnh vực này nhận "chưa tìm thấy căn cứ" (mất ~4 phút vì tra 2 lần).
+- **Trợ cấp thất nghiệp**: dữ liệu luật **không có Luật Việc làm** và nghị định hướng dẫn bảo hiểm thất nghiệp (Nghị định
+  374/2025 chỉ có trong dữ liệu biểu mẫu). Hệ thống tìm được **mẫu** đề nghị hưởng trợ cấp thất nghiệp (374/2025 Mẫu 10)
+  nhưng **không trả lời được** điều kiện hưởng, thời hạn nộp, thành phần hồ sơ, nơi nộp. Tool "trợ cấp mất việc làm"
+  (BLLĐ Điều 47, công ty trả) khác trợ cấp thất nghiệp (quỹ BHTN trả). Hướng xử lý: bổ sung văn bản vào `DATA/` rồi
+  index thêm (mục 9).
 - **Hiệu lực**: mọi đoạn mang `status = in_force` theo xác nhận của chủ dự án. Chưa có metadata quan hệ sửa đổi/thay thế,
   nên hệ thống **không phát hiện** văn bản hết hiệu lực hay mâu thuẫn giữa các văn bản. Ngày hiệu lực nhiều văn bản để
   trống và chưa đối chiếu nguồn chính thức.
@@ -136,7 +141,13 @@ Hạn chế:
   cặp đúng.
 - **49 mẫu chưa đọc được tên** (hiện "—"): vẫn tra được theo số, khó tìm theo tên.
 - **Mẫu không có Word** chỉ xem dạng văn bản phẳng: bảng bị nối bằng `|`, mất định dạng; vài mẫu bị cắt mảnh.
-- **Tìm theo nhu cầu đôi khi trượt**: HF02 "hỗ trợ học nghề" không có mẫu đúng trong 3 gợi ý; ngưỡng rerank 0,3 đặt trên ít câu.
+- **Nhận diện câu hỏi về mẫu bằng từ khóa**: "mẫu số", "mẫu đơn", "mẫu đề nghị", "làm/viết đơn", "đơn đề nghị", "tờ khai",
+  "xem/tải mẫu…". Cách nói khác có thể đi sang tra luật. Câu hỏi vừa hỏi mẫu vừa hỏi thủ tục chỉ nhận phần mẫu.
+- **Tìm theo nhu cầu đôi khi trượt**: tìm theo nghĩa cộng khớp từ đặc trưng trong tên mẫu (thêm 23/10); ngưỡng rerank 0,3
+  đặt trên ít câu. HF02 (held-out) trượt ở bản đo 21/10 và đạt sau lần sửa 23/10; nhưng lần sửa được chỉnh sau khi đã
+  xem HF02, nên HF02 không còn là held-out độc lập.
+- **Bộ đo biểu mẫu chưa cập nhật theo Pha 8**: Pha 8 đổi kiểu trả lời (mở bản đọc `document` thay vì `form`, liệt kê
+  `candidates` thay vì `ambiguous`), nên `golden_forms*.json` cần cập nhật kỳ vọng trước khi đo lại.
 - **Công tắc mặc định tắt** vì còn 2 kiểm tra chưa đạt (GF06, HF02); hiệu lực của mẫu chưa kiểm tra pháp lý.
 
 ## 7. Chất lượng đo được (bản final, 2026-10-20)
@@ -170,3 +181,6 @@ Theo thứ tự ưu tiên (chi tiết: [future_work.md](future_work.md)):
 3. Trích nguyên văn bằng code; validator chỉ bỏ câu sai thay vì cả câu trả lời.
 4. Hybrid search (dense + sparse của BGE-M3), đo trước ở tầng tìm kiếm.
 5. Nhiều tool mỗi câu; MongoDB lưu hội thoại; bổ sung nguồn mẫu (khiếu nại, tố tụng, bồi thường); chuyên gia duyệt rule.
+6. **Bổ sung dữ liệu luật về việc làm và bảo hiểm thất nghiệp** (Luật Việc làm, nghị định hướng dẫn BHTN, Luật BHXH):
+   thêm văn bản vào `DATA/`, sao lưu và so checksum `legal_chunks` trước/sau, index thêm, đo lại các bộ cũ. Cần chủ dự án
+   cung cấp văn bản và duyệt trước.

@@ -8,6 +8,7 @@ from forms import catalog, detect
 from forms.docx_reader import read_docx
 from forms.parse import parse
 
+GENERIC_TITLE_WORDS = set("de nghi don mau so giay bao cao to khai phieu van ban thong v ve viec cua va cho".split())
 NOTICE = "Mẫu tham khảo từ nguồn dữ liệu; chưa xác minh hiệu lực và mức phù hợp với trường hợp của bạn."
 
 
@@ -49,6 +50,20 @@ def _index_view(form: dict) -> dict:
     source_ids = {r["source_id"] for group in form["sources"] for r in group}
     linked = [r for r in linked if source_ids & set(r["source_ids"])]
     return raw_view(linked[0]) if len(linked) == 1 else text_view(form)
+
+
+def _title_hits(question: str, index) -> list[dict]:
+    """Indexed forms whose title words are (almost) all in the question: "làm đơn hưởng trợ cấp thất nghiệp" finds
+    "ĐỀ NGHỊ HƯỞNG TRỢ CẤP THẤT NGHIỆP" when the dense search ranks it too low. Best coverage first."""
+    words = set(catalog.normalize(question).split())
+    scored = []
+    for form in (index.forms.values() if index is not None else []):
+        # Only the words that tell forms apart: "ĐỀ NGHỊ HỖ TRỢ" keeps 2 words and never matches on its own.
+        title = [w for w in catalog.normalize(form["title"] or "").split() if w not in GENERIC_TITLE_WORDS]
+        cover = sum(w in words for w in title) / len(title) if len(title) >= 3 else 0
+        if cover >= 0.8:
+            scored.append((cover, form["key"], form))
+    return [form for _, _, form in sorted(scored, key=lambda s: (-s[0], s[1]))]
 
 
 def _result(kind: str, items: list[dict], answer: str) -> dict:
@@ -94,7 +109,9 @@ def answer_document(question: str, index=None) -> dict | None:
             return _result("not_found", [], "Chưa tìm thấy đúng mẫu đơn nghỉ việc/nghỉ phép này trong dữ liệu.")
         semantic = index.search(question) if index is not None else []
         items, seen = [], set()
-        for form, _score in semantic:
+        for form in [*_title_hits(question, index), *(f for f, _score in semantic)]:
+            if len(items) >= 3:
+                break
             item = _index_view(form)
             if item["id"] not in seen:
                 items.append(item)
