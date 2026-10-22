@@ -1,0 +1,172 @@
+# Khả năng và hạn chế còn tồn đọng
+
+Rà soát ngày 23/10/2026, trên mã hiện có trong thư mục làm việc (gồm Pha 8 biểu mẫu chưa commit). Mỗi mục ghi **làm
+được gì**, **không làm được gì** và **bằng chứng** (số đo, ca lỗi, file). Số đo lấy từ lượt đánh giá đã lưu, không chọn
+lượt đẹp; mỗi bộ chỉ chạy 1 lần nên chênh 1–2 câu giữa các lượt là dao động bình thường.
+
+> Hệ thống **chỉ mang tính tham khảo**, không thay thế tư vấn pháp lý. Rule và dữ liệu chưa được chuyên gia pháp lý
+> xác nhận.
+
+## Tóm tắt
+
+| Mảng | Làm được | Hạn chế chính |
+|---|---|---|
+| Dữ liệu luật | 6 lĩnh vực, ~154 văn bản, 13.196 đoạn | Ngoài 6 lĩnh vực thì không trả lời; không theo dõi sửa đổi/hết hiệu lực |
+| Agent điều phối | Phân loại, tách ý, chọn tool, hỏi lại rồi chạy tiếp | Mỗi câu chỉ 1 tool; tối đa 3 lượt tra; không phải multi-agent |
+| Tool tính toán | 6 phép tính lao động/dân sự bằng code | Nhiều ca "chưa hỗ trợ"; bảo hiểm luôn từ chối; chỉ lao động và dân sự |
+| Tra cứu (RAG) | Top 20 → rerank Top 5, trích nguyên văn | Chậm (1,5–3 phút/câu); chỉ tìm theo nghĩa, đôi khi trích sai Điều |
+| Validator | Chặn số, tên văn bản, Điều/Khoản không có căn cứ | Không hiểu nghĩa; chặn cả câu trả lời thay vì chỉ câu sai |
+| Biểu mẫu | 155 mẫu tra cứu, 62 mẫu có Word gốc, hướng dẫn trích nguyên văn | Không điền/soạn; chỉ lĩnh vực lao động–việc làm–bảo hiểm; tắt mặc định |
+| Vận hành | Giao diện web, SSE, model dự phòng | 1 người dùng; không lưu server; câu hỏi gửi tới LLM bên ngoài |
+
+## 1. Phạm vi dữ liệu luật
+
+Danh sách đầy đủ: [van_ban_ho_tro.md](van_ban_ho_tro.md).
+
+| Lĩnh vực | Văn bản / đoạn | Văn bản chính |
+|---|---|---|
+| Lao động | 18 / 2.058 | Bộ luật Lao động 2019 (VBHN 2026), NĐ 145/2020… |
+| Dân sự | 9 / 1.535 | Bộ luật Dân sự 2015 |
+| Hình sự | 32 / 1.775 | Bộ luật Hình sự (VBHN), nghị quyết HĐTP, công văn TANDTC |
+| Tố tụng dân sự | 12 / 1.298 | Bộ luật Tố tụng dân sự (VBHN) |
+| Tố tụng hình sự | 28 / 2.033 | Bộ luật Tố tụng hình sự (VBHN) |
+| Hàng hải | 55 / 4.497 | Bộ luật Hàng hải (VBHN) |
+
+Hạn chế:
+- **Không có lĩnh vực khác**: hành chính, thuế, doanh nghiệp, đất đai, hôn nhân và gia đình, Luật BHXH/BHYT/BHTN…
+  Câu hỏi thuộc các lĩnh vực này nhận "chưa tìm thấy căn cứ" (mất ~4 phút vì tra 2 lần).
+- **Hiệu lực**: mọi đoạn mang `status = in_force` theo xác nhận của chủ dự án. Chưa có metadata quan hệ sửa đổi/thay thế,
+  nên hệ thống **không phát hiện** văn bản hết hiệu lực hay mâu thuẫn giữa các văn bản. Ngày hiệu lực nhiều văn bản để
+  trống và chưa đối chiếu nguồn chính thức.
+- **Tên văn bản**: chỉ 3 văn bản có tên chính thức (`be/config/official_doc_names.json`); còn lại hiện mã file, ví dụ
+  `135_VBHN-VPQH_672275`.
+- **Đoạn không có Điều**: 571 đoạn không xác định được Điều nên không được dùng làm trích dẫn (nhiều nhất ở hàng hải).
+- **Trùng/đếm hai lần**: Pháp lệnh 05/2024, Nghị quyết 01/2025, 05/2018 nằm ở cả hai lĩnh vực tố tụng; có một file trùng
+  `01_2025_TTLT-…_666453 (1)`. README đếm 155 văn bản theo file, danh sách này đếm ~154 theo tên văn bản.
+
+## 2. Agent điều phối (LangGraph)
+
+Luồng: `rewrite → route → (chitchat | form_lookup | split) → tool → [ask_user] → plan → execute* → check → synthesize →
+final_check`. Sơ đồ: [graph.md](graph.md).
+
+Làm được:
+- **route** (embedding, không gọi LLM): chào hỏi / câu hỏi luật / câu hỏi biểu mẫu / hỏi Điều không tồn tại.
+- **split**: code phát hiện câu nhiều vế, chỉ khi đó mới gọi LLM tách ý.
+- **tool**: LLM chọn tool và chép nguyên văn dữ kiện; code kiểm dữ kiện có thật trong lời người dùng rồi tính.
+- **ask_user**: thiếu dữ kiện thì dừng, hiện form hỏi lại, chạy tiếp đúng chỗ (cùng `thread_id`).
+- **check**: chưa có căn cứ nào thì tra lại 1 lần với cả câu.
+- **synthesize / final_check**: code ghép kết quả, validator kiểm lần cuối.
+
+Hạn chế:
+- **Mỗi câu hỏi chỉ 1 kết quả tool**: ý đầu tiên có tool nhận; các ý sau đi tra cứu (ghi `shortcut` trong
+  `agent/nodes.py`). Câu "tính trợ cấp thôi việc và tính lãi chậm trả" chỉ tính được một phần.
+- **Tối đa 3 lượt tra + 1 bước tool** mỗi câu (`MAX_RETRIEVE = 3`); trần 30 bước đồ thị và 900 giây (`AGENT_TIMEOUT_S`).
+  Quá hạn thì trả phần đã có kèm thông báo thiếu.
+- **Tách ý dựa vào từ nối**: câu nhiều ý viết không có "và/ngoài ra/?" có thể không được tách (ca V09).
+- **Phân loại theo câu ví dụ**: ngưỡng tin cậy 0,75; dưới ngưỡng mặc định coi là câu hỏi luật.
+- **Không phải multi-agent**: các node là bước của một đồ thị, không phải agent LLM tự chủ; LLM không tự quyết toàn bộ
+  luồng (chủ ý, để mọi phép tính và căn cứ kiểm tra được).
+- **Các lượt tra chạy lần lượt**, không song song: câu 2 ý mất gấp đôi thời gian.
+- **Câu đang chờ hỏi lại mất khi khởi động lại backend** (checkpoint trong bộ nhớ, chưa có MongoDB).
+
+## 3. Tool tính toán (rule bằng code)
+
+| Tool | Căn cứ | Tính được | Từ chối ("chưa hỗ trợ") |
+|---|---|---|---|
+| Làm thêm giờ | BLLĐ Điều 98 | Ngày thường 150%, nghỉ hằng tuần 200%, lễ/Tết 300% | Làm thêm ban đêm |
+| Nghỉ hằng năm | BLLĐ Điều 113, 114 | 12/14/16 ngày, theo tỷ lệ tháng, cộng thâm niên | Chưa đủ 12 tháng **và** thâm niên ≥ 5 năm |
+| Trợ cấp thôi việc | BLLĐ Điều 46 | ½ tháng lương × số năm tính trợ cấp | — |
+| Trợ cấp mất việc làm | BLLĐ Điều 47 | 1 tháng lương × số năm, tối thiểu 2 tháng | — (không tự kết luận đủ điều kiện) |
+| Lãi chậm trả | BLDS Điều 357, 468 | Lãi đơn, năm 365 ngày, mặc định 10%/năm | Vay có lãi; lãi suất vượt trần 20%/năm |
+| Đặt cọc | BLDS Điều 328 | Trả lại cọc / mất cọc / trả gấp đôi | Hai bên có thỏa thuận riêng |
+| Bảo hiểm | BLLĐ Điều 168 | **Luôn từ chối** | Dữ liệu không có bảng tỷ lệ đóng |
+
+Hạn chế:
+- **Chỉ lao động và dân sự**; hình sự, tố tụng, hàng hải không có tool (không tính án phí, thời hạn kháng cáo, tạm giam…).
+- **Rule chưa được chuyên gia duyệt**; 7 mục chờ duyệt trong [approvals.md](approvals.md).
+- **Trợ cấp mất việc làm** không xác định người lao động có đủ điều kiện hay không, chỉ tính "nếu đủ điều kiện".
+- **Trích dữ kiện dao động**: cùng câu, LLM có lúc trích thiếu nên hệ thống hỏi lại thay vì tính (C02, C03 hỏi lại; W13
+  có lượt thiếu `termination_reason`).
+- **Bộ chọn tool trượt cách nói khác**: "nghỉ phép năm" từng không được nhận (V05).
+- Tool chỉ tính số; **không tư vấn** hướng xử lý tranh chấp.
+
+## 4. Tra cứu luật (RAG)
+
+Làm được: BGE-M3 tìm 20 đoạn trong Qdrant → reranker `bge-reranker-v2-m3` chọn 5 → LLM trả lời chỉ từ 5 đoạn đó, trích
+nguyên văn kèm tên văn bản, Điều/Khoản.
+
+Hạn chế:
+- **Chậm**: reranker chạy CPU chiếm ~90% thời gian; mỗi lượt tra 80–170 giây ([performance_20261021.md](performance_20261021.md)).
+- **Chỉ tìm theo nghĩa (dense)**, chưa có hybrid search, nên dễ lẫn số/Điều gần giống: F04 lấy "120 ngày" thay vì Điều 35
+  "45 ngày"; FU13, H17 trích Điều khác; MS02, MS04 thiếu Điều mong đợi.
+- **Trích không nguyên văn**: LLM đôi khi viết lại câu luật (FU08, FU14, H05) và đoạn đó bị loại.
+- **LLM tự thêm số ví dụ** (ví dụ "lương 10 triệu") khiến validator chặn.
+- Câu hỏi nối tiếp phụ thuộc bước viết lại; citation đúng ở bộ câu nối tiếp chỉ 8/14 (bản final).
+
+## 5. Validator
+
+Làm được: kiểm con số, tên văn bản, số Điều/Khoản, chữ trích phải có trong đoạn được trích; câu hỏi về Điều không tồn
+tại thì báo ngay; biểu mẫu chỉ được trích nguyên văn từ chính mẫu đó. Chặn nhầm 0 ở cả 8 bộ đo cuối.
+
+Hạn chế:
+- **Không hiểu nghĩa**: suy luận sai từ con số đúng vẫn có thể lọt.
+- **Chặn cả câu trả lời** khi có một con số sai, thay vì chỉ bỏ câu đó → người dùng nhận "chưa đủ căn cứ" (F03, F04, W06,
+  W09, FU04/05/10).
+- Kiểm trên toàn văn đoạn, không trên câu trích, nên con số nằm ở phần đoạn không được trích vẫn qua (F03 bản final).
+- Không kiểm xung đột giữa các văn bản hay hiệu lực theo thời điểm.
+
+## 6. Biểu mẫu
+
+Danh sách mẫu: [bieu_mau_ho_tro.md](bieu_mau_ho_tro.md). Thiết kế: [form_map.md](form_map.md); Pha 8:
+[phase8_results.md](phase8_results.md); khôi phục: [rollback_forms.md](rollback_forms.md).
+
+Làm được (khi `FORMS_ENABLED=1`):
+- Tra **155 mẫu / 15 văn bản** theo số mẫu, tên hoặc nhu cầu; số mẫu trùng giữa nhiều văn bản thì liệt kê để chọn.
+- Checklist các mục cần điền; hướng dẫn chính thức của từng ô **trích nguyên văn**; nói rõ ô không có hướng dẫn.
+- Pha 8: xem toàn văn, sao chép, **tải Word gốc** (62 mẫu có DOCX đã kiểm SHA256).
+- Câu trả lời dựng bằng code, không gọi LLM (dưới 1 giây khi có số mẫu).
+
+Hạn chế:
+- **Không điền, không soạn văn bản** ("điền giúp/soạn giúp" bị từ chối). Phần điền thử ở Pha 8 đã gỡ ngày 23/10/2026
+  ([phase8_filling.md](phase8_filling.md)). Gói dữ liệu cũng ghi `generation_ready=false`.
+- **Chỉ lao động, việc làm, BHXH/BHYT**. **Không có**: hợp đồng lao động thông thường, hợp đồng thuê/mua bán/vay, đơn
+  khiếu nại, đơn yêu cầu bồi thường, đơn xin nghỉ việc, đơn khởi kiện và mẫu tố tụng.
+- **131 đoạn phụ lục không được index**; hỏi về phụ lục thì báo chưa hỗ trợ.
+- **Ghép ô–hướng dẫn**: 60% ô ghép chắc chắn, 36% mơ hồ (chỉ hiện ở ghi chú chung), 4% không có hướng dẫn. Kiểm tay 22/22
+  cặp đúng.
+- **49 mẫu chưa đọc được tên** (hiện "—"): vẫn tra được theo số, khó tìm theo tên.
+- **Mẫu không có Word** chỉ xem dạng văn bản phẳng: bảng bị nối bằng `|`, mất định dạng; vài mẫu bị cắt mảnh.
+- **Tìm theo nhu cầu đôi khi trượt**: HF02 "hỗ trợ học nghề" không có mẫu đúng trong 3 gợi ý; ngưỡng rerank 0,3 đặt trên ít câu.
+- **Công tắc mặc định tắt** vì còn 2 kiểm tra chưa đạt (GF06, HF02); hiệu lực của mẫu chưa kiểm tra pháp lý.
+
+## 7. Chất lượng đo được (bản final, 2026-10-20)
+
+| Chỉ số | Kết quả |
+|---|---|
+| Citation đúng — golden / follow-up / held-out v2 | 15/16 · 8/14 · 8/10 |
+| Chọn tool đúng / tính đúng khi đủ dữ kiện (golden_tools) | 12/12 · 6/6 |
+| Câu nhiều ý hoàn thành đúng | 8/10 (v2: 7/10) |
+| Validator chặn nhầm | 0 ở cả 8 bộ |
+| Biểu mẫu: đúng loại câu hỏi / câu luật bị bắt nhầm | 12/12 + 8/8 · 0/139 |
+
+Chi tiết và ca trượt: [final_report_notes.md](final_report_notes.md). Danh sách câu test: [test_questions.md](test_questions.md).
+
+## 8. Vận hành và hạ tầng
+
+- **Độ trễ**: tra cứu 1,5–3 phút; câu nhiều ý hoặc ngoài dữ liệu 3–4 phút; tính toán 5–20 giây; câu đầu sau khi bật
+  server thêm ~30 giây nạp model.
+- **Chỉ một người dùng thử nghiệm**; chưa đo tải đồng thời. Cần ~8 GB RAM, chạy CPU.
+- **Không lưu trữ phía server**: lịch sử chỉ ở trình duyệt (`localStorage`).
+- **Quyền riêng tư**: câu hỏi được gửi tới endpoint LLM bên ngoài; không nhập thông tin cá nhân.
+- **Model sau endpoint trung gian có thể đổi**; mỗi lượt đo ghi `served_models` nhưng không chứng minh được model thật.
+- **Token trả trước có thể hết**; Groq `gpt-oss-20b` chỉ là dự phòng và **chưa được đo** trên bộ đánh giá.
+- `DATA/word/` và catalog Pha 8 chưa được Git theo dõi: cần đóng gói kèm khi chuyển máy.
+
+## 9. Hướng khắc phục đã xác định
+
+Theo thứ tự ưu tiên (chi tiết: [future_work.md](future_work.md)):
+1. Reranker gọi trực tiếp, bỏ lượt chạy thừa: nhanh ~2 lần, kết quả giống hệt (đã đo).
+2. Bỏ tra lại khi chắc chắn không có; nạp model sẵn khi khởi động; thêm từ đồng nghĩa cho bộ chọn tool.
+3. Trích nguyên văn bằng code; validator chỉ bỏ câu sai thay vì cả câu trả lời.
+4. Hybrid search (dense + sparse của BGE-M3), đo trước ở tầng tìm kiếm.
+5. Nhiều tool mỗi câu; MongoDB lưu hội thoại; bổ sung nguồn mẫu (khiếu nại, tố tụng, bồi thường); chuyên gia duyệt rule.
