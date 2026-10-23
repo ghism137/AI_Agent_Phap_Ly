@@ -80,7 +80,7 @@ Chưa xong:
 | 3 | ~~**Trợ lý biểu mẫu**~~ — **đã làm A 24/10**; B (LLM diễn giải), C, D còn chờ. (câu "hỗ trợ làm đơn xin trợ cấp thất nghiệp" chỉ trả danh sách) | **A** code: tự mở mẫu khi khớp rõ, đọc ô dạng "Nhãn: ......" (Mẫu 10 hiện tách ra 0 ô), "Gửi tới", câu hỏi gợi ý; **B** LLM diễn giải có validator; **C** hỏi đáp theo tình huống (sau D); **D** bổ sung luật | A ~nửa ngày, 0 token |
 | 4 | Câu "không đủ căn cứ" bị chặn với thông báo khó hiểu ("có con số không tìm thấy") | **B** code viết câu chuẩn khi không có trích dẫn nào; (**C** đã làm một phần bằng Q4) | Nhỏ; cần đo lại |
 | 5 | Bổ sung dữ liệu luật việc làm / BHTN (Luật Việc làm, nghị định BHTN, Luật BHXH) | Cần chủ dự án cung cấp văn bản, duyệt; index thêm có checksum | Lớn |
-| 6 | Bật `FORMS_ENABLED` mặc định | Chấp nhận GF06/HF02 hay không; bộ `golden_forms*.json` cần cập nhật kỳ vọng theo Pha 8 | — |
+| 6 | Bật `FORMS_ENABLED` mặc định (GF06/HF02 nay đã đạt; Pha 8 đã đóng 24/10) | Chấp nhận GF06/HF02 hay không; bộ `golden_forms*.json` cần cập nhật kỳ vọng theo Pha 8 | — |
 | 7 | Tăng tốc reranker (gọi trực tiếp, bỏ lượt chạy thừa: ~2 lần nhanh hơn, cùng kết quả — `performance_20261021.md`) | Pha mới, có công tắc, đo lại | Nhỏ |
 | 8 | Push / merge `mainV3` | — | — |
 
@@ -100,6 +100,11 @@ Chưa xong:
 `docs/legal-ai-slides/`, `docs/legal-ai-slides-short/`, `.agents/`, `skills-lock.json` (trạng thái ngày 2026-10-24).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên)
+
+- 2026-10-24 — **Đóng Pha 8**, tag `phase8-done`: bộ chấm `run_forms` nhận kiểu trả lời Pha 8; bộ dev
+  `golden_forms_phase8.json`; danh sách gợi ý nêu văn bản + cảnh báo cắt mảnh ở đầu; đo 3 bộ: đúng loại 32/32, đúng mẫu
+  22/22, validator 32/32 (`docs/phase8_results.md`); API xem/tải 9 mẫu bổ sung đạt; bundle `../backup-phase8-done.bundle`.
+  Hybrid vẫn đang dựng sparse.
 
 - 2026-10-24 — Hybrid search (chủ dự án quyết định làm): tag `before-hybrid`; `retrieval/hybrid.py` (HybridRetriever,
   công tắc `HYBRID_ENABLED`, lệnh dựng `python -m retrieval.hybrid --build` chạy tiếp được, cache sparse

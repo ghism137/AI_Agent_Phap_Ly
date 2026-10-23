@@ -163,6 +163,10 @@ class Phase8Tests(unittest.TestCase):
         self.assertTrue(validate_form({"answer": out["answer"], "status": "x"}, out["contents"], names)["validation"]["ok"])
         self.assertEqual(fields("Tên tôi là: ...... Sinh ngày … / … / …\n…, ngày … tháng … năm …\nNgười đề nghị"),
                          ["Tên tôi là", "Sinh ngày"])  # the date line and the signature are not boxes
+        from forms.answer import FRAGMENT  # condition 3 also for a list: a fragment among the forms -> warning first
+        listed = answer_for("Mẫu số 02 Thông tư 11/2022/TT-BLĐTBXH về phiếu thông tin người tìm việc gồm những mục nào?",
+                            self.index)
+        self.assertTrue(listed["answer"].startswith(FRAGMENT), listed["answer"][:80])
         two = answer_for("Mẫu đề nghị không hưởng trợ cấp thất nghiệp", self.index)  # both titles fit: the longer wins
         self.assertEqual(two["form"]["items"][0]["key"], "374/2025/NĐ-CP#11")
 

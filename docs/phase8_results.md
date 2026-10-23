@@ -105,3 +105,32 @@ Checksum gồm ID, vector và payload; ghi nhận trước và kiểm lại sau 
 - Chưa tạo đơn xin nghỉ việc hoặc tách thêm mẫu từ nghị định nguyên khối.
 - DATA/word đang là dữ liệu chưa được Git theo dõi; cần đóng gói cùng catalog khi chuyển máy.
 - Không thay đổi rules, adapter LLM, ingestion luật hoặc dữ liệu pháp lý gốc.
+
+## Cập nhật và đóng Pha 8 (24/10/2026)
+
+### Bổ sung sau bản 23/10
+| Thay đổi | Nội dung | Commit |
+|---|---|---|
+| Sửa tên mẫu | Bộ tách tên nhận "QUYẾT ĐỊNH Về việc …", tên xuống dòng, tên trong ô tiêu đề, cột tab của DOCX: 65 tên trong `legal_forms`, 17 tên trong catalog; mẫu không có tên 10 → 1 | `6f35ace` |
+| Trợ lý mẫu (phương án A) | `be/forms/guide.py`: mẫu khớp rõ thì mở luôn (không rerank); câu trả lời có "Gửi tới", thông tin cần chuẩn bị (ô "Nhãn: ......" hoặc mục đánh số), ghi chú của mẫu, mẫu liên quan, lưu ý chủ đề ngoài dữ liệu; câu nhờ soạn hộ bị từ chối nhưng vẫn kèm mẫu | `95c4b1e` |
+| Mẫu bổ sung | 1 mẫu chính thức (Đơn khởi kiện, Mẫu 23-DS, NQ 01/2017/NQ-HĐTP) + 9 mẫu tham khảo LuatVietnam; sổ nguồn `DATA/legal_forms/extra/sources.json`; nhãn "mẫu tham khảo của bên thứ ba" ở mọi câu trả lời và bản đọc; catalog 72 file Word; `legal_forms` 208 điểm | `7974673` |
+| Đóng pha | Danh sách gợi ý nêu tên mẫu + văn bản và đặt cảnh báo cắt mảnh ở đầu khi có mẫu cắt mảnh (điều kiện 3); trợ lý mẫu đặt cảnh báo cắt mảnh ở đầu; bộ chấm `eval/run_forms.py` nhận các kiểu trả lời của Pha 8 | commit đóng pha |
+
+### Đo nghiệm thu (24/10, `FORMS_ENABLED=1`, `QU_ENABLED=1`, `HYBRID_ENABLED=0`)
+Dấu vân tay khớp, model thật `gpt-5.6-sol`. File: `be/eval/results/p8close_*.json`.
+
+| Bộ | Loại | Đúng loại | Đúng mẫu | Validator | Kiểm tra riêng |
+|---|---|---|---|---|---|
+| `golden_forms.json` (12) | in-sample (Phần I) | 12/12 | 8/8 | 12/12 | ghi chú nguyên văn 3/3; nêu văn bản 1/1; không hướng dẫn 1/1; từ chối kèm riêng tư 1/1; GF07 mở Word đầy đủ nên không còn cảnh báo cắt mảnh (1/1) |
+| `golden_forms_heldout.json` (8) | held-out (Phần I) | 8/8 | 5/5 | 8/8 | cảnh báo cắt mảnh ở đầu 1/1 (HF06 — sửa sau khi đã xem, xem dưới) |
+| `golden_forms_phase8.json` (12) | dev Pha 8 (đã xem) | 12/12 | 9/9 | 12/12 | nội dung trợ lý mẫu 2/2; nhãn mẫu tham khảo 3/3; câu luật không rẽ sang biểu mẫu 1/1 |
+
+Câu hỏi luật cũ bị bắt nhầm sang biểu mẫu: 0/139. Test offline: 160/160. API xem/tải 9 mẫu bổ sung: 9/9 HTTP 200, SHA256 khớp.
+
+### Cách chấm thay đổi (ghi rõ để không hiểu nhầm)
+- Kỳ vọng trong `golden_forms*.json` **không sửa**. Bộ chấm chấp nhận kiểu trả lời mới cho cùng ý định: nhu cầu rõ → mở mẫu (`document`) thay vì liệt kê; mẫu có số → bản đọc; số mẫu trùng → danh sách có nút (`candidates`); không có mẫu → `form_not_found` (không chạy tra luật).
+- "Cảnh báo cắt mảnh ở đầu" chỉ được đòi khi mẫu hiển thị thật sự là bản cắt mảnh; khi Pha 8 mở file Word gốc đã đối chiếu (GF07), cảnh báo đó sẽ sai nên kiểm "không nói toàn bộ" thay thế.
+- **HF06 (held-out)** trượt ở lượt đầu (danh sách thiếu cảnh báo cắt mảnh) và đạt sau khi sửa theo điều kiện 3 đã duyệt; vì sửa sau khi xem, HF06 không còn là held-out độc lập. HF02 cũng đã bị xem từ 23/10.
+
+### Giới hạn còn lại khi đóng pha
+Xem `docs/han_che.md` mục 6: chưa có mẫu hòa giải tranh chấp lao động, hợp đồng thử việc riêng; mẫu tham khảo chưa đối chiếu pháp lý; danh sách ô lấy nguyên văn nhãn nên có nhiễu; ngưỡng tự mở (khớp tên ≥ 0,8, hơn mẫu thứ hai ≥ 0,2) chọn trên ít câu; `FORMS_ENABLED` mặc định trong code vẫn 0 (bật qua `.env`).

@@ -92,6 +92,9 @@ def guide(item: dict, index=None, missing_topic: str | None = None) -> tuple[str
     if reference:
         from forms.extra import REFERENCE_WARNING
         lines.append("Lưu ý: " + REFERENCE_WARNING.format(publisher=item["doc_number"]))
+    if item.get("fragment"):  # FORM-MAP condition 3: the fragment warning comes first, never "toàn bộ"
+        from forms.answer import FRAGMENT
+        lines.insert(0, FRAGMENT)
     to = recipient(text)
     if to:
         lines.append(f"Gửi tới: {to}")

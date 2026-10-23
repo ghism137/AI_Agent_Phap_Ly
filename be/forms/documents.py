@@ -102,7 +102,12 @@ def _finish(items: list[dict], auto: bool, question: str = "", index=None) -> di
         text, related = guide(items[0], index, topic.get("note") if topic else None)
         return _result("document", items, f"{text}\n\nNội dung mẫu được mở bên dưới. {NOTICE}",
                        [f["content"] for f in related])
-    return _result("candidates", items, "Có các mẫu sau phù hợp với yêu cầu. Chọn “Xem nội dung” để mở đúng mẫu.")
+    # name each form and its document in the text too (a number shared by several documents must list them)
+    names = "\n".join(f"- {i['title']} — {i['doc']}" for i in items)
+    from forms.answer import FRAGMENT
+    warn = f"{FRAGMENT}\n\n" if any(i.get("fragment") for i in items) else ""  # condition 3: the warning comes first
+    return _result("candidates", items, f"{warn}Có các mẫu sau phù hợp với yêu cầu:\n{names}\n"
+                                        "Chọn “Xem nội dung” để mở đúng mẫu.")
 
 
 def answer_document(question: str, index=None, drafting: bool = False) -> dict | None:

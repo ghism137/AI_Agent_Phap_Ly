@@ -1,0 +1,17 @@
+{
+ "description": "Phase 8 dev set (24/10/2026): open by name/need, form guide, refusal with the form, third-party label, added official form, missing form, shared number, and a law question that must not enter the form branch. Several questions were tried while building (đã xem): in-sample, not held-out. Expectations written from the data before this run.",
+ "cases": [
+  {"id": "P801", "question": "Cho tôi xem nội dung hợp đồng lao động giúp việc gia đình", "expect": {"kind": "document", "form_key": "145/2020/NĐ-CP#01/PLV"}},
+  {"id": "P802", "question": "Cho tôi xem phiếu đăng ký dự tuyển lao động", "expect": {"kind": "document", "form_key": "152/2020/NĐ-CP#01/PLII"}},
+  {"id": "P803", "question": "Tôi cần được hỗ trợ về việc làm đơn xin trợ cấp thất nghiệp.", "expect": {"kind": "document", "form_key": "374/2025/NĐ-CP#10", "says": ["Gửi tới: Tổ chức Dịch vụ việc làm công", "- Số tháng đóng bảo hiểm thất nghiệp", "chưa có Luật Việc làm"]}},
+  {"id": "P804", "question": "Tôi đang nghỉ việc, hãy giúp tôi soạn đơn xin trợ cấp thất nghiệp", "expect": {"kind": "refused", "form_key": "374/2025/NĐ-CP#10", "says": ["- Số tháng đóng bảo hiểm thất nghiệp"]}},
+  {"id": "P805", "question": "Cho tôi mẫu đơn xin nghỉ việc", "expect": {"kind": "document", "form_key": "LuatVietnam#TK-01", "reference": true}},
+  {"id": "P806", "question": "Mẫu đơn khởi kiện tranh chấp lao động", "expect": {"kind": "document", "form_key": "01/2017/NQ-HĐTP#23-DS", "notes": [{"mark": "11", "text": "Nêu cụ thể từng vấn đề yêu cầu Toà án giải quyết."}]}},
+  {"id": "P807", "question": "Viết giúp tôi đơn xin nghỉ phép", "expect": {"kind": "refused", "form_key": "LuatVietnam#TK-07", "reference": true}},
+  {"id": "P808", "question": "Cho tôi xem đơn xin chuyển công tác", "expect": {"kind": "not_found"}},
+  {"id": "P809", "question": "Mẫu số 01 gồm những gì?", "expect": {"kind": "ambiguous", "docs": ["Thông tư 09/2020/TT-BLĐTBXH", "Nghị định 88/2020/NĐ-CP"]}},
+  {"id": "P810", "question": "Tôi muốn xem mẫu thỏa thuận chấm dứt hợp đồng lao động", "expect": {"kind": "document", "form_key": "LuatVietnam#TK-03", "reference": true}},
+  {"id": "P811", "question": "Hợp đồng lao động có phải lập bằng văn bản không?", "expect": {"kind": "law"}},
+  {"id": "P812", "question": "Mẫu đề nghị không hưởng trợ cấp thất nghiệp", "expect": {"kind": "document", "form_key": "374/2025/NĐ-CP#11"}}
+ ]
+}

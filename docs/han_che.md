@@ -166,9 +166,11 @@ Hạn chế:
 - **Tìm theo nhu cầu đôi khi trượt**: tìm theo nghĩa cộng khớp từ đặc trưng trong tên mẫu (thêm 23/10); ngưỡng rerank 0,3
   đặt trên ít câu. HF02 (held-out) trượt ở bản đo 21/10 và đạt sau lần sửa 23/10; nhưng lần sửa được chỉnh sau khi đã
   xem HF02, nên HF02 không còn là held-out độc lập.
-- **Bộ đo biểu mẫu chưa cập nhật theo Pha 8**: Pha 8 đổi kiểu trả lời (mở bản đọc `document` thay vì `form`, liệt kê
-  `candidates` thay vì `ambiguous`), nên `golden_forms*.json` cần cập nhật kỳ vọng trước khi đo lại.
-- **Công tắc mặc định tắt** vì còn 2 kiểm tra chưa đạt (GF06, HF02); hiệu lực của mẫu chưa kiểm tra pháp lý.
+- **Bộ đo biểu mẫu** (24/10): bộ chấm nhận kiểu trả lời Pha 8, thêm bộ dev `golden_forms_phase8.json`; cả 3 bộ đạt hết
+  (`docs/phase8_results.md`). HF02 và HF06 đã bị xem trước khi sửa nên không còn là held-out độc lập; cần bộ held-out mới
+  nếu muốn đo khách quan.
+- **Công tắc `FORMS_ENABLED` mặc định trong code vẫn 0** (bật qua `be/.env`): GF06/HF02 nay đã đạt, việc bật mặc định chờ chủ
+  dự án quyết. Hiệu lực của mẫu chưa kiểm tra pháp lý.
 
 ## 7. Chất lượng đo được (bản final, 2026-10-20)
 

@@ -1,6 +1,6 @@
 """Part I: measure golden_forms(.json|_heldout.json), and form_not_misused offline. Measurement only.
 
-Usage (in be/): FORMS_ENABLED=1 python -m eval.run_forms --golden golden_forms.json --out NAME
+Usage (in be/): FORMS_ENABLED=1 python -m eval.run_forms --golden golden_forms.json --out NAME   (also golden_forms_phase8.json)
                 python -m eval.run_forms --misused        (offline: old golden questions caught by the form keywords)
 Checks per case (only those that apply to its kind): kind_correct, key_correct (named form, or one expected key in the top
 3), notes_verbatim, fragment_warning_first (and never "toàn bộ"), no_guidance_said, docs_listed (number shared by
@@ -18,8 +18,14 @@ from eval.run_eval import EVAL_DIR, CountingLLM
 
 OLD_SETS = ("golden", "golden_followup", "golden_tools", "golden_heldout", "golden_heldout_validator",
             "golden_heldout_validator_v2", "golden_multistep", "golden_multistep_v2")
-STATUS = {"candidates": "form_candidates", "form": "form_form", "ambiguous": "form_ambiguous", "refused": "form_refused",
-          "annex": "form_annex"}
+# Phase 8 answers the same intents in new shapes (24/10): a clear need opens the form ("document") instead of listing it,
+# a named form opens as a reader, a number shared by documents is a list with buttons ("candidates"), a missing form says
+# so without the law path ("form_not_found"). Expectations in the JSON files are unchanged; only these shapes are accepted.
+STATUS = {"candidates": {"form_candidates", "form_document"}, "form": {"form_form", "form_document", "form_candidates"},
+          "ambiguous": {"form_ambiguous", "form_candidates"}, "refused": {"form_refused"}, "annex": {"form_annex"},
+          "document": {"form_document"}}
+NO_GUIDANCE_P8 = "Mẫu không kèm hướng dẫn điền"
+REFERENCE = "Mẫu tham khảo của bên thứ ba"
 
 
 def misused() -> dict:
@@ -41,24 +47,35 @@ def checks(case: dict, result: dict) -> dict[str, bool]:
     items = [i["key"] for i in (result.get("form") or {}).get("items", [])]
     steps = [(s["node"], s.get("detail", "")) for s in result.get("steps", [])]
     out = {"validator_ok": status != "validation_failed"}
-    if exp["kind"] == "not_found":
-        out["kind_correct"] = answer.startswith("Không tìm thấy") and ("form_lookup", "not_found → law path") in steps
+    if exp["kind"] == "law":  # a law question: the form branch must never run
+        out["kind_correct"] = "form_lookup" not in [node for node, _ in steps]
         return out
-    out["kind_correct"] = status == STATUS[exp["kind"]]
+    if exp["kind"] == "not_found":
+        out["kind_correct"] = status == "form_not_found" or (
+            answer.startswith("Không tìm thấy") and ("form_lookup", "not_found → law path") in steps)
+        return out
+    out["kind_correct"] = status in STATUS[exp["kind"]]
     if exp["kind"] == "candidates":
         out["key_correct"] = any(k in items[:exp["top"]] for k in exp["form_keys"])
-    if exp["kind"] == "form":
+    if exp.get("form_key"):  # every item is that form (B2: its two sources may both be listed)
         out["key_correct"] = bool(items) and all(k.split("@")[0] == exp["form_key"] for k in items)
-        if exp["notes"]:
-            out["notes_verbatim"] = all(f'"{n["text"]}"' in answer for n in exp["notes"])
-        if exp["fragment_warning"]:
-            out["fragment_warning_first"] = answer.startswith(FRAGMENT) and "toàn bộ các mục" not in answer
-        if exp["no_guidance"]:
-            out["no_guidance_said"] = NO_GUIDANCE in answer
-    if exp["kind"] == "ambiguous":
+    if exp.get("notes"):  # the form's own note, verbatim (Part I quotes it, the Phase 8 guide lists it)
+        out["notes_verbatim"] = all(n["text"] in answer for n in exp["notes"])
+    shown = (result.get("form") or {}).get("items", [])
+    if exp.get("fragment_warning") and (not shown or any(i.get("fragment", True) for i in shown)):
+        out["fragment_warning_first"] = answer.startswith(FRAGMENT) and "toàn bộ các mục" not in answer
+    elif exp.get("fragment_warning"):  # Phase 8 shows the verified full Word file: "cắt mảnh" would now be false
+        out["fragment_replaced_by_full_docx"] = "toàn bộ các mục" not in answer
+    if exp.get("no_guidance"):
+        out["no_guidance_said"] = NO_GUIDANCE in answer or NO_GUIDANCE_P8 in answer
+    if exp.get("docs"):
         out["docs_listed"] = all(d in answer for d in exp["docs"])
     if exp["kind"] == "refused":
         out["refusal_with_privacy"] = "thông tin cá nhân" in answer
+    if exp.get("reference"):  # a third-party template is always labelled as such
+        out["reference_labelled"] = REFERENCE in answer
+    if exp.get("says"):  # phrases the guide must show (recipient, a field), copied from the form
+        out["guide_content"] = all(s in answer for s in exp["says"])
     return out
 
 

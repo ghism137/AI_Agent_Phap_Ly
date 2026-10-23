@@ -61,7 +61,10 @@ def _load_cache() -> dict[str, dict[int, float]]:
         return {}
     out = {}
     for line in CACHE.read_text(encoding="utf-8").splitlines():
-        row = json.loads(line)
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:  # a line cut by a stopped run: that chunk is computed again
+            continue
         out[row["chunk_id"]] = {int(k): v for k, v in row["w"].items()}
     return out
 
@@ -77,7 +80,8 @@ def build(batch: int = 32) -> int:
     before = collection_checksum(client, "legal_chunks")
     chunks = json.loads((ROOT / "ingestion_output.json").read_text(encoding="utf-8"))
     cache = _load_cache()
-    todo = [c for c in chunks if c["chunk_id"] not in cache]
+    # Short texts with short texts: a batch is padded to its longest text, so mixing lengths wastes most of the CPU.
+    todo = sorted((c for c in chunks if c["chunk_id"] not in cache), key=lambda c: len(build_retrieval_text(c)))
     print(f"{len(chunks)} chunks, sparse cached {len(cache)}, to compute {len(todo)}", flush=True)
     if todo:
         embedder = BgeM3Embedder()
