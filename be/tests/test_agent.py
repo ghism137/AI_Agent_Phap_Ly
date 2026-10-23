@@ -56,6 +56,7 @@ def pipeline(llm, intent="legal_question"):
 
 
 class AgentTests(unittest.TestCase):
+    @patch.dict("os.environ", {"QU_ENABLED": "0"})  # the trace of the old graph; QU's step is tested in test_query
     def test_single_lookup_matches_the_old_pipeline(self):
         old = pipeline(FakeLLM(rag=[RAG])).answer("Điều kiện là gì?")
         new = AgentRunner(pipeline(FakeLLM(rag=[RAG]))).answer("Điều kiện là gì?")

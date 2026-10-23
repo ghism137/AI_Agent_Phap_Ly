@@ -17,6 +17,7 @@ graph TD;
 	__start__([<p>__start__</p>]):::first
 	rewrite(rewrite)
 	route(route)
+	understand(understand)
 	chitchat(chitchat)
 	split(split)
 	tool(tool)
@@ -40,12 +41,14 @@ graph TD;
 	rewrite --> route;
 	route -.-> __end__;
 	route -.-> chitchat;
-	route -.-> form_lookup;
-	route -.-> split;
+	route -.-> understand;
 	split --> tool;
 	synthesize --> final_check;
 	tool -.-> ask_user;
 	tool -.-> plan;
+	understand -.-> __end__;
+	understand -.-> form_lookup;
+	understand -.-> split;
 	chitchat --> __end__;
 	final_check --> __end__;
 	execute -.-> execute;
