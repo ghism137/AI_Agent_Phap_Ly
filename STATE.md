@@ -36,7 +36,7 @@ Backend phải **khởi động lại** sau khi đổi `.env` hoặc code (khôn
 | Collection | Điểm | Checksum (`python -m retrieval.checksum <tên>`) |
 |---|---|---|
 | `legal_chunks` | 13.196 | `46dc7fb2bd06f6cbc42b8b869373c5aa70f42fdcb9cae975c271da779d0dc2e7` |
-| `legal_forms` | 198 | `7059fe4d4213a2d8b7467382a6f63e631d29c91c6e4c92b35637a385f3ba4a5d` |
+| `legal_forms` | 198 | `aefc3b48ae5a08d77eedef2b90cd7b190388be9ea1064f66ff97492f2c8bfff8` (index lại 24/10 sau khi sửa tên mẫu; bản trước `7059fe4d…`, snapshot Qdrant `legal_forms-7240096964622494-2026-10-23-20-11-55.snapshot`) |
 
 Sao lưu index luật: `../backup-index-20261021/` (snapshot + `embeddings_output`, SHA256SUMS). Pha QU **không ghi index**.
 
@@ -99,6 +99,10 @@ Chưa xong:
 `docs/legal-ai-slides/`, `docs/legal-ai-slides-short/`, `.agents/`, `skills-lock.json` (trạng thái ngày 2026-10-24).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên)
+
+- 2026-10-24 — Mở rộng biểu mẫu, bước 1: sửa tên mẫu (bộ tách nhận "QUYẾT ĐỊNH Về việc…", tên xuống dòng, ô tiêu đề, cột
+  tab của DOCX): 65 tên mẫu trong `legal_forms` + 17 tên trong catalog DOCX đổi, mẫu không có tên 10 → 1. Index lại
+  `legal_forms` (snapshot trước, `legal_chunks` không đổi). 23 câu biểu mẫu: không câu nào kém đi.
 
 - 2026-10-24 — Sửa lỗi thấy trên giao diện ("Tôi đang nghỉ việc, hãy giúp tôi soạn đơn xin trợ cấp thất nghiệp" → "chưa có
   mẫu đơn nghỉ việc"): chốt chặn đơn nghỉ việc chỉ bắt "đơn/mẫu (xin) nghỉ việc"; nhận "giúp tôi soạn/viết/điền" (đảo thứ

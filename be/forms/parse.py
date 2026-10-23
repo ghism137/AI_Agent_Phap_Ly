@@ -15,7 +15,13 @@ from collections import Counter
 from typing import Any
 
 FORM_NO = re.compile(r"^Mẫu\s+số\s*:?\s*([0-9]{1,3}[a-zđ]?(?:\s*/\s*[A-Za-z0-9Đđ\-]+)?)\s*[.:]?\s*(.*)$", re.I)
-HEADER = re.compile(r"^(CỘNG HÒA|ĐỘC LẬP|TÊN |SỐ|KÍNH GỬI|ỦY BAN|SỞ |BỘ |CƠ QUAN|_|-{3})", re.I)
+HEADER = re.compile(r"^(CỘNG HÒA|CỘNG HOÀ|ĐỘC LẬP|TÊN |SỐ|KÍNH GỬI|ỦY BAN|UBND|SỞ |BỘ |CƠ QUAN|GIÁM ĐỐC|CHỦ TỊCH|"
+                    r"BẢO HIỂM XÃ HỘI|BHXH|ĐƠN VỊ|TỔ CHỨC|CHỨC DANH|NƠI NHẬN|THỦ TRƯỞNG|THƯƠNG BINH|_|-{3})", re.I)
+# The document type opens a form's title; a heading block above it (issuer, "GIÁM ĐỐC SỞ …") is not the title.
+TITLE_START = re.compile(r"^(QUYẾT ĐỊNH|ĐƠN|ĐỀ NGHỊ|THÔNG BÁO|BÁO CÁO|GIẤY|PHIẾU|DANH SÁCH|BIÊN BẢN|HỢP ĐỒNG|TỜ KHAI|"
+                         r"BẢN CAM KẾT|CAM KẾT|VĂN BẢN|KẾ HOẠCH|PHƯƠNG ÁN|SỔ|BẢNG|THỎA THUẬN|BẢN KHAI)\b")
+SUBJECT = re.compile(r"^(Về việc|V/v)\b", re.I)
+TITLE_SUBJECT = re.compile(r"\s(Về việc|V/v)\b")  # "QUYẾT ĐỊNH Về việc …" on one line (upper-case part checked)
 SIGN = re.compile(r"(?i)\(ký|chữ ký|ký tên|ký, ghi rõ|ký và ghi rõ|nơi nhận")
 NOTES_HEAD = re.compile(r"(?i)^(ghi chú|chú thích|hướng dẫn)\b\s*:?\s*(.*)$")
 NOTE_LINE = re.compile(r"^\((\d{1,2}|\*{1,3})\)\s*(.+)$")
@@ -43,11 +49,36 @@ def _title(lines: list[str]) -> str:
     match = FORM_NO.match(lines[0]) if lines else None
     if match and match.group(2).strip():
         return match.group(2).strip()
-    is_title = lambda l: "|" not in l and _upper_ratio(l) > 0.85 and not HEADER.match(l) and not SECTION.match(l)
+    for i, line in enumerate(lines[1:30], 1):  # "QUYẾT ĐỊNH" + "Về việc …", or a typed title in a header-table cell
+        if line.lower().startswith("kính gửi") or SECTION.match(line):
+            break  # the body has started: a later upper-case line is an attached list, not this form's title
+        cell = next((c.strip() for c in line.split("|") if TITLE_START.match(c.strip()) and not c.strip().endswith(":")
+                     and (_upper_ratio(c) > 0.85 or _upper_ratio(TITLE_SUBJECT.split(c.strip())[0]) > 0.85
+                          and TITLE_SUBJECT.search(c))), None)
+        if cell:
+            words = cell.split()
+            half = len(words) // 2
+            if len(words) % 2 == 0 and words[:half] == words[half:]:  # two header cells with the same title
+                cell = " ".join(words[:half])
+            title = [cell]
+            for nxt in lines[i + 1:i + 3]:  # "BÁO CÁO" / "TÌNH HÌNH SỬ DỤNG LAO ĐỘNG", or "QUYẾT ĐỊNH" / "Về việc …"
+                nxt = nxt.split("|")[0].strip()
+                if SUBJECT.match(nxt) or (len(title) == 1 and TITLE_START.fullmatch(cell) and nxt[:1].isupper()
+                                          and not HEADER.match(nxt) and not SECTION.match(nxt) and len(nxt) <= 150):
+                    title.append(nxt)  # "BÁO CÁO" / "Tổng hợp tình hình …": a bare document type takes its subject line
+                    break
+                if not (len(nxt) >= 6 and _upper_ratio(nxt) > 0.85 and len(nxt) <= 120 and not HEADER.match(nxt)
+                        and not SECTION.match(nxt) and not TITLE_START.match(nxt)):
+                    break
+                title.append(nxt)
+            return " ".join(title)
+    # "|" (flattened table) and "\t" (DOCX two-column header/signature) lines are layout, not a title; nor is "- Lưu: …"
+    is_title = lambda l: ("|" not in l and "\t" not in l and not l.startswith("-") and _upper_ratio(l) > 0.85
+                          and not HEADER.match(l) and not SECTION.match(l))
     start = next((i for i, l in enumerate(lines[1:25], 1) if len(l) >= 12 and is_title(l)), None)
     if start is None:  # an official letter names itself in its subject line: "V/v: Đề nghị hỗ trợ kinh phí … | CỘNG HÒA …"
         subject = next((l for l in lines[1:25] if l.lower().startswith("v/v")), "")
-        return subject.split("|")[0].split(":", 1)[-1].strip()
+        return re.split(r"[|\t]", subject)[0].split(":", 1)[-1].strip()
     title = [lines[start]]  # a title wrapped onto up to 2 more upper-case lines ("… VAY VỐN" / "HỖ TRỢ TẠO VIỆC LÀM …")
     for line in lines[start + 1:start + 3]:
         if not (is_title(line) and len(line) <= 120 and not SECTION.match(line)):
