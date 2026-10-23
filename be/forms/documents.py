@@ -79,8 +79,9 @@ def _finish(items: list[dict], auto: bool) -> dict:
     return _result("candidates", items, "Có các mẫu sau phù hợp với yêu cầu. Chọn “Xem nội dung” để mở đúng mẫu.")
 
 
-def answer_document(question: str, index=None) -> dict | None:
-    if not catalog.enabled() or detect.wants_filling(question) or detect.asks_annex(question):
+def answer_document(question: str, index=None, drafting: bool = False) -> dict | None:
+    """drafting=True: the request to draft is refused by the caller; this only finds the forms to point to."""
+    if not catalog.enabled() or (detect.wants_filling(question) and not drafting) or detect.asks_annex(question):
         return None
     # Specific questions about a note keep the established verbatim-guidance path.
     if index is not None and re.search(r"(?i)(ô\s+.+(?:ghi|điền)|hướng dẫn\s+(?:ghi|điền)|ghi\s+.+thế nào)", question):
@@ -105,7 +106,8 @@ def answer_document(question: str, index=None) -> dict | None:
         if exact:
             return _finish([raw_view(r) for r in exact], len(exact) == 1)
         # Missing specific document types must not turn into a vaguely similar unrelated template.
-        if re.search(r"(?i)(nghỉ\s+việc|thôi\s+việc|nghỉ\s+phép)", question):
+        # Only a request FOR a resignation/leave letter; "tôi đang nghỉ việc, … đơn trợ cấp thất nghiệp" is not one.
+        if re.search(r"(?i)(?:đơn|mẫu)(?:\s+xin)?\s+(?:nghỉ\s+việc|thôi\s+việc|nghỉ\s+phép)", question):
             return _result("not_found", [], "Chưa tìm thấy đúng mẫu đơn nghỉ việc/nghỉ phép này trong dữ liệu.")
         semantic = index.search(question) if index is not None else []
         items, seen = [], set()

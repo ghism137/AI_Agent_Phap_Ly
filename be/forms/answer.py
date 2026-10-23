@@ -78,6 +78,15 @@ def answer_for(question: str, index: Any) -> dict[str, Any]:
     if document is not None:
         return document
     if detect.wants_filling(question):
+        # Phase 8: refuse the drafting, but still show the forms that match so the user can read and fill them alone.
+        found = answer_document(question, index, drafting=True)
+        items = (found or {}).get("form", {}).get("items", [])
+        if items:
+            names = "; ".join(f"“{i['title']}” ({i['doc']})" for i in items)
+            return {"kind": "refused", "phase8": True,
+                    "answer": f"Hệ thống không soạn hay điền văn bản thay bạn. Dữ liệu có mẫu phù hợp: {names}. Chọn “Xem "
+                              "nội dung” để đọc toàn văn mẫu và hướng dẫn có trong mẫu, rồi tự điền. " + PRIVACY,
+                    "form": {"kind": "refused", "phase8": True, "items": items}, "contents": found["contents"]}
         return {"kind": "refused", "answer": "Hệ thống không điền hay soạn văn bản thay bạn. Bạn có thể hỏi “Mẫu số … "
                 "<văn bản> gồm những mục nào?” để xem các mục cần điền và hướng dẫn chính thức của mẫu. " + PRIVACY,
                 "form": {"kind": "refused"}, "contents": []}

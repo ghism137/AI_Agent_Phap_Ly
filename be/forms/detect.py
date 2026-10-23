@@ -8,7 +8,9 @@ import re
 FORM_WORDS = re.compile(r"(?i)(mẫu\s+số|biểu\s+mẫu|mẫu\s+đơn|tờ\s+khai|giấy\s+đề\s+nghị|văn\s+bản\s+đề\s+nghị|phiếu\s+thông\s+tin"
                         r"|theo\s+mẫu|mẫu\s+nào|dùng\s+mẫu|nộp\s+mẫu)")
 # "hộ gia đình/kinh doanh", "thay đổi/thế" are nouns/verbs, not "do it for me".
-FILL = re.compile(r"(?i)\b(điền|soạn|viết|lập|làm)\s+(giúp|hộ(?!\s+(?:gia|kinh|tịch|khẩu))|dùm|giùm|thay(?!\s+(?:đổi|thế)))\b")
+FILL = re.compile(r"(?i)\b(điền|soạn|viết|lập|làm)\s+(giúp|hộ(?!\s+(?:gia|kinh|tịch|khẩu))|dùm|giùm|thay(?!\s+(?:đổi|thế)))\b"
+                  # reversed order: "giúp tôi soạn đơn", "nhờ bạn viết hộ"
+                  r"|\b(?:giúp|hộ|dùm|giùm|nhờ)\s+(?:tôi|mình|em|bạn)\s+(?:điền|soạn|viết|lập)\b")
 ANNEX = re.compile(r"(?i)\bphụ\s+lục\b")
 # Natural ways to ask for a form without "mẫu số"/"mẫu đơn" ("mẫu đề nghị…", "làm đơn…", "đơn đề nghị…"); Phase 8 only.
 FORM_INTENT = re.compile(r"(?i)(mẫu\s+(?:đề\s+nghị|giấy|phiếu|báo\s+cáo|thông\s+báo|quyết\s+định|văn\s+bản|hợp\s+đồng)"

@@ -100,6 +100,9 @@ Chưa xong:
 
 ## 9. Nhật ký gần đây (mới nhất ở trên)
 
+- 2026-10-24 — Sửa lỗi thấy trên giao diện ("Tôi đang nghỉ việc, hãy giúp tôi soạn đơn xin trợ cấp thất nghiệp" → "chưa có
+  mẫu đơn nghỉ việc"): chốt chặn đơn nghỉ việc chỉ bắt "đơn/mẫu (xin) nghỉ việc"; nhận "giúp tôi soạn/viết/điền" (đảo thứ
+  tự) là nhờ soạn; lời từ chối soạn hộ **kèm mẫu phù hợp** (Pha 8) để người dùng tự xem và điền.
 - 2026-10-24 — Viết lại `AGENTS.md` (cấu trúc repo, luồng, công tắc, lệnh, bản đồ tài liệu; bỏ giới hạn 300 dòng cho
   `.md`); tạo `STATE.md`.
 - 2026-10-23 — Pha QU: cài Q1–Q5, node `understand`, đo Q3; bật `QU_ENABLED=1` trong `.env` theo yêu cầu. Đo nền độ phủ

@@ -129,6 +129,12 @@ class Phase8Tests(unittest.TestCase):
         for drafting in ["Viết hộ tôi đơn xin việc", "Soạn giùm cái đơn", "Điền giúp tôi mẫu này"]:
             self.assertTrue(detect.is_form_question(drafting) and detect.wants_filling(drafting), drafting)
         self.assertFalse(detect.wants_filling("Thủ tục lập hộ kinh doanh theo mẫu nào?"))
+        # UI 24/10: "đang nghỉ việc" hit the resignation-letter guard; "giúp tôi soạn" (reversed) was not a draft request
+        from forms.answer import answer_for
+        out = answer_for("Tôi đang nghỉ việc, hãy giúp tôi soạn đơn xin trợ cấp thất nghiệp", self.index)
+        self.assertEqual(out["kind"], "refused")
+        self.assertEqual(out["form"]["items"][0]["key"], "374/2025/NĐ-CP#10")  # refused, but the form is shown
+        self.assertIn("không soạn", out["answer"])
         self.assertFalse(detect.wants_filling("Làm thay đổi tờ khai thế nào?"))
         self.assertFalse(detect.wants_filling("Làm hợp đồng giúp việc gia đình theo mẫu nào?"))
         self.assertFalse(detect.is_form_question("Tôi bị đuổi việc thì nộp đơn ở đâu?"))
