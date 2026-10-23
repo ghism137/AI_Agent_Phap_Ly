@@ -41,7 +41,7 @@ class FormIndex:
         text = "\n".join(p["content"] for p in main)
         fragment = any(p["is_fragment"] for g in groups for p in g)
         return {"key": key, "form_no": main[0]["form_no"], "title": main[0]["title"], "doc_number": main[0]["doc_number"],
-                "doc_type": main[0].get("doc_type"),
+                "doc_type": main[0].get("doc_type"), "source_kind": main[0].get("source_kind", "official"),
                 "fragment": fragment, "content": text, "parsed": parse({"content": text, "is_fragment": fragment}),
                 "hashes": tuple(p["content_hash"] for p in main),
                 "sources": [g[0].get("source_refs") or [] for g in groups]}

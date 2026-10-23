@@ -33,7 +33,7 @@ EXCLUDED = frozenset({
 # fragments, listed separately. Any other key with differing content still stops the index (condition 5).
 SPLIT_BY_SOURCE = frozenset({"11/2022/TT-BLĐTBXH#02"})
 PAYLOAD_KEYS = ("chunk_id", "content", "form_key", "form_no", "title", "doc_number", "doc_type", "provision_id",
-                "content_hash", "is_fragment", "part", "source_refs", "legal_metadata_status")
+                "content_hash", "is_fragment", "part", "source_refs", "legal_metadata_status", "source_kind")
 
 
 def load_rows(path: Path = SOURCE) -> list[dict[str, Any]]:
@@ -51,7 +51,7 @@ def source_tag(provision_id: str) -> str:
 
 
 def row_key(row: dict[str, Any]) -> str:
-    key = form_key(row["doc_number"], parse(row)["form_no"])
+    key = form_key(row["doc_number"], row.get("form_no") or parse(row)["form_no"])  # added forms carry their number
     return f"{key}@{source_tag(row['provision_id'])}" if key in SPLIT_BY_SOURCE else key
 
 
@@ -84,8 +84,9 @@ def to_points(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         points.append({**{k: row.get(k) for k in ("chunk_id", "content", "doc_number", "doc_type", "provision_id",
                                                   "content_hash", "source_refs")},
                        "is_fragment": bool(row.get("is_fragment")) or "@" in key,  # B2: both sources warn as fragments
-                       "form_key": key, "form_no": p["form_no"],
-                       "title": p["title"], "part": seen[row["provision_id"]], "legal_metadata_status": "PENDING_REVIEW"})
+                       "form_key": key, "form_no": row.get("form_no") or p["form_no"],
+                       "title": row.get("title") or p["title"], "part": seen[row["provision_id"]],
+                       "legal_metadata_status": "PENDING_REVIEW", "source_kind": row.get("source_kind", "official")})
     return points
 
 
@@ -103,7 +104,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--check", action="store_true", help="key check only")
     ap.add_argument("--limit", type=int, default=0, help="index only the first N forms (trial)")
     args = ap.parse_args(argv)
-    rows = indexable(load_rows())
+    from forms.extra import rows as extra_rows
+    rows = indexable(load_rows()) + extra_rows()  # v1 + forms added 2026-10-24 (DATA/legal_forms/extra/sources.json)
     collisions = key_collisions(rows)
     if collisions:
         print(f"DỪNG: {len(collisions)} khóa trùng giữa các mẫu khác nội dung (điều kiện 5). Không ghi gì vào index.")
@@ -111,7 +113,7 @@ def main(argv: list[str]) -> int:
             print(f"  {key}: {len(variants)} bản khác nhau")
         return 2
     print(f"Khóa: {len({row_key(r) for r in rows})} mẫu, không trùng; điểm kỳ vọng: {len(rows)} "
-          f"({len(load_rows())} đoạn trừ {len(EXCLUDED)} đoạn loại).")
+          f"({len(load_rows())} đoạn v1 trừ {len(EXCLUDED)} đoạn loại, cộng {len(rows) - len(indexable(load_rows()))} mẫu bổ sung).")
     if args.check:
         return 0
     from embeddings.bge_m3 import BgeM3Embedder

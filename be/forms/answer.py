@@ -13,10 +13,12 @@ PRIVACY = "Đừng nhập thông tin cá nhân (họ tên, CCCD, địa chỉ, s
 NO_GUIDANCE = "mẫu không có hướng dẫn cho ô này"
 FRAGMENT = ("⚠ Mẫu này trong dữ liệu bị cắt mảnh: dưới đây chỉ là phần có trong dữ liệu, không phải toàn bộ mẫu. "
             "Hãy xem bản gốc tại nguồn chính thức.")
-DOC_TYPES = {"nghi_dinh": "Nghị định", "thong_tu": "Thông tư", "quyet_dinh": "Quyết định"}
+DOC_TYPES = {"nghi_dinh": "Nghị định", "thong_tu": "Thông tư", "quyet_dinh": "Quyết định", "nghi_quyet": "Nghị quyết"}
 
 
 def doc_name(form: dict[str, Any]) -> str:
+    if form.get("doc_type") == "tham_khao":  # a third-party template: name the publisher, never a legal document
+        return f"Mẫu tham khảo (nguồn: {form['doc_number']})"
     return f"{DOC_TYPES.get(form.get('doc_type'), 'Văn bản')} {form['doc_number']}"
 
 

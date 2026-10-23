@@ -27,3 +27,6 @@ be/embeddings_output/*.sha256
 # Eval runs: keep only the committed baseline
 be/eval/results/*
 !be/eval/results/baseline.json
+
+# Full third-party pages fetched only to find template links (not redistributed); templates live in extra/original and DATA/word/extra
+DATA/legal_forms/extra/raw/

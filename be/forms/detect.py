@@ -21,7 +21,7 @@ FORM_INTENT = re.compile(r"(?i)(mẫu\s+(?:đề\s+nghị|giấy|phiếu|báo\s+
 # request comes next), so "đơn xin hộ trợ" (a typo of "hỗ trợ") and "hợp đồng giúp việc" are not requests to fill.
 FILL_LATE = re.compile(r"(?i)\b(?:điền|soạn|viết|lập|làm)\s+(?:đơn|tờ\s+khai|hợp\s+đồng|mẫu|giấy|văn\s+bản)(?:\s+\S+){0,2}?"
                        r"\s+(?:giúp|hộ|dùm|giùm)(?=\s*(?:tôi|mình|em|anh|chị|bạn|với|nhé|nha|cho|$|[.,!?]))")
-FORM_NO = re.compile(r"(?i)mẫu\s+số\s*:?\s*([0-9]{1,3}[a-zđ]?(?:\s*/\s*[A-Za-z0-9Đđ\-]+)?)")
+FORM_NO = re.compile(r"(?i)mẫu\s+số\s*:?\s*([0-9]{1,3}[a-zđ]?(?:-[A-ZĐ]{2,3}\b)?(?:\s*/\s*[A-Za-z0-9Đđ\-]+)?)")  # "23-DS"
 DOC_NO = re.compile(r"\b(\d{1,4})\s*/\s*(\d{4})\b")
 
 

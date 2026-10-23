@@ -25,7 +25,8 @@ from api.main import app
 def real_index():
     from collections import defaultdict
     groups = defaultdict(lambda: defaultdict(list))
-    for point in to_points(indexable(load_rows())):
+    from forms.extra import rows as extra_rows
+    for point in to_points(indexable(load_rows()) + extra_rows()):  # what forms.index writes: v1 + added forms
         groups[point["form_key"]][point["provision_id"]].append(point)
     index = FormIndex.__new__(FormIndex)
     index.forms = {key: FormIndex._form(key, groups[key]) for key in groups}
@@ -49,9 +50,11 @@ class Phase8Tests(unittest.TestCase):
     def test_catalog_63_hash_verified_sources_and_reproducible(self):
         rebuilt = build()
         self.assertEqual(rebuilt["errors"], [])
-        self.assertEqual(len(rebuilt["items"]), 63)
+        # 63 "Mẫu số" DOCX matched to source registry v1 + 9 added Word files matched by extra/sources.json (24/10)
+        self.assertEqual(sum(r["mapping"] == "source_sha256_match" for r in rebuilt["items"]), 63)
+        self.assertEqual(sum(r["mapping"] == "extra_sources_json" for r in rebuilt["items"]), 9)
         self.assertEqual(rebuilt["items"], list(catalog.records()))
-        self.assertEqual(len({r["id"] for r in catalog.records()}), 63)
+        self.assertEqual(len({r["id"] for r in catalog.records()}), 72)
         for record in catalog.records():
             path, data = catalog.source_bytes(record)
             self.assertEqual(hashlib.sha256(data).hexdigest(), record["sha256"])
@@ -99,10 +102,16 @@ class Phase8Tests(unittest.TestCase):
         self.assertEqual(out["kind"], "candidates")
         self.assertGreater(len({i["doc"] for i in out["form"]["items"]}), 1)
 
-    def test_missing_resignation_template_is_not_replaced(self):
-        out = answer_document("Cho tôi xem đơn xin nghỉ việc.", self.index)
+    def test_missing_template_is_not_replaced_and_reference_forms_are_labelled(self):
+        out = answer_document("Cho tôi xem đơn xin chuyển công tác.", self.index)  # no such form in the data
         self.assertEqual(out["kind"], "not_found")
         self.assertEqual(out["form"]["items"], [])
+        # 24/10: the resignation letter now exists, as a third-party template (LuatVietnam) labelled as such
+        out = answer_document("Cho tôi xem đơn xin nghỉ việc.", self.index)
+        self.assertEqual((out["kind"], out["form"]["items"][0]["key"]), ("document", "LuatVietnam#TK-01"))
+        self.assertIn("không phải mẫu do cơ quan nhà nước ban hành", out["form"]["items"][0]["warnings"][0])
+        self.assertIn("Mẫu tham khảo của bên thứ ba", out["answer"])
+        self.assertNotIn("TK-01", out["answer"])  # our label, never shown as a form number
 
     def test_document_intent_and_law_questions_stay_separate(self):
         for question in ["Xem mẫu hợp đồng giúp việc", "Cho tôi xem phiếu đăng ký dự tuyển", "Cho tôi xem đơn xin nghỉ việc"]:
@@ -192,7 +201,8 @@ class Phase8Tests(unittest.TestCase):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from test_agent import pipeline, FakeLLM
         from agent.graph import AgentRunner
-        for question, expected in [("Xem hợp đồng giúp việc", "form_document"), ("Xem đơn xin nghỉ việc", "form_not_found")]:
+        for question, expected in [("Xem hợp đồng giúp việc", "form_document"),
+                                   ("Xem đơn xin chuyển công tác", "form_not_found")]:
             llm = FakeLLM()
             p = pipeline(llm)
             p.forms = self.index

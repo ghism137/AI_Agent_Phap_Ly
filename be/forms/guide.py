@@ -85,7 +85,13 @@ def guide(item: dict, index=None, missing_topic: str | None = None) -> tuple[str
     forms. The related forms' texts must join the validator's sources (their numbers and titles are quoted)."""
     from forms.parse import parse
     text = item.get("plain_text") or ""
-    lines = [f"{item['title']} — {item['doc']}" + (f" (Mẫu số {item['form_no']})" if item.get("form_no") else "")]
+    reference = item.get("source_kind") == "reference"
+    # a template's own "TK-01" is our label, not a number of the form: not printed (and not checked as a number)
+    lines = [f"{item['title']} — {item['doc']}" + (f" (Mẫu số {item['form_no']})" if item.get("form_no") and not reference
+                                                    else "")]
+    if reference:
+        from forms.extra import REFERENCE_WARNING
+        lines.append("Lưu ý: " + REFERENCE_WARNING.format(publisher=item["doc_number"]))
     to = recipient(text)
     if to:
         lines.append(f"Gửi tới: {to}")
@@ -103,5 +109,6 @@ def guide(item: dict, index=None, missing_topic: str | None = None) -> tuple[str
         lines.append(missing_topic)
     others = related(item, index)
     for form in others:
-        lines.append(f"Mẫu liên quan cùng văn bản: Mẫu số {form['form_no']} — {form['title']}.")
+        lines.append(f"Mẫu liên quan: {form['title']}." if reference else
+                     f"Mẫu liên quan cùng văn bản: Mẫu số {form['form_no']} — {form['title']}.")
     return "\n".join(lines), others

@@ -36,7 +36,7 @@ Backend phải **khởi động lại** sau khi đổi `.env` hoặc code (khôn
 | Collection | Điểm | Checksum (`python -m retrieval.checksum <tên>`) |
 |---|---|---|
 | `legal_chunks` | 13.196 | `46dc7fb2bd06f6cbc42b8b869373c5aa70f42fdcb9cae975c271da779d0dc2e7` |
-| `legal_forms` | 198 | `aefc3b48ae5a08d77eedef2b90cd7b190388be9ea1064f66ff97492f2c8bfff8` (index lại 24/10 sau khi sửa tên mẫu; bản trước `7059fe4d…`, snapshot Qdrant `legal_forms-7240096964622494-2026-10-23-20-11-55.snapshot`) |
+| `legal_forms` | 208 | `143ce3f6482808909a440ba9745b7462a9151a91c0a258c419536391a4768fc6` (24/10: 198 điểm v1 + 10 mẫu bổ sung; trước đó `aefc3b48…` sau sửa tên, `7059fe4d…` bản Phần I; snapshot Qdrant trước mỗi lần index) |
 
 Sao lưu index luật: `../backup-index-20261021/` (snapshot + `embeddings_output`, SHA256SUMS). Pha QU **không ghi index**.
 
@@ -76,7 +76,7 @@ Chưa xong:
 |---|---|---|---|
 | 1 | Chạy tiếp đo độ phủ Điều (mục 4.1) | — | ~2 giờ CPU, ~20k token |
 | 2 | Hồi quy đầu-cuối QU (mục 4.3) | Chạy rồi mới đổi mặc định | ~500k token |
-| 3 | **Trợ lý biểu mẫu** (câu "hỗ trợ làm đơn xin trợ cấp thất nghiệp" chỉ trả danh sách) | **A** code: tự mở mẫu khi khớp rõ, đọc ô dạng "Nhãn: ......" (Mẫu 10 hiện tách ra 0 ô), "Gửi tới", câu hỏi gợi ý; **B** LLM diễn giải có validator; **C** hỏi đáp theo tình huống (sau D); **D** bổ sung luật | A ~nửa ngày, 0 token |
+| 3 | ~~**Trợ lý biểu mẫu**~~ — **đã làm A 24/10**; B (LLM diễn giải), C, D còn chờ. (câu "hỗ trợ làm đơn xin trợ cấp thất nghiệp" chỉ trả danh sách) | **A** code: tự mở mẫu khi khớp rõ, đọc ô dạng "Nhãn: ......" (Mẫu 10 hiện tách ra 0 ô), "Gửi tới", câu hỏi gợi ý; **B** LLM diễn giải có validator; **C** hỏi đáp theo tình huống (sau D); **D** bổ sung luật | A ~nửa ngày, 0 token |
 | 4 | Câu "không đủ căn cứ" bị chặn với thông báo khó hiểu ("có con số không tìm thấy") | **B** code viết câu chuẩn khi không có trích dẫn nào; (**C** đã làm một phần bằng Q4) | Nhỏ; cần đo lại |
 | 5 | Bổ sung dữ liệu luật việc làm / BHTN (Luật Việc làm, nghị định BHTN, Luật BHXH) | Cần chủ dự án cung cấp văn bản, duyệt; index thêm có checksum | Lớn |
 | 6 | Bật `FORMS_ENABLED` mặc định | Chấp nhận GF06/HF02 hay không; bộ `golden_forms*.json` cần cập nhật kỳ vọng theo Pha 8 | — |
@@ -99,6 +99,12 @@ Chưa xong:
 `docs/legal-ai-slides/`, `docs/legal-ai-slides-short/`, `.agents/`, `skills-lock.json` (trạng thái ngày 2026-10-24).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên)
+
+- 2026-10-24 — Mở rộng biểu mẫu, bước 3–4: thêm 1 mẫu chính thức (Đơn khởi kiện, Mẫu 23-DS, PDF Tòa án) + 9 mẫu
+  tham khảo LuatVietnam (nghỉ việc, chấm dứt/thỏa thuận/thanh lý HĐLĐ, HĐLĐ, nghỉ phép, nghỉ không lương, khiếu nại);
+  sổ nguồn `DATA/legal_forms/extra/sources.json`, file gốc `extra/original/`, Word `DATA/word/extra/`; nhãn "mẫu tham khảo
+  của bên thứ ba" ở mọi câu trả lời; catalog 72 Word; index lại `legal_forms` 208 điểm. TVPL trả 403 → không dùng.
+  NĐ 24/2018 không có mẫu đơn khiếu nại (chỉ Điều 6). 23 câu biểu mẫu cũ không đổi; test 157/157; bắt nhầm 0/139.
 
 - 2026-10-24 — Mở rộng biểu mẫu, bước 2 (phương án A, trợ lý mẫu, `be/forms/guide.py`): đọc ô dạng "Nhãn: ......"
   (104/155 mẫu có ≥ 3 ô), "Gửi tới" từ "Kính gửi", ghi chú của mẫu, mẫu liên quan cùng văn bản, lưu ý chủ đề ngoài dữ liệu;

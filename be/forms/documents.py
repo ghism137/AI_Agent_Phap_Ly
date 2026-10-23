@@ -17,7 +17,8 @@ def raw_view(item: dict) -> dict:
     raw = read_docx(data)
     guidance = parse({"content": raw["plain_text"]})
     return {**catalog.public(item), **raw, "origin": "docx", "fragment": False,
-            "source_label": path.name, "sources": [path.name], "notice": NOTICE,
+            "warnings": item.get("warnings", raw["warnings"]),  # added forms: the third-party warning comes first
+            "source_label": path.name, "sources": [item.get("source_url") or path.name], "notice": NOTICE,
             "download_url": f"/api/forms/{item['id']}/download",
             "guided": guidance["guided"], "general_notes": guidance["general_notes"]}
 
@@ -30,6 +31,7 @@ def text_view(form: dict) -> dict:
             "doc": doc_name(form), "origin": "indexed_text", "fragment": form["fragment"],
             "blocks": [{"type": "paragraph", "text": form["content"], "align": "left"}],
             "plain_text": form["content"], "sources": _sources(form), "download_url": None,
+            "doc_number": form["doc_number"], "source_kind": form.get("source_kind", "official"),
             "warnings": ["Chỉ có bản text đã trích; chưa có DOCX gốc được đối chiếu cho mẫu này."],
             "fidelity": "text_only", "notice": NOTICE,
             "guided": form["parsed"]["guided"], "general_notes": form["parsed"]["general_notes"]}
@@ -56,12 +58,19 @@ def _title_hits(question: str, index) -> list[tuple[float, int, dict]]:
     """(coverage, distinctive words, form) for indexed forms whose title words are (almost) all in the question:
     "làm đơn hưởng trợ cấp thất nghiệp" finds "ĐỀ NGHỊ HƯỞNG TRỢ CẤP THẤT NGHIỆP" when the dense search ranks it too
     low. Best coverage first, then the more specific title."""
-    words = set(catalog.normalize(question).split())
+    from forms.extra import sources
+    words, q = set(catalog.normalize(question).split()), f" {catalog.normalize(question)} "
+    aliases = {f"{s['doc_number']}#{s['form_no']}": s["aliases"] for s in sources()}  # added forms' other names
     scored = []
     for form in (index.forms.values() if index is not None else []):
         # Only the words that tell forms apart: "ĐỀ NGHỊ HỖ TRỢ" keeps 2 words and never matches on its own.
         title = [w for w in catalog.normalize(form["title"] or "").split() if w not in GENERIC_TITLE_WORDS]
         cover = sum(w in words for w in title) / len(title) if len(title) >= 3 else 0
+        # a registry alias said in full ("đơn khởi kiện", 3+ words) counts as the whole name
+        named = [len(a.split()) for a in map(catalog.normalize, aliases.get(form["key"], [])) if len(a.split()) >= 3
+                 and f" {a} " in q]
+        if named:
+            cover, title = 1.0, ["x"] * max(named)
         if cover >= 0.8:
             scored.append((cover, len(title), form))
     return sorted(scored, key=lambda s: (-s[0], -s[1], s[2]["key"]))
@@ -122,14 +131,14 @@ def answer_document(question: str, index=None, drafting: bool = False) -> dict |
         exact = [r for r, score in hits if score == 1.0]
         if exact:
             return _finish([raw_view(r) for r in exact], len(exact) == 1, question, index)
-        # Missing specific document types must not turn into a vaguely similar unrelated template.
-        # Only a request FOR a resignation/leave letter; "tôi đang nghỉ việc, … đơn trợ cấp thất nghiệp" is not one.
-        if re.search(r"(?i)(?:đơn|mẫu)(?:\s+xin)?\s+(?:nghỉ\s+việc|thôi\s+việc|nghỉ\s+phép)", question):
-            return _result("not_found", [], "Chưa tìm thấy đúng mẫu đơn nghỉ việc/nghỉ phép này trong dữ liệu.")
         title_hits = _title_hits(question, index)
         winner = _clear_winner(title_hits)
         if winner is not None:  # the whole title is in the question: open it, no 30-40 s rerank
             return _finish([_index_view(winner)], True, question, index)
+        # A resignation/leave letter with no form of that name in the data must not turn into an unrelated template.
+        # Only a request FOR such a letter; "tôi đang nghỉ việc, … đơn trợ cấp thất nghiệp" is not one.
+        if not title_hits and re.search(r"(?i)(?:đơn|mẫu)(?:\s+xin)?\s+(?:nghỉ\s+việc|thôi\s+việc|nghỉ\s+phép)", question):
+            return _result("not_found", [], "Chưa tìm thấy đúng mẫu đơn nghỉ việc/nghỉ phép này trong dữ liệu.")
         semantic = index.search(question) if index is not None else []
         items, seen = [], set()
         for form in [*(f for _, _, f in title_hits), *(f for f, _score in semantic)]:

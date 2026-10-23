@@ -54,7 +54,8 @@ def source_bytes(item: dict) -> tuple[Path, bytes]:
 
 
 def public(item: dict) -> dict:
-    return {k: item[k] for k in ("id", "key", "title", "form_no", "doc", "doc_number", "kind", "sha256")}
+    return {**{k: item[k] for k in ("id", "key", "title", "form_no", "doc", "doc_number", "kind", "sha256")},
+            "source_kind": item.get("source_kind", "official")}
 
 
 def by_key(key: str) -> list[dict]:

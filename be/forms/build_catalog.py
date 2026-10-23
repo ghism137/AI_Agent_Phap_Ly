@@ -76,7 +76,9 @@ def build() -> dict:
                           "mapping": "source_sha256_match", "fidelity": raw["fidelity"], "warnings": raw["warnings"]})
         except (ValueError, OSError, KeyError) as exc:
             errors.append({"path": path.relative_to(RAW_ROOT).as_posix(), "error": str(exc)})
-    return {"version": 1, "items": items, "errors": errors}
+    from forms.extra import catalog_items  # forms added 2026-10-24, matched by DATA/legal_forms/extra/sources.json
+    extra, extra_errors = catalog_items()
+    return {"version": 1, "items": items + extra, "errors": errors + extra_errors}
 
 
 def main() -> None:

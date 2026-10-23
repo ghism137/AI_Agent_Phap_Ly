@@ -16,7 +16,7 @@ lượt đẹp; mỗi bộ chỉ chạy 1 lần nên chênh 1–2 câu giữa c�
 | Tool tính toán | 6 phép tính lao động/dân sự bằng code | Nhiều ca "chưa hỗ trợ"; bảo hiểm luôn từ chối; chỉ lao động và dân sự |
 | Tra cứu (RAG) | Top 20 → rerank Top 5, trích nguyên văn | Chậm (1,5–3 phút/câu); chỉ tìm theo nghĩa, đôi khi trích sai Điều |
 | Validator | Chặn số, tên văn bản, Điều/Khoản không có căn cứ | Không hiểu nghĩa; chặn cả câu trả lời thay vì chỉ câu sai |
-| Biểu mẫu | 155 mẫu tra cứu, 62 mẫu có Word gốc, hướng dẫn trích nguyên văn | Không điền/soạn; chỉ lĩnh vực lao động–việc làm–bảo hiểm; tắt mặc định |
+| Biểu mẫu | 165 mẫu (gồm 1 mẫu chính thức + 9 mẫu tham khảo bổ sung 24/10), 71 mẫu có Word gốc, trợ lý mẫu liệt kê thông tin cần chuẩn bị | Không điền/soạn; mẫu tham khảo không bắt buộc; tắt mặc định |
 | Vận hành | Giao diện web, SSE, model dự phòng | 1 người dùng; không lưu server; câu hỏi gửi tới LLM bên ngoài |
 
 ## 1. Phạm vi dữ liệu luật
@@ -126,20 +126,40 @@ Danh sách mẫu: [bieu_mau_ho_tro.md](bieu_mau_ho_tro.md). Thiết kế: [form_
 [phase8_results.md](phase8_results.md); khôi phục: [rollback_forms.md](rollback_forms.md).
 
 Làm được (khi `FORMS_ENABLED=1`):
-- Tra **155 mẫu / 15 văn bản** theo số mẫu, tên hoặc nhu cầu; số mẫu trùng giữa nhiều văn bản thì liệt kê để chọn.
+- Tra **165 mẫu** (155 mẫu kèm 15 văn bản + 10 mẫu bổ sung 24/10) theo số mẫu, tên hoặc nhu cầu; số mẫu trùng giữa nhiều
+  văn bản thì liệt kê để chọn.
+- **Trợ lý mẫu** (24/10, `be/forms/guide.py`): mẫu khớp rõ thì mở luôn, kèm "Gửi tới", danh sách thông tin cần chuẩn bị (đọc
+  từ các ô "Nhãn: ......" hoặc mục đánh số), ghi chú của mẫu, mẫu liên quan; câu nhờ soạn hộ bị từ chối nhưng vẫn kèm mẫu.
 - Checklist các mục cần điền; hướng dẫn chính thức của từng ô **trích nguyên văn**; nói rõ ô không có hướng dẫn.
-- Pha 8: xem toàn văn, sao chép, **tải Word gốc** (62 mẫu có DOCX đã kiểm SHA256).
-- Câu trả lời dựng bằng code, không gọi LLM (dưới 1 giây khi có số mẫu).
+- Pha 8: xem toàn văn, sao chép, **tải Word gốc** (71 mẫu có DOCX đã kiểm SHA256: 62 + 9 bổ sung).
+- Câu trả lời dựng bằng code, không gọi LLM (dưới 1 giây khi có số mẫu hoặc tên mẫu).
+
+**Mẫu bổ sung 24/10** (`DATA/legal_forms/extra/sources.json`, chủ dự án cho phép thu thập):
+- **Chính thức (1):** Đơn khởi kiện, Mẫu số 23-DS (Nghị quyết 01/2017/NQ-HĐTP), lấy từ PDF trên trang Tòa án; chỉ có bản
+  text (không có Word).
+- **Tham khảo của bên thứ ba (9, LuatVietnam):** đơn xin nghỉ việc, thông báo chấm dứt HĐLĐ, thỏa thuận chấm dứt HĐLĐ,
+  biên bản thanh lý HĐLĐ, HĐLĐ xác định / không xác định thời hạn, đơn xin nghỉ phép, đơn xin nghỉ không lương, đơn khiếu
+  nại. Đây là các nhu cầu **pháp luật không ban hành mẫu**; câu trả lời và bản đọc luôn ghi "Mẫu tham khảo của bên thứ ba,
+  không phải mẫu do cơ quan nhà nước ban hành; pháp luật không bắt buộc dùng mẫu này".
+- Nghị định 24/2018/NĐ-CP (khiếu nại về lao động) **không có mẫu đơn** — chỉ quy định nội dung đơn (Điều 6); nghị định này
+  cũng chưa có trong dữ liệu luật.
 
 Hạn chế:
 - **Không điền, không soạn văn bản** ("điền giúp/soạn giúp" bị từ chối). Phần điền thử ở Pha 8 đã gỡ ngày 23/10/2026
   ([phase8_filling.md](phase8_filling.md)). Gói dữ liệu cũng ghi `generation_ready=false`.
-- **Chỉ lao động, việc làm, BHXH/BHYT**. **Không có**: hợp đồng lao động thông thường, hợp đồng thuê/mua bán/vay, đơn
-  khiếu nại, đơn yêu cầu bồi thường, đơn xin nghỉ việc, đơn khởi kiện và mẫu tố tụng.
+- **Phạm vi:** lao động, việc làm, BHXH/BHYT, cộng đơn khởi kiện. **Chưa có:** hợp đồng thuê/mua bán/vay, đơn yêu cầu
+  bồi thường, đơn yêu cầu hòa giải tranh chấp lao động (không tìm được nguồn dùng được: Thư Viện Pháp Luật chặn truy cập
+  tự động — HTTP 403 — và không bị vượt qua; LuatVietnam không có), hợp đồng lao động thử việc riêng, các mẫu tố tụng khác.
+- **Mẫu tham khảo của bên thứ ba** chưa được đối chiếu pháp lý; có mẫu đăng từ 2019–2022 (ví dụ đơn khiếu nại ghi "Số
+  CMND"), có thể dùng thuật ngữ cũ. Tình trạng hiệu lực của mọi mẫu: `PENDING_REVIEW`.
+- `.doc` của LuatVietnam được Microsoft Word 16 chuyển sang `.docx` (tắt macro) để hiển thị; file gốc giữ trong
+  `DATA/legal_forms/extra/original/`. Trang HTML đầy đủ của bên thứ ba chỉ dùng để tìm link, không đưa lên Git.
+- **Danh sách ô của trợ lý mẫu** là các nhãn đứng trước chỗ trống, lấy nguyên văn: có lẫn câu văn hoặc dấu "(n)" ở một số
+  mẫu; mẫu không có chấm để điền và không có mục đánh số thì danh sách ngắn hoặc trống.
 - **131 đoạn phụ lục không được index**; hỏi về phụ lục thì báo chưa hỗ trợ.
 - **Ghép ô–hướng dẫn**: 60% ô ghép chắc chắn, 36% mơ hồ (chỉ hiện ở ghi chú chung), 4% không có hướng dẫn. Kiểm tay 22/22
   cặp đúng.
-- **49 mẫu chưa đọc được tên** (hiện "—"): vẫn tra được theo số, khó tìm theo tên.
+- **Tên mẫu**: sửa 24/10 (65 tên trong index, 17 trong catalog Word); còn 1 mẫu chưa đọc được tên (145/2020 Mẫu 07/PLIII).
 - **Mẫu không có Word** chỉ xem dạng văn bản phẳng: bảng bị nối bằng `|`, mất định dạng; vài mẫu bị cắt mảnh.
 - **Nhận diện câu hỏi về mẫu bằng từ khóa**: "mẫu số", "mẫu đơn", "mẫu đề nghị", "làm/viết đơn", "đơn đề nghị", "tờ khai",
   "xem/tải mẫu…". Cách nói khác có thể đi sang tra luật. Câu hỏi vừa hỏi mẫu vừa hỏi thủ tục chỉ nhận phần mẫu.
