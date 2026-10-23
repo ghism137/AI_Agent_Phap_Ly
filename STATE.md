@@ -9,7 +9,7 @@
 
 | Mục | Giá trị |
 |---|---|
-| Nhánh đang làm | `query-understanding` (tách từ tag `before-qu` = `21dd755`), HEAD `e6a274a` |
+| Nhánh đang làm | `query-understanding` (tách từ tag `before-qu` = `21dd755`); commit mới nhất: `git log -1` |
 | Pha đang làm | **Pha QU — hiểu câu hỏi / query translation** (`docs/query_understanding_plan.md`): đã cài, đang đo |
 | Nhánh trước đó | `post-final` (= `21dd755`): Phần I + Pha 8 biểu mẫu + sửa nhận diện biểu mẫu |
 | Bản nộp đã đóng băng | tag `final` = `c3dbe55` (không đổi) |
