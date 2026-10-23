@@ -1,0 +1,20 @@
+{
+ "description": "Hybrid search dev set (NOT held-out), written 2026-10-24 before any hybrid run. Questions carry a number or a precise term but no Điều number, so exact-word matching matters. Every expected Điều was checked to contain the phrase in be/ingestion_output.json. Retrieval-only (eval.run_retrieval --cases traps).",
+ "cases": [
+  {"id": "RT01", "question": "Hợp đồng không xác định thời hạn thì người lao động muốn nghỉ phải báo trước ít nhất 45 ngày đúng không?", "expect": {"articles": ["Điều 35"], "doc_hint": "VBPLHN2026"}},
+  {"id": "RT02", "question": "Doanh nghiệp bị phạt từ 12% đến 15% tổng số tiền chậm đóng bảo hiểm thất nghiệp trong trường hợp nào?", "expect": {"articles": ["Điều 45"], "doc_hint": "283_2026"}},
+  {"id": "RT03", "question": "Mức phạt 18% đến 20% tổng số tiền trốn đóng bảo hiểm thất nghiệp áp dụng khi nào?", "expect": {"articles": ["Điều 46"], "doc_hint": "283_2026"}},
+  {"id": "RT04", "question": "Lãi suất cho vay do các bên thỏa thuận có được vượt quá 20%/năm không?", "expect": {"articles": ["Điều 468"], "doc_hint": "91_2015_QH13"}},
+  {"id": "RT05", "question": "Trộm cắp tài sản trị giá từ 2.000.000 đồng thì bị xử lý hình sự thế nào?", "expect": {"articles": ["Điều 173"], "doc_hint": "135_VBHN"}},
+  {"id": "RT06", "question": "Người từ đủ 16 tuổi trở lên phải chịu trách nhiệm hình sự về những tội gì?", "expect": {"articles": ["Điều 12"], "doc_hint": "135_VBHN"}},
+  {"id": "RT07", "question": "Làm đủ 12 tháng thì được 12 ngày làm việc nghỉ hằng năm hưởng nguyên lương phải không?", "expect": {"articles": ["Điều 113"], "doc_hint": "VBPLHN2026"}},
+  {"id": "RT08", "question": "Mỗi năm làm việc được trợ cấp một nửa tháng tiền lương là chế độ gì?", "expect": {"articles": ["Điều 46"], "doc_hint": "VBPLHN2026"}},
+  {"id": "RT09", "question": "Thử việc tối đa 180 ngày áp dụng cho công việc nào?", "expect": {"articles": ["Điều 25"], "doc_hint": "VBPLHN2026"}},
+  {"id": "RT10", "question": "Trường hợp nào được làm thêm không quá 300 giờ trong một năm?", "expect": {"articles": ["Điều 107"], "doc_hint": "VBPLHN2026"}},
+  {"id": "RT11", "question": "Làm thêm giờ vào ngày lễ được trả ít nhất bằng 300% đúng không?", "expect": {"articles": ["Điều 98"], "doc_hint": "VBPLHN2026"}},
+  {"id": "RT12", "question": "Lao động nữ được nghỉ thai sản 06 tháng trước và sau khi sinh con phải không?", "expect": {"articles": ["Điều 139"], "doc_hint": "VBPLHN2026"}},
+  {"id": "RT13", "question": "Phạt tiền từ 10.000.000 đồng đến 20.000.000 đồng đối với mỗi hồ sơ hưởng bảo hiểm xã hội gian lận là quy định nào?", "expect": {"articles": ["Điều 47"], "doc_hint": "283_2026"}},
+  {"id": "RT14", "question": "Thời hiệu khởi kiện yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 03 năm tính từ khi nào?", "expect": {"articles": ["Điều 429"], "doc_hint": "91_2015_QH13"}},
+  {"id": "RT15", "question": "Thời hạn kháng cáo bản án sơ thẩm là 15 ngày kể từ ngày nào?", "expect": {"articles": ["Điều 273"], "doc_hint": "99_VBHN"}}
+ ]
+}

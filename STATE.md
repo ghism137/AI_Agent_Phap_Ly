@@ -28,6 +28,7 @@
 | `FORMS_PHASE8` | 1 | (mặc định) | Xem toàn văn, tải DOCX gốc |
 | `QU_ENABLED` | **0** | **1** | Chủ dự án yêu cầu bật trên máy (23/10); mặc định code giữ 0 tới khi đo xong |
 | `QU_MULTIQUERY` | 0 | 0 | Bật sau khi có số đo độ phủ Điều |
+| `HYBRID_ENABLED` | **0** | (chưa đặt) | Hybrid search dense + sparse BGE-M3, RRF trong Qdrant, collection `legal_chunks_hybrid` (đang dựng) |
 
 Backend phải **khởi động lại** sau khi đổi `.env` hoặc code (không dùng `--reload`).
 
@@ -99,6 +100,12 @@ Chưa xong:
 `docs/legal-ai-slides/`, `docs/legal-ai-slides-short/`, `.agents/`, `skills-lock.json` (trạng thái ngày 2026-10-24).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên)
+
+- 2026-10-24 — Hybrid search (chủ dự án quyết định làm): tag `before-hybrid`; `retrieval/hybrid.py` (HybridRetriever,
+  công tắc `HYBRID_ENABLED`, lệnh dựng `python -m retrieval.hybrid --build` chạy tiếp được, cache sparse
+  `be/embeddings_output/sparse_legal_chunks.jsonl`); `BgeM3Embedder.encode_sparse`; bộ dev `golden_retrieval_traps.json`
+  (15 câu bẫy số, Điều kỳ vọng đã kiểm trong dữ liệu); `run_retrieval --cases traps`, chỉ số hit@1. Đang dựng
+  `legal_chunks_hybrid` (~3–4 giờ CPU). Chưa đo.
 
 - 2026-10-24 — Mở rộng biểu mẫu, bước 3–4: thêm 1 mẫu chính thức (Đơn khởi kiện, Mẫu 23-DS, PDF Tòa án) + 9 mẫu
   tham khảo LuatVietnam (nghỉ việc, chấm dứt/thỏa thuận/thanh lý HĐLĐ, HĐLĐ, nghỉ phép, nghỉ không lương, khiếu nại);

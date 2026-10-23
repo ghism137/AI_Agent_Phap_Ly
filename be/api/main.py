@@ -65,14 +65,15 @@ def get_pipeline() -> Any:
             from embeddings.bge_reranker import CrossEncoderReranker
             from llm.openai_compat import OpenAICompatClient
             from rag.pipeline import RagPipeline
-            from retrieval.retriever import RerankingRetriever, Retriever
+            from retrieval.retriever import RerankingRetriever
             from router.semantic_router import SemanticRouter
             from router.tool_router import route_tool
 
             llm = OpenAICompatClient()  # fail on a missing key before loading models
             embedder = BgeM3Embedder()
             reranker = CrossEncoderReranker()
-            retriever = RerankingRetriever(Retriever(embedder, get_store()), reranker)
+            from retrieval.hybrid import HybridRetriever  # dense only while HYBRID_ENABLED=0 (same as Retriever)
+            retriever = RerankingRetriever(HybridRetriever(embedder, get_store()), reranker)
             from query.retriever import UnderstandingRetriever  # Phase QU; passes through while QU_ENABLED=0
             retriever = UnderstandingRetriever(retriever, get_store(), None)
             pipeline = RagPipeline(SemanticRouter(embedder), retriever, llm, tool_router=route_tool)
