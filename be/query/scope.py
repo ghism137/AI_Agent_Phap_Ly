@@ -13,6 +13,8 @@ TOPICS = (
      "match": r"trợ cấp thất nghiệp|hưởng (?:bảo hiểm |chế độ )?thất nghiệp|(?:điều kiện|thủ tục|hồ sơ|mức|thời gian|cách)"
               r"(?:\s+\S+){0,4}\s+(?:bảo hiểm )?thất nghiệp",
      "unless": r"phạt|vi phạm|trốn đóng|chậm đóng|xử lý",
+     "note": ("Lưu ý: dữ liệu pháp luật của hệ thống chưa có Luật Việc làm, nên chưa trả lời được điều kiện hưởng, hồ sơ "
+              "kèm theo hay thời hạn nộp; hãy hỏi tổ chức dịch vụ việc làm nơi bạn nộp."),
      "answer": ("Dữ liệu pháp luật của hệ thống chưa có Luật Việc làm và các văn bản hướng dẫn về bảo hiểm thất nghiệp, "
                 "nên hệ thống chưa trả lời được điều kiện, thủ tục, hồ sơ hay mức hưởng trợ cấp thất nghiệp. Dữ liệu chỉ "
                 "có quy định xử phạt vi phạm về đóng bảo hiểm thất nghiệp. Bạn có thể xem mẫu đề nghị hưởng trợ cấp "

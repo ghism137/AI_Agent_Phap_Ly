@@ -140,6 +140,23 @@ class Phase8Tests(unittest.TestCase):
         self.assertFalse(detect.is_form_question("Tôi bị đuổi việc thì nộp đơn ở đâu?"))
         self.assertEqual([r for r, s in catalog.search("đơn đề nghị hưởng trợ cấp") if s == 1.0], [])  # generic title
 
+    def test_form_guide_lists_what_to_prepare(self):
+        # option A (24/10): a clear request opens the form with its blanks, recipient and own notes, written by code
+        from forms.answer import answer_for
+        from forms.guide import fields
+        from validator.checks import validate_form
+        out = answer_for("Tôi cần được hỗ trợ về việc làm đơn xin trợ cấp thất nghiệp.", self.index)
+        self.assertEqual((out["kind"], out["form"]["items"][0]["key"]), ("document", "374/2025/NĐ-CP#10"))
+        for text in ("Gửi tới: Tổ chức Dịch vụ việc làm công", "- Số tháng đóng bảo hiểm thất nghiệp",
+                     "- Ghi cụ thể tên của Tổ chức Dịch vụ việc làm công.", "chưa có Luật Việc làm", "Mẫu số 11"):
+            self.assertIn(text, out["answer"])
+        names = [i["doc"] for i in out["form"]["items"]]
+        self.assertTrue(validate_form({"answer": out["answer"], "status": "x"}, out["contents"], names)["validation"]["ok"])
+        self.assertEqual(fields("Tên tôi là: ...... Sinh ngày … / … / …\n…, ngày … tháng … năm …\nNgười đề nghị"),
+                         ["Tên tôi là", "Sinh ngày"])  # the date line and the signature are not boxes
+        two = answer_for("Mẫu đề nghị không hưởng trợ cấp thất nghiệp", self.index)  # both titles fit: the longer wins
+        self.assertEqual(two["form"]["items"][0]["key"], "374/2025/NĐ-CP#11")
+
     def test_switch_off_restores_detection_and_old_answer(self):
         with patch.dict(os.environ, {"FORMS_PHASE8": "0"}):
             self.assertFalse(detect.is_form_question("Xem mẫu hợp đồng giúp việc"))

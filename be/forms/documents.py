@@ -52,9 +52,10 @@ def _index_view(form: dict) -> dict:
     return raw_view(linked[0]) if len(linked) == 1 else text_view(form)
 
 
-def _title_hits(question: str, index) -> list[dict]:
-    """Indexed forms whose title words are (almost) all in the question: "làm đơn hưởng trợ cấp thất nghiệp" finds
-    "ĐỀ NGHỊ HƯỞNG TRỢ CẤP THẤT NGHIỆP" when the dense search ranks it too low. Best coverage first."""
+def _title_hits(question: str, index) -> list[tuple[float, int, dict]]:
+    """(coverage, distinctive words, form) for indexed forms whose title words are (almost) all in the question:
+    "làm đơn hưởng trợ cấp thất nghiệp" finds "ĐỀ NGHỊ HƯỞNG TRỢ CẤP THẤT NGHIỆP" when the dense search ranks it too
+    low. Best coverage first, then the more specific title."""
     words = set(catalog.normalize(question).split())
     scored = []
     for form in (index.forms.values() if index is not None else []):
@@ -62,20 +63,36 @@ def _title_hits(question: str, index) -> list[dict]:
         title = [w for w in catalog.normalize(form["title"] or "").split() if w not in GENERIC_TITLE_WORDS]
         cover = sum(w in words for w in title) / len(title) if len(title) >= 3 else 0
         if cover >= 0.8:
-            scored.append((cover, form["key"], form))
-    return [form for _, _, form in sorted(scored, key=lambda s: (-s[0], s[1]))]
+            scored.append((cover, len(title), form))
+    return sorted(scored, key=lambda s: (-s[0], -s[1], s[2]["key"]))
 
 
-def _result(kind: str, items: list[dict], answer: str) -> dict:
+def _clear_winner(hits: list[tuple[float, int, dict]]) -> dict | None:
+    """The one form whose whole title is in the question and is more specific than any other full match ("không
+    hưởng trợ cấp thất nghiệp" contains both Mẫu 10 and Mẫu 11 titles: Mẫu 11 has one word more)."""
+    full = [(n, f) for c, n, f in hits if c == 1.0]
+    if full and (len(full) == 1 or full[0][0] > full[1][0]):
+        return full[0][1]
+    # "đơn xin trợ cấp thất nghiệp" misses "hưởng" (4/5 words) but no other title comes close
+    if not full and hits and (len(hits) == 1 or hits[0][0] - hits[1][0] >= 0.2):
+        return hits[0][2]
+    return None
+
+
+def _result(kind: str, items: list[dict], answer: str, extra: list[str] = ()) -> dict:
     return {"kind": kind, "answer": answer, "phase8": True,
             "form": {"kind": kind, "phase8": True, "items": items},
-            "contents": [i["plain_text"] for i in items]}
+            "contents": [i["plain_text"] for i in items] + list(extra)}
 
 
-def _finish(items: list[dict], auto: bool) -> dict:
+def _finish(items: list[dict], auto: bool, question: str = "", index=None) -> dict:
     if len(items) == 1 and auto:
-        item = items[0]
-        return _result("document", items, f"{item['title']} — {item['doc']}\n\nNội dung nguồn được mở bên dưới. {NOTICE}")
+        from forms.guide import guide
+        from query.scope import out_of_scope
+        topic = out_of_scope(question)
+        text, related = guide(items[0], index, topic.get("note") if topic else None)
+        return _result("document", items, f"{text}\n\nNội dung mẫu được mở bên dưới. {NOTICE}",
+                       [f["content"] for f in related])
     return _result("candidates", items, "Có các mẫu sau phù hợp với yêu cầu. Chọn “Xem nội dung” để mở đúng mẫu.")
 
 
@@ -97,21 +114,25 @@ def answer_document(question: str, index=None, drafting: bool = False) -> dict |
         items += [raw_view(r) for r in raw if r["id"] not in present and not any(
             f["key"] in r["form_keys"] for f in found)]
         if items:
-            return _finish(items, len(items) == 1)
+            return _finish(items, len(items) == 1, question, index)
     else:
         hits = catalog.search(question)
         if prefixes:
             hits = [(r, score) for r, score in hits if any(r["doc_number"].startswith(p) for p in prefixes)]
         exact = [r for r, score in hits if score == 1.0]
         if exact:
-            return _finish([raw_view(r) for r in exact], len(exact) == 1)
+            return _finish([raw_view(r) for r in exact], len(exact) == 1, question, index)
         # Missing specific document types must not turn into a vaguely similar unrelated template.
         # Only a request FOR a resignation/leave letter; "tôi đang nghỉ việc, … đơn trợ cấp thất nghiệp" is not one.
         if re.search(r"(?i)(?:đơn|mẫu)(?:\s+xin)?\s+(?:nghỉ\s+việc|thôi\s+việc|nghỉ\s+phép)", question):
             return _result("not_found", [], "Chưa tìm thấy đúng mẫu đơn nghỉ việc/nghỉ phép này trong dữ liệu.")
+        title_hits = _title_hits(question, index)
+        winner = _clear_winner(title_hits)
+        if winner is not None:  # the whole title is in the question: open it, no 30-40 s rerank
+            return _finish([_index_view(winner)], True, question, index)
         semantic = index.search(question) if index is not None else []
         items, seen = [], set()
-        for form in [*_title_hits(question, index), *(f for f, _score in semantic)]:
+        for form in [*(f for _, _, f in title_hits), *(f for f, _score in semantic)]:
             if len(items) >= 3:
                 break
             item = _index_view(form)

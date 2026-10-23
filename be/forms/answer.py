@@ -83,9 +83,11 @@ def answer_for(question: str, index: Any) -> dict[str, Any]:
         items = (found or {}).get("form", {}).get("items", [])
         if items:
             names = "; ".join(f"“{i['title']}” ({i['doc']})" for i in items)
-            return {"kind": "refused", "phase8": True,
-                    "answer": f"Hệ thống không soạn hay điền văn bản thay bạn. Dữ liệu có mẫu phù hợp: {names}. Chọn “Xem "
-                              "nội dung” để đọc toàn văn mẫu và hướng dẫn có trong mẫu, rồi tự điền. " + PRIVACY,
+            text = (f"Hệ thống không soạn hay điền văn bản thay bạn; bạn có thể tự điền theo mẫu dưới đây.\n\n{found['answer']}"
+                    if found["kind"] == "document" else  # one clear form: its guide (what to prepare, recipient)
+                    f"Hệ thống không soạn hay điền văn bản thay bạn. Dữ liệu có mẫu phù hợp: {names}. Chọn “Xem nội "
+                    "dung” để đọc toàn văn mẫu và hướng dẫn có trong mẫu, rồi tự điền.")
+            return {"kind": "refused", "phase8": True, "answer": f"{text} {PRIVACY}",
                     "form": {"kind": "refused", "phase8": True, "items": items}, "contents": found["contents"]}
         return {"kind": "refused", "answer": "Hệ thống không điền hay soạn văn bản thay bạn. Bạn có thể hỏi “Mẫu số … "
                 "<văn bản> gồm những mục nào?” để xem các mục cần điền và hướng dẫn chính thức của mẫu. " + PRIVACY,

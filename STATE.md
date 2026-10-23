@@ -100,6 +100,11 @@ Chưa xong:
 
 ## 9. Nhật ký gần đây (mới nhất ở trên)
 
+- 2026-10-24 — Mở rộng biểu mẫu, bước 2 (phương án A, trợ lý mẫu, `be/forms/guide.py`): đọc ô dạng "Nhãn: ......"
+  (104/155 mẫu có ≥ 3 ô), "Gửi tới" từ "Kính gửi", ghi chú của mẫu, mẫu liên quan cùng văn bản, lưu ý chủ đề ngoài dữ liệu;
+  tự mở mẫu khi tên khớp rõ (bỏ rerank 30–40 s). 23 câu biểu mẫu: 7 câu chuyển từ danh sách sang mở đúng mẫu kỳ vọng,
+  16 không đổi. Bước 3–4 (crawl mẫu chính thức + mẫu tham khảo bên thứ ba, đã được phép 24/10) đang làm.
+
 - 2026-10-24 — Mở rộng biểu mẫu, bước 1: sửa tên mẫu (bộ tách nhận "QUYẾT ĐỊNH Về việc…", tên xuống dòng, ô tiêu đề, cột
   tab của DOCX): 65 tên mẫu trong `legal_forms` + 17 tên trong catalog DOCX đổi, mẫu không có tên 10 → 1. Index lại
   `legal_forms` (snapshot trước, `legal_chunks` không đổi). 23 câu biểu mẫu: không câu nào kém đi.
