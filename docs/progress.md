@@ -70,3 +70,16 @@ Không push; nhánh và tag chỉ ở máy. Bản an toàn: tag `stable-before-a
   luật), held-out 8/8 đúng loại, key 4/5 (HF02). Hồi quy citation tổng 25/29 cả khi bật lẫn tắt (final 26/29); node mẫu
   không chạy ở câu luật nào. **`FORMS_ENABLED` vẫn mặc định 0** vì còn 2 kiểm tra chưa đạt; phụ lục trong
   `final_report_notes.md`, demo F1–F5 trong `demo_script.md`. Bundle `../backup-phase8.bundle`. Chưa push, chưa merge.
+- 2026-10-23 — **Pha 8** (commit `65e869d`): tìm mẫu theo tên/nhu cầu, bản đọc Word đầy đủ, sao chép, tải Word gốc kiểm
+  SHA256 (63 file "Mẫu số…"); phần điền thử đã gỡ. Sửa nhận diện biểu mẫu ("mẫu đề nghị", "làm/viết đơn", lỗi "hộ trợ",
+  từ chối "viết đơn giúp"). `docs/han_che.md` (khả năng và hạn chế) liên kết từ README.
+- 2026-10-23 — **Pha QU** (nhánh `query-understanding`, từ `before-qu`): Q1 tra thẳng Điều, Q2 thuật ngữ, Q3 nhận hỏi mẫu
+  (bậc thang, dev 39/40, bắt nhầm 0/139), Q4 chủ đề ngoài dữ liệu, Q5 multi-query + RRF; node `understand`; công tắc
+  `QU_ENABLED`/`QU_MULTIQUERY` (mặc định 0, máy dev bật QU). Độ phủ Điều bản dense: 43/45. Hồi quy đầu-cuối chưa chạy.
+- 2026-10-24 — `AGENTS.md` viết lại cho agent lập trình; tạo `STATE.md` (trạng thái hiện tại).
+- 2026-10-24 — **Mở rộng và đóng Pha 8** (tag `phase8-done`): sửa tên mẫu (65 + 17), trợ lý mẫu (`forms/guide.py`), 1 mẫu
+  chính thức + 9 mẫu tham khảo LuatVietnam (`DATA/legal_forms/extra/`), `legal_forms` 208 điểm; đo 3 bộ biểu mẫu: đúng loại
+  32/32, đúng mẫu 22/22, validator 32/32. Bundle `../backup-phase8-done.bundle`.
+- 2026-10-24 — **Hybrid search** (từ `before-hybrid`): code xong (`retrieval/hybrid.py`, `HYBRID_ENABLED` mặc định 0), bộ
+  dev 15 câu bẫy số; đang dựng sparse cho `legal_chunks_hybrid` (~5 giờ CPU). ColBERT: phương án B (sau hybrid).
+- 2026-10-24 — **Báo cáo tổng hợp** `docs/bao_cao_tong_hop.md` gộp các báo cáo rời; quyết định D33–D38 ghi vào `decisions_2.md`.

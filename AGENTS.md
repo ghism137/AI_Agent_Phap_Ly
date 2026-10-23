@@ -179,9 +179,10 @@ nêu ước tính token trước khi chạy; lượt lớn (hồi quy nhiều b�
 | Cần biết | Đọc |
 |---|---|
 | Trạng thái hiện tại, việc dở | `STATE.md` (gốc repo) |
-| Cấu trúc, chức năng, công nghệ (bản cho báo cáo) | `cau_truc_du_an.md`, `bao_cao_du_lieu.md`, `bao_cao_query_understanding.md` |
+| **Báo cáo tổng hợp** (mọi tính năng/kỹ thuật, liên kết, lý do, số đo) | **`bao_cao_tong_hop.md`** (bản mới nhất) |
+| Chi tiết theo chương (nguồn của bản tổng hợp) | `cau_truc_du_an.md`, `bao_cao_du_lieu.md` (A — dữ liệu), `bao_cao_query_understanding.md` (B — QU) |
 | Khả năng và hạn chế | `han_che.md`, `van_ban_ho_tro.md`, `bieu_mau_ho_tro.md` |
-| Lý do thiết kế | `decisions.md` (D1–D21), `decisions_2.md` (D22–D32) |
+| Lý do thiết kế | `decisions.md` (D1–D21), `decisions_2.md` (D22–D38) |
 | Kế hoạch các pha | `agent_plan_full.md`, `query_understanding_plan.md`, `phase8_plan.md`, `form_map.md` |
 | Kết quả, số liệu báo cáo | `final_report_notes.md` (bảng bản `final` — không sửa bảng cũ, chỉ thêm phụ lục), `phase8_results.md`, `performance_20261021.md` |
 | Lịch sử theo thời gian | `progress.md` |

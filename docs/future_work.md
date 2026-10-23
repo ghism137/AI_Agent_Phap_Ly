@@ -37,7 +37,7 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
 ### Phần đã bỏ
 - **Phần D — MongoDB:** lưu hội thoại phía server và checkpoint bền vững (`langgraph-checkpoint` dạng DB) để câu đang chờ
   hỏi lại không mất khi khởi động lại server; danh sách hội thoại (E4).
-- **Phần I — biểu mẫu (Pha 3b):** collection riêng cho `DATA/legal_forms`, locator `form_no`, node tra biểu mẫu, mở rộng
+- ~~**Phần I — biểu mẫu (Pha 3b):**~~ **đã làm** (21/10, tag `phase8-ok`; mở rộng Pha 8, `phase8-done`). collection riêng cho `DATA/legal_forms`, locator `form_no`, node tra biểu mẫu, mở rộng
   validator, `golden_forms.json` + held-out tạo trước khi chạy. Điều kiện bắt đầu: chủ dự án đặt `LÀM_PHẦN_I = CÓ` và
   duyệt bảng ánh xạ biểu mẫu (FORM-MAP); sao lưu index và checksum 13.196 điểm luật trước khi đụng tới index.
 - **Phần F** (sửa rule, chờ mục `APPROVED`), **Phần G** (lĩnh vực mới).
@@ -52,13 +52,23 @@ Hiện trạng chung: các ca dưới đây được tool **chặn** ("chưa h�
    nguyên văn chặt hơn hoặc thử lại một lần khi trích sai.
 5. **Bỏ cả phần vì một con số sai** (MS04): bỏ riêng câu chứa con số không nguồn khi phần còn lại vẫn đúng nghĩa.
 6. **Bộ nhận diện câu nhiều ý** (`needs_plan`) sót dạng hỏi "cần ai…" (V09).
-7. **Truy xuất hybrid** dense + sparse BGE-M3 (cần index lại) và thử `AITeamVN/Vietnamese_Reranker`.
+7. **Truy xuất hybrid** dense + sparse BGE-M3 — **đang làm** (24/10, `retrieval/hybrid.py`, collection riêng, chờ đo).
+   Tiếp theo (phương án B): **ColBERT/multi-vector làm tầng chấm lại** (hybrid Top 50 → ColBERT → Top 10 → cross-encoder),
+   ~3,5–7 GB đĩa, ~5 giờ dựng; thử `AITeamVN/Vietnamese_Reranker`.
 8. **Validator hiểu nghĩa**: LLM chấm từng ý (chỉ cảnh báo, không chặn) bổ sung cho kiểm tra chữ/số hiện có.
 9. **Tên chính thức cho 148 văn bản** chưa có trong `be/config/official_doc_names.json` (chỉ có BLLĐ, BLDS, BLHS): câu trả
    lời đang hiện mã file (`56_2026_TT-BXD_713655`). Mỗi mục cần bằng chứng từ tiêu đề chính file `.docx` như D8 (ví dụ
    Thông tư 56: "Số: 56/2026/TT-BXD, Hà Nội, ngày 06 tháng 7 năm 2026", Bộ Xây dựng) và chưa đối chiếu nguồn chính thức.
-10. **Phần I bị chặn ở khóa trùng (2026-10-21):** 14 đoạn "mục lục danh sách mẫu" mang nhãn như chính mẫu (Nghị định
+10. ~~**Phần I bị chặn ở khóa trùng (2026-10-21):**~~ **đã xử lý** bằng quyết định A + B2 (D33). 14 đoạn "mục lục danh sách mẫu" mang nhãn như chính mẫu (Nghị định
     374/2025 Mẫu 05, 06, 07, 08, 09, 13, 25, 26, 27, 31, 35; Nghị định 146/2018 Mẫu 1, 4, 8) và Thông tư 11/2022 Mẫu 02 có
     2 nguồn cắt phần khác nhau. Cần chủ dự án chọn cách xử lý trước khi index (xem báo cáo ngày 2026-10-21).
 11. **Biểu mẫu — diễn giải bằng ngôn ngữ đơn giản**, có validator chặn ý không có trong ghi chú gốc (Phần I chỉ trích
     nguyên văn, không để LLM viết lại hay diễn giải).
+12. **Độ trễ reranker — gọi trực tiếp** bỏ lượt chạy dò cỡ lô của FlagEmbedding: 168 → 80 giây, cùng thứ hạng (đã đo,
+    `performance_20261021.md`); ONNX int8 / DirectML trên GPU tích hợp: chưa đo, cần thêm thư viện.
+13. **Câu "không đủ căn cứ" do code viết** khi không có trích dẫn nào (tránh thông báo "có con số không tìm thấy" khó hiểu).
+14. **Hồi quy đầu-cuối với `QU_ENABLED=1`** (~500 nghìn token) trước khi bật mặc định; bộ held-out biểu mẫu mới (HF02, HF06
+    đã bị xem).
+15. **Biểu mẫu còn thiếu:** đơn yêu cầu hòa giải tranh chấp lao động, hợp đồng thử việc riêng, mẫu thuê/mua bán/vay; dùng
+    metadata v1.1 (`DATA/legal_forms/v1.1`) để gom mẫu.
+16. **Dữ liệu luật việc làm/BHTN/BHXH** (Luật Việc làm, nghị định BHTN, Luật BHXH, NĐ 24/2018) — cần chủ dự án cung cấp.

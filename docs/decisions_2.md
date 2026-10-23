@@ -221,3 +221,34 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
   model); Điều 112 BLLĐ → tra cứu bình thường. **Không chạy lại eval**; số liệu ở `final_report_notes.md` là của bản `final`.
 - Phát hiện phụ: chỉ 3/151 văn bản có tên chính thức trong `official_doc_names.json` (D8); 148 văn bản còn lại hiển thị
   mã file (ví dụ `56_2026_TT-BXD_713655`). Ghi vào `future_work.md`.
+
+## 2026-10-21 → 24/10 — Các quyết định tiếp theo (ghi lại 24/10)
+
+### D33. Phần I biểu mẫu: A + B2 và công tắc `FORMS_ENABLED`
+- Chủ dự án chọn A (loại 14 đoạn "mục lục" khỏi index, giữ trong dữ liệu gốc) và B2 (Thông tư 11/2022 Mẫu 02 giữ 2 nguồn,
+  cả hai cảnh báo cắt mảnh). Biểu mẫu nằm sau `FORMS_ENABLED` (mặc định 0). Chi tiết: `approvals.md` FM1, `form_map.md`.
+
+### D34. Pha 8 (tìm theo nhu cầu, bản đọc, tải Word) và gỡ phần điền
+- Pha 8 thêm catalog Word đối chiếu SHA256, bản đọc, tải file gốc; phần điền thử bị gỡ theo yêu cầu (23/10,
+  `phase8_filling.md`). Lý do giữ "không điền, không soạn": quyền riêng tư, trách nhiệm pháp lý, `generation_ready=false`.
+
+### D35. Hiểu câu hỏi (Pha QU)
+- Chủ dự án đồng ý dùng kỹ thuật query translation (23/10): Q1–Q5 sau `QU_ENABLED` / `QU_MULTIQUERY` (mặc định 0); không
+  dùng HyDE. Chủ dự án bật `QU_ENABLED=1` trên máy dev (23/10); mặc định code chờ hồi quy đầu-cuối. Chi tiết: chương B.
+
+### D36. Mở rộng biểu mẫu và mẫu tham khảo của bên thứ ba (24/10)
+- Chủ dự án cho phép triển khai phương án A (trợ lý mẫu) và thu thập mẫu; với nhu cầu không có mẫu chính thức, cho phép
+  lấy từ bên thứ ba uy tín (LuatVietnam, Thư Viện Pháp Luật, báo pháp luật…). Thực hiện: sửa tên mẫu, `forms/guide.py`,
+  1 mẫu chính thức (23-DS) + 9 mẫu LuatVietnam, sổ nguồn `DATA/legal_forms/extra/sources.json`. Ràng buộc tự đặt: nhãn
+  "mẫu tham khảo của bên thứ ba, không bắt buộc" ở mọi câu trả lời; tôn trọng robots/chặn truy cập (TVPL trả 403 → không
+  dùng); trang HTML đầy đủ không đưa lên Git.
+
+### D37. Đóng Pha 8 (tag `phase8-done`)
+- Bộ chấm `run_forms` chấp nhận kiểu trả lời của Pha 8 cho cùng ý định; **kỳ vọng trong `golden_forms*.json` không sửa**.
+  "Cảnh báo cắt mảnh ở đầu" chỉ đòi khi mẫu hiển thị là bản cắt mảnh (mở Word đầy đủ thì cảnh báo đó sai). HF02, HF06 bị
+  xem trước khi sửa → không còn held-out độc lập. Kết quả: `phase8_results.md`.
+
+### D38. Hybrid search, ColBERT phương án B
+- Chủ dự án quyết định thêm hybrid search (24/10): dense + sparse BGE-M3 gộp RRF trong Qdrant, collection riêng
+  `legal_chunks_hybrid` (không ghi `legal_chunks`), công tắc `HYBRID_ENABLED` (mặc định 0). ColBERT/multi-vector: đánh giá
+  là tầng chấm lại (không thay dense); chọn **phương án B** — đo hybrid trước, làm ColBERT sau, chưa thực thi.

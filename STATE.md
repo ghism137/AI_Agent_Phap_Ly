@@ -1,7 +1,9 @@
 # STATE.md — Trạng thái hiện tại của dự án
 
 > File này trả lời: **đang ở đâu, đang làm gì, chờ ai quyết gì, làm tiếp thế nào**. Cập nhật cuối mỗi việc có thay đổi
-> trạng thái (quy trình: `AGENTS.md` mục 7). Lịch sử đầy đủ theo thời gian: `docs/progress.md`. Hạn chế: `docs/han_che.md`.
+> trạng thái (quy trình: `AGENTS.md` mục 7). Báo cáo đầy đủ về tính năng/kỹ thuật: **`docs/bao_cao_tong_hop.md`**. Lịch sử
+> theo thời gian: `docs/progress.md`. Quyết định: `docs/decisions.md`, `docs/decisions_2.md` (D1–D38). Hạn chế:
+> `docs/han_che.md`.
 
 **Cập nhật lần cuối:** 2026-10-24.
 
@@ -9,26 +11,28 @@
 
 | Mục | Giá trị |
 |---|---|
-| Nhánh đang làm | `query-understanding` (tách từ tag `before-qu` = `21dd755`); commit mới nhất: `git log -1` |
-| Pha đang làm | **Pha QU — hiểu câu hỏi / query translation** (`docs/query_understanding_plan.md`): đã cài, đang đo |
-| Nhánh trước đó | `post-final` (= `21dd755`): Phần I + Pha 8 biểu mẫu + sửa nhận diện biểu mẫu |
+| Nhánh đang làm | `query-understanding` (tách từ `before-qu` = `21dd755`); commit mới nhất: `git log -1` |
+| Pha đang làm | **Hybrid search** (từ tag `before-hybrid`): code xong, **đang dựng dữ liệu sparse** |
+| Pha vừa đóng | **Pha 8** (biểu mẫu: tìm theo nhu cầu, bản đọc/tải Word, trợ lý mẫu, 10 mẫu bổ sung) — tag `phase8-done` |
+| Pha đã cài, chưa đo đủ | **Pha QU** (hiểu câu hỏi Q1–Q5): bật trên máy dev, chưa hồi quy đầu-cuối |
 | Bản nộp đã đóng băng | tag `final` = `c3dbe55` (không đổi) |
 | Remote | **Chưa push gì.** `mainV3` (= `d2a8d36`) chưa merge. Chờ chủ dự án |
-| Bundle sao lưu | `../backup-final.bundle`, `../backup-phase8.bundle` (tạo trước các commit Pha 8 / QU → **cần bundle mới**) |
+| Bundle sao lưu mới nhất | `../backup-phase8-done.bundle` (24/10, gồm Pha 8, QU, code hybrid). Nhắc chủ dự án chép ra ổ khác |
 
 ### Tag mốc
-`phase0-ok` … `phase7-ok`, `final` (c3dbe55), `before-forms` (2d659ab), `phase8-ok` (0990d64), `before-qu` (21dd755).
+`phase0-ok` … `phase7-ok`, `final` (c3dbe55), `before-forms` (2d659ab), `phase8-ok` (0990d64), `before-qu` (21dd755),
+`phase8-done`, `before-hybrid`.
 
 ## 2. Công tắc
 
 | Biến | Mặc định trong code | Đang đặt trong `be/.env` (máy dev) | Ghi chú |
 |---|---|---|---|
 | `USE_GRAPH` | 1 | (mặc định) | Agent LangGraph |
-| `FORMS_ENABLED` | **0** | **1** | Mặc định tắt vì 2 kiểm tra chưa đạt (GF06, HF02 — `docs/han_che.md` §6) |
-| `FORMS_PHASE8` | 1 | (mặc định) | Xem toàn văn, tải DOCX gốc |
-| `QU_ENABLED` | **0** | **1** | Chủ dự án yêu cầu bật trên máy (23/10); mặc định code giữ 0 tới khi đo xong |
-| `QU_MULTIQUERY` | 0 | 0 | Bật sau khi có số đo độ phủ Điều |
-| `HYBRID_ENABLED` | **0** | (chưa đặt) | Hybrid search dense + sparse BGE-M3, RRF trong Qdrant, collection `legal_chunks_hybrid` (đang dựng) |
+| `FORMS_ENABLED` | **0** | **1** | GF06/HF02 nay đã đạt; bật mặc định chờ chủ dự án quyết (mục 6) |
+| `FORMS_PHASE8` | 1 | (mặc định) | Bản đọc, tải Word, trợ lý mẫu |
+| `QU_ENABLED` | **0** | **1** | Chủ dự án bật trên máy (23/10); mặc định code chờ hồi quy đầu-cuối |
+| `QU_MULTIQUERY` | 0 | 0 | Chưa có số đo |
+| `HYBRID_ENABLED` | **0** | (chưa đặt) | Chỉ bật sau khi dựng xong `legal_chunks_hybrid` và đo |
 
 Backend phải **khởi động lại** sau khi đổi `.env` hoặc code (không dùng `--reload`).
 
@@ -36,105 +40,80 @@ Backend phải **khởi động lại** sau khi đổi `.env` hoặc code (khôn
 
 | Collection | Điểm | Checksum (`python -m retrieval.checksum <tên>`) |
 |---|---|---|
-| `legal_chunks` | 13.196 | `46dc7fb2bd06f6cbc42b8b869373c5aa70f42fdcb9cae975c271da779d0dc2e7` |
-| `legal_forms` | 208 | `143ce3f6482808909a440ba9745b7462a9151a91c0a258c419536391a4768fc6` (24/10: 198 điểm v1 + 10 mẫu bổ sung; trước đó `aefc3b48…` sau sửa tên, `7059fe4d…` bản Phần I; snapshot Qdrant trước mỗi lần index) |
+| `legal_chunks` | 13.196 | `46dc7fb2bd06f6cbc42b8b869373c5aa70f42fdcb9cae975c271da779d0dc2e7` (không đổi từ bản `final`) |
+| `legal_forms` | 208 | `143ce3f6482808909a440ba9745b7462a9151a91c0a258c419536391a4768fc6` (24/10: 198 v1 + 10 bổ sung; trước đó `aefc3b48…`, `7059fe4d…`; snapshot Qdrant trước mỗi lần index) |
+| `legal_chunks_hybrid` | đang dựng | Dense + payload chép từ `legal_chunks`; sparse từ `be/embeddings_output/sparse_legal_chunks.jsonl` |
 
-Sao lưu index luật: `../backup-index-20261021/` (snapshot + `embeddings_output`, SHA256SUMS). Pha QU **không ghi index**.
+Sao lưu index luật: `../backup-index-20261021/`. Dữ liệu biểu mẫu bổ sung: `DATA/legal_forms/extra/` (sổ nguồn
+`sources.json`, file gốc), Word `DATA/word/extra/`.
 
-## 4. Đang làm (Pha QU)
+## 4. Đang làm
 
-Đã xong (commit trên `query-understanding`):
-- `be/query/`: Q1 tra thẳng Điều khi câu nêu văn bản + Điều; Q2 từ đời thường → thuật ngữ (23 cặp); Q3 nhận "hỏi mẫu"
-  theo bậc thang từ khóa → embedding (ngưỡng 0 / 0,16) → LLM vùng xám + sửa chính tả có kiểm; Q4 chủ đề ngoài dữ liệu
-  (chỉ: điều kiện/thủ tục/hồ sơ/mức hưởng **trợ cấp thất nghiệp**); Q5 multi-query + RRF.
-- Node `understand` (sau `route`), nhãn giao diện "Phân tích câu hỏi", `docs/graph.md` sinh lại.
-- Eval: `eval/run_retrieval.py` (độ phủ Điều, 45 câu tra cứu), `eval/run_intent.py`, bộ dev `eval/golden_query_variants.json`.
-- Test offline 156/156 (QU bật hoặc tắt trong `.env`).
+### 4.1 Hybrid search — dựng sparse (chạy ngầm)
+- Lệnh (trong `be/`, chạy tiếp được nếu bị dừng): `..\venv\Scripts\python.exe -m retrieval.hybrid --build`
+  (log `be/eval/results/hybrid_build.log`). Sau khi tính xong sparse, lệnh tự tạo `legal_chunks_hybrid`, chép điểm, kiểm
+  checksum `legal_chunks` trước/sau và đếm 13.196 điểm.
+- Tiến độ: **5.248 / 13.196** đoạn lúc viết (24/10). Đoạn ngắn chạy trước; phần còn lại chậm hơn; ước tính còn vài giờ.
+- **Khi xong: báo chủ dự án** (chủ dự án yêu cầu). Sau đó đo (không tốn token LLM):
+  `HYBRID_ENABLED=0/1` × `QU_ENABLED=0/1` với `python -m eval.run_retrieval --mode base|qu --out <tên>` và
+  `--cases traps` (15 câu bẫy số, `be/eval/golden_retrieval_traps.json`).
+- Rồi: ghi kết quả vào `docs/bao_cao_tong_hop.md` §4.3 + `han_che.md`; hỏi chủ dự án có bật `HYBRID_ENABLED` không.
 
-Chưa xong:
-1. **Đo độ phủ Điều** cho cấu hình QU và QU + multi-query: lượt chạy ngầm bị dừng khi phiên trước kết thúc.
-   - Lệnh (trong `be/`, chạy lần lượt, ~1 giờ CPU mỗi lượt):
-     `$env:QU_ENABLED="1"; $env:QU_MULTIQUERY="0"; ..\venv\Scripts\python.exe -m eval.run_retrieval --mode qu --out qu_retrieval_qu`
-     rồi `$env:QU_MULTIQUERY="1"; ... --mode qu_mq --out qu_retrieval_qu_mq` (~45 lần gọi LLM, ~20 nghìn token).
-2. Ghi kết quả vào `docs/query_understanding_results.md`, cập nhật `docs/han_che.md`, README.
-3. **Hồi quy đầu-cuối** với QU bật (golden, golden_tools, golden_heldout_validator_v2; ~500 nghìn token, ~1 giờ):
-   **hỏi chủ dự án trước khi chạy**. Sau đó mới quyết định đổi mặc định `QU_ENABLED`.
-4. Tag `qu-ok` + bundle khi xong.
+### 4.2 Pha QU — phần còn thiếu
+1. Đo độ phủ Điều cho QU (đo nền đã có; QU dừng ở 25/45) — gộp vào lượt đo 4 cấu hình ở 4.1.
+2. Hồi quy đầu-cuối với QU bật (~500 nghìn token): **hỏi chủ dự án trước khi chạy**.
 
 ## 5. Số đo gần nhất
 
 | Đo | Kết quả | File |
 |---|---|---|
-| Độ phủ Điều, bản hiện tại (QU tắt) | top 20: 43/45, top 5: 43/45 (trượt F01, H17); đủ mọi Điều ở top 5: 42/45 | `be/eval/results/qu_retrieval_base.json` |
-| Độ phủ Điều, QU (không multi-query) | dừng ở 25/45 câu, đến đó **giống hệt** bản hiện tại | `qu_retrieval_qu.log` (dở) |
-| Q3 nhận "hỏi mẫu" | dev 31 → **39/40** (in-sample, ngưỡng đặt trên bộ này); golden_forms 12/12; held-out 8/8; bắt nhầm câu luật **0/139**; 13 lần gọi LLM, ~3k token | `be/eval/results/qu_intent.json` |
-| Biểu mẫu (Phần I, 21/10) | đúng loại 12/12 + 8/8; validator_ok 11/12 (GF06); key held-out 4/5 (HF02) | `final_report_notes.md` phụ lục |
+| Đóng Pha 8 (24/10, forms + QU bật) | golden_forms 12/12, held-out 8/8, Pha 8 dev 12/12 đúng loại; đúng mẫu 22/22; validator 32/32; nhãn mẫu tham khảo 3/3 | `be/eval/results/p8close_*.json`, `docs/phase8_results.md` |
+| Câu luật bị bắt nhầm sang biểu mẫu | 0/139 | `eval.run_forms --misused` |
+| Test offline | 160/160 | `python -m unittest discover -s tests` |
+| Độ phủ Điều, bản dense (QU tắt) | Top 20: 43/45; Top 5: 43/45 (trượt F01, H17); đủ mọi Điều ở Top 5: 42/45 | `qu_retrieval_base.json` |
+| Q3 nhận "hỏi mẫu" | dev 39/40 (in-sample); golden_forms 12/12; held-out 8/8; bắt nhầm 0/139 | `qu_intent.json` |
 | Bản `final` (20/10) | citation golden 15/16, follow-up 8/14, held-out v2 8/10; tool 100%; chặn nhầm 0 | `final_report_notes.md` |
 
 ## 6. Chờ chủ dự án quyết định
 
-| # | Việc | Phương án đã đề xuất | Chi phí |
+| # | Việc | Phương án / ghi chú | Chi phí |
 |---|---|---|---|
-| 1 | Chạy tiếp đo độ phủ Điều (mục 4.1) | — | ~2 giờ CPU, ~20k token |
-| 2 | Hồi quy đầu-cuối QU (mục 4.3) | Chạy rồi mới đổi mặc định | ~500k token |
-| 3 | ~~**Trợ lý biểu mẫu**~~ — **đã làm A 24/10**; B (LLM diễn giải), C, D còn chờ. (câu "hỗ trợ làm đơn xin trợ cấp thất nghiệp" chỉ trả danh sách) | **A** code: tự mở mẫu khi khớp rõ, đọc ô dạng "Nhãn: ......" (Mẫu 10 hiện tách ra 0 ô), "Gửi tới", câu hỏi gợi ý; **B** LLM diễn giải có validator; **C** hỏi đáp theo tình huống (sau D); **D** bổ sung luật | A ~nửa ngày, 0 token |
-| 4 | Câu "không đủ căn cứ" bị chặn với thông báo khó hiểu ("có con số không tìm thấy") | **B** code viết câu chuẩn khi không có trích dẫn nào; (**C** đã làm một phần bằng Q4) | Nhỏ; cần đo lại |
-| 5 | Bổ sung dữ liệu luật việc làm / BHTN (Luật Việc làm, nghị định BHTN, Luật BHXH) | Cần chủ dự án cung cấp văn bản, duyệt; index thêm có checksum | Lớn |
-| 6 | Bật `FORMS_ENABLED` mặc định (GF06/HF02 nay đã đạt; Pha 8 đã đóng 24/10) | Chấp nhận GF06/HF02 hay không; bộ `golden_forms*.json` cần cập nhật kỳ vọng theo Pha 8 | — |
-| 7 | Tăng tốc reranker (gọi trực tiếp, bỏ lượt chạy thừa: ~2 lần nhanh hơn, cùng kết quả — `performance_20261021.md`) | Pha mới, có công tắc, đo lại | Nhỏ |
-| 8 | Push / merge `mainV3` | — | — |
+| 1 | Bật `HYBRID_ENABLED` | Sau khi dựng xong và đo 4 cấu hình (mục 4.1) | 0 token |
+| 2 | **ColBERT / multi-vector** làm tầng chấm lại | **Đã chọn phương án B** (sau hybrid), **chưa thực thi** — chờ chủ dự án ra lệnh | ~5 giờ CPU, 3,5–7 GB đĩa |
+| 3 | Hồi quy đầu-cuối QU → bật `QU_ENABLED` mặc định | Chạy rồi mới đổi mặc định | ~500k token |
+| 4 | Bật `FORMS_ENABLED` mặc định trong code | GF06/HF02 nay đã đạt; Pha 8 đã đóng | — |
+| 5 | Câu "không đủ căn cứ" do code viết khi không có trích dẫn | Tránh thông báo "có con số không tìm thấy" khó hiểu | Nhỏ, cần đo lại |
+| 6 | Bổ sung luật việc làm / BHTN / BHXH | Chủ dự án cung cấp văn bản; index thêm có checksum | Lớn |
+| 7 | Tăng tốc reranker (gọi trực tiếp; ONNX/DirectML) | Gọi trực tiếp đã đo ~2 lần nhanh hơn, cùng kết quả | Nhỏ; ONNX cần thêm thư viện |
+| 8 | Trợ lý mẫu phương án B (LLM diễn giải có validator) | A đã làm | ~2–3k token/câu |
+| 9 | Push / merge `mainV3` | — | — |
 
 ## 7. Vấn đề đã biết (chưa sửa)
 
-- Q1 không nhận viết tắt "BLLĐ"/"BLDS" không kèm năm (bảng tên chỉ có "BLLĐ 2019"); thêm vào bảng ảnh hưởng validator.
-- Q2 chưa xử lý phủ định ("không phải tăng ca" vẫn thêm "làm thêm giờ").
-- Câu vừa hỏi mẫu vừa hỏi thủ tục chỉ nhận phần mẫu.
-- Nhận diện mẫu bằng từ khóa: lỗi chính tả trúng đúng từ khóa có thể trượt sang tra luật (Q3 bắt lại một phần).
-- HF02 không còn là held-out độc lập (đã xem trước khi sửa 23/10).
-- Mỗi câu chỉ 1 kết quả tool; các ý tra cứu chạy lần lượt.
+- Q1 không nhận viết tắt "BLLĐ"/"BLDS" không kèm năm; Q2 chưa xử lý phủ định ("không phải tăng ca").
+- Câu vừa hỏi mẫu vừa hỏi thủ tục chỉ nhận phần mẫu; mỗi câu chỉ 1 kết quả tool; các ý tra lần lượt.
+- HF02, HF06 không còn là held-out độc lập (đã xem trước khi sửa).
+- Mẫu tham khảo của bên thứ ba chưa đối chiếu pháp lý; chưa có mẫu hòa giải tranh chấp lao động, hợp đồng thử việc riêng.
+- Danh sách "thông tin cần chuẩn bị" của trợ lý mẫu lấy nguyên văn nhãn nên có nhiễu.
 - Đầy đủ: `docs/han_che.md`.
 
-## 8. Thay đổi chưa commit trong thư mục làm việc (không do agent tạo — không sửa/commit khi chưa được phép)
+## 8. Thay đổi chưa commit trong thư mục làm việc (không do agent tạo — không commit khi chưa được phép)
 
 `README.md` (M), `docs/cau_truc_du_an.md` (M), `docs/bao_cao_du_lieu.md`, `docs/bao_cao_query_understanding.md`,
-`docs/legal-ai-slides/`, `docs/legal-ai-slides-short/`, `.agents/`, `skills-lock.json` (trạng thái ngày 2026-10-24).
+`docs/legal-ai-slides/`, `docs/legal-ai-slides-short/`, `.agents/`, `skills-lock.json`. Ngày 24/10, agent chỉ thêm một dòng
+dẫn tới báo cáo tổng hợp ở đầu `cau_truc_du_an.md`, `bao_cao_du_lieu.md`, `bao_cao_query_understanding.md` (theo yêu cầu
+tổng hợp báo cáo).
 
-## 9. Nhật ký gần đây (mới nhất ở trên)
+## 9. Nhật ký gần đây (mới nhất ở trên; cũ hơn: `docs/progress.md`)
 
-- 2026-10-24 — **Đóng Pha 8**, tag `phase8-done`: bộ chấm `run_forms` nhận kiểu trả lời Pha 8; bộ dev
-  `golden_forms_phase8.json`; danh sách gợi ý nêu văn bản + cảnh báo cắt mảnh ở đầu; đo 3 bộ: đúng loại 32/32, đúng mẫu
-  22/22, validator 32/32 (`docs/phase8_results.md`); API xem/tải 9 mẫu bổ sung đạt; bundle `../backup-phase8-done.bundle`.
-  Hybrid vẫn đang dựng sparse.
-
-- 2026-10-24 — Hybrid search (chủ dự án quyết định làm): tag `before-hybrid`; `retrieval/hybrid.py` (HybridRetriever,
-  công tắc `HYBRID_ENABLED`, lệnh dựng `python -m retrieval.hybrid --build` chạy tiếp được, cache sparse
-  `be/embeddings_output/sparse_legal_chunks.jsonl`); `BgeM3Embedder.encode_sparse`; bộ dev `golden_retrieval_traps.json`
-  (15 câu bẫy số, Điều kỳ vọng đã kiểm trong dữ liệu); `run_retrieval --cases traps`, chỉ số hit@1. Đang dựng
-  `legal_chunks_hybrid` (~3–4 giờ CPU). Chưa đo.
-
-- 2026-10-24 — Mở rộng biểu mẫu, bước 3–4: thêm 1 mẫu chính thức (Đơn khởi kiện, Mẫu 23-DS, PDF Tòa án) + 9 mẫu
-  tham khảo LuatVietnam (nghỉ việc, chấm dứt/thỏa thuận/thanh lý HĐLĐ, HĐLĐ, nghỉ phép, nghỉ không lương, khiếu nại);
-  sổ nguồn `DATA/legal_forms/extra/sources.json`, file gốc `extra/original/`, Word `DATA/word/extra/`; nhãn "mẫu tham khảo
-  của bên thứ ba" ở mọi câu trả lời; catalog 72 Word; index lại `legal_forms` 208 điểm. TVPL trả 403 → không dùng.
-  NĐ 24/2018 không có mẫu đơn khiếu nại (chỉ Điều 6). 23 câu biểu mẫu cũ không đổi; test 157/157; bắt nhầm 0/139.
-
-- 2026-10-24 — Mở rộng biểu mẫu, bước 2 (phương án A, trợ lý mẫu, `be/forms/guide.py`): đọc ô dạng "Nhãn: ......"
-  (104/155 mẫu có ≥ 3 ô), "Gửi tới" từ "Kính gửi", ghi chú của mẫu, mẫu liên quan cùng văn bản, lưu ý chủ đề ngoài dữ liệu;
-  tự mở mẫu khi tên khớp rõ (bỏ rerank 30–40 s). 23 câu biểu mẫu: 7 câu chuyển từ danh sách sang mở đúng mẫu kỳ vọng,
-  16 không đổi. Bước 3–4 (crawl mẫu chính thức + mẫu tham khảo bên thứ ba, đã được phép 24/10) đang làm.
-
-- 2026-10-24 — Mở rộng biểu mẫu, bước 1: sửa tên mẫu (bộ tách nhận "QUYẾT ĐỊNH Về việc…", tên xuống dòng, ô tiêu đề, cột
-  tab của DOCX): 65 tên mẫu trong `legal_forms` + 17 tên trong catalog DOCX đổi, mẫu không có tên 10 → 1. Index lại
-  `legal_forms` (snapshot trước, `legal_chunks` không đổi). 23 câu biểu mẫu: không câu nào kém đi.
-
-- 2026-10-24 — Sửa lỗi thấy trên giao diện ("Tôi đang nghỉ việc, hãy giúp tôi soạn đơn xin trợ cấp thất nghiệp" → "chưa có
-  mẫu đơn nghỉ việc"): chốt chặn đơn nghỉ việc chỉ bắt "đơn/mẫu (xin) nghỉ việc"; nhận "giúp tôi soạn/viết/điền" (đảo thứ
-  tự) là nhờ soạn; lời từ chối soạn hộ **kèm mẫu phù hợp** (Pha 8) để người dùng tự xem và điền.
-- 2026-10-24 — Viết lại `AGENTS.md` (cấu trúc repo, luồng, công tắc, lệnh, bản đồ tài liệu; bỏ giới hạn 300 dòng cho
-  `.md`); tạo `STATE.md`.
-- 2026-10-23 — Pha QU: cài Q1–Q5, node `understand`, đo Q3; bật `QU_ENABLED=1` trong `.env` theo yêu cầu. Đo nền độ phủ
-  Điều 43/45; lượt QU dừng giữa chừng.
-- 2026-10-23 — Sửa nhận diện biểu mẫu: "mẫu đề nghị", "làm/viết đơn", lỗi "hộ trợ"; từ chối "viết đơn giúp"; khớp từ tên
-  mẫu (Mẫu 10 NĐ 374/2025 cho trợ cấp thất nghiệp); `docs/han_che.md` liên kết từ README.
-- 2026-10-23 — Commit Pha 8 (xem toàn văn, tải DOCX gốc; phần điền đã gỡ), script đo độ trễ, danh sách văn bản/biểu mẫu.
-- 2026-10-21 — Phần I biểu mẫu xong, tag `phase8-ok`.
+- 2026-10-24 — **Báo cáo tổng hợp** `docs/bao_cao_tong_hop.md` (gộp cấu trúc, chương A, chương B, số liệu final, biểu mẫu,
+  hiệu năng, hạn chế; mỗi kỹ thuật: là gì → vì sao → liên kết → bằng chứng → giới hạn). Ghi D33–D38 vào `decisions_2.md`;
+  cập nhật `progress.md`, `future_work.md`, `AGENTS.md` (bản đồ tài liệu). ColBERT: chủ dự án chọn phương án B, chưa làm.
+- 2026-10-24 — **Đóng Pha 8**, tag `phase8-done` (chi tiết mục 5); bundle `../backup-phase8-done.bundle`.
+- 2026-10-24 — Hybrid search: `retrieval/hybrid.py`, `HYBRID_ENABLED`, bộ dev 15 câu bẫy số; đang dựng sparse (lô sắp theo
+  độ dài sau khi lượt đầu quá chậm).
+- 2026-10-24 — Mở rộng biểu mẫu: sửa tên mẫu (65 + 17), trợ lý mẫu, 1 mẫu chính thức + 9 mẫu tham khảo LuatVietnam;
+  `legal_forms` 208 điểm. TVPL trả 403 → không dùng. NĐ 24/2018 không có mẫu đơn khiếu nại.
+- 2026-10-24 — Sửa lỗi giao diện "Tôi đang nghỉ việc, hãy giúp tôi soạn đơn xin trợ cấp thất nghiệp": từ chối soạn hộ kèm mẫu.
+- 2026-10-24 — Viết lại `AGENTS.md`; tạo `STATE.md`.
+- 2026-10-23 — Pha QU (Q1–Q5); Pha 8; sửa nhận diện biểu mẫu.
