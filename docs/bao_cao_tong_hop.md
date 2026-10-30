@@ -1,6 +1,6 @@
 # Báo cáo tổng hợp — Trợ lý tra cứu pháp luật Việt Nam (RAG + Rule Engine + Agent LangGraph)
 
-**Bản tổng hợp ngày 24/10/2026.** Gộp và cập nhật các báo cáo rời: `cau_truc_du_an.md` (cấu trúc), `bao_cao_du_lieu.md`
+**Bản tổng hợp ngày 24/10/2026; cập nhật trạng thái hybrid search và QU ngày 30/10/2026 (§4.3, §5.3, §13.3).** Gộp và cập nhật các báo cáo rời: `cau_truc_du_an.md` (cấu trúc), `bao_cao_du_lieu.md`
 (chương A — dữ liệu), `bao_cao_query_understanding.md` (chương B — hiểu câu hỏi), `final_report_notes.md` (số liệu bản
 `final`), `form_map.md` + `phase8_results.md` (biểu mẫu), `performance_20261021.md` (hiệu năng), `han_che.md` (giới hạn),
 `decisions.md`/`decisions_2.md` (lý do D1–D32). Khi các file đó và file này khác nhau, **file này là bản mới nhất**; các file
@@ -105,7 +105,7 @@ câu hỏi
 | Agent | LangGraph 1.2.12 (`interrupt`, `InMemorySaver`) | Đồ thị trạng thái, hỏi lại rồi chạy tiếp |
 | Embedding | BGE-M3 (`BAAI/bge-m3`, FlagEmbedding 1.4.2) | Dense 1024 chiều; sparse (hybrid); ColBERT (kế hoạch) |
 | Reranker | `bge-reranker-v2-m3` (cross-encoder, CPU) | Xếp lại Top 20 → Top 5 |
-| Vector DB | Qdrant 1.19.2 (Docker), cosine | `legal_chunks` 13.196, `legal_forms` 208, `legal_chunks_hybrid` (đang dựng) |
+| Vector DB | Qdrant 1.19.2 (Docker), cosine | `legal_chunks` 13.196, `legal_forms` 208, `legal_chunks_hybrid` 13.196 (dựng xong 26/10, chưa bật) |
 | LLM | Endpoint tương thích OpenAI, `gpt-5.6-sol`, nhiệt độ 0; dự phòng Groq `gpt-oss-20b` | Viết lại câu, tách ý, chọn tool, sinh câu trả lời có căn cứ |
 | Frontend | React 19 + Vite 8 | Chat, tiến trình, thẻ kết quả rule, form hỏi lại, bản đọc biểu mẫu |
 
@@ -181,7 +181,7 @@ payload, ID ổn định, snapshot, hỗ trợ sparse/multi-vector và gộp RRF
 **Giới hạn — nút thắt tốc độ:** chạy CPU (Ryzen 7 PRO 5850U), **~80–170 giây mỗi lượt, ~90% thời gian một câu tra cứu**
 (§14). GPU tích hợp AMD không dùng được CUDA; DirectML/ONNX chưa đo.
 
-### 4.3 Hybrid search: dense + sparse, gộp RRF (đã cài, đang dựng dữ liệu)
+### 4.3 Hybrid search: dense + sparse, gộp RRF (đã cài, đã dựng dữ liệu, chưa đo)
 **Là gì:** chạy song song **dense** (nghĩa) và **sparse** (trọng số từ khóa do BGE-M3 học) rồi gộp hai danh sách bằng
 **Reciprocal Rank Fusion** `score = Σ 1/(60 + hạng)` ngay trong Qdrant (một lần gọi `query_points` với 2 `prefetch`).
 **Vì sao (chủ dự án quyết định 24/10):** dữ liệu luật dày đặc số hiệu, con số, thuật ngữ — đúng chỗ dense yếu. Hybrid
@@ -194,6 +194,30 @@ so khớp chính xác hơn; Q2 thêm thuật ngữ thì sparse khớp đúng c�
 **Đo dự kiến:** `eval.run_retrieval` (không LLM) trên 45 câu cũ + **15 câu bẫy số** (`golden_retrieval_traps.json`, Điều
 kỳ vọng đã kiểm có trong dữ liệu) — 4 cấu hình dense / dense+QU / hybrid / hybrid+QU, thêm chỉ số trúng ở vị trí 1.
 **Giới hạn đã biết:** bộ 45 câu cũ gần bão hòa (43/45) → khác biệt có thể nhỏ; hybrid **không làm reranker nhanh hơn**.
+
+**Trạng thái (30/10/2026):**
+| Bước | Trạng thái | Bằng chứng |
+|---|---|---|
+| Mã `HybridRetriever`, công tắc, lắp vào API và `run_retrieval` | Xong (commit `ba85576`, sửa dựng ở `956f341`) | `retrieval/hybrid.py`, `api/main.py`, `eval/run_retrieval.py` |
+| Tính sparse 13.196 đoạn | Xong 26/10 (chạy qua nhiều phiên, tiếp từ cache) | `be/eval/results/hybrid_build.log` |
+| Dựng `legal_chunks_hybrid` | Xong 26/10: **13.196 điểm** (ghi 13.196) | cùng log |
+| An toàn `legal_chunks` | Checksum trước = sau = `46dc7fb2…dc2e7`, 13.196 điểm | cùng log |
+| Đo 4 cấu hình × (45 câu + 15 câu bẫy) | **Xong 30/10**, rerank **chỉ GPU Kaggle** (`RERANK_REQUIRE_REMOTE=1`, 0 lần rơi về CPU), 0 token | `eval/results/gpu_h{0,1}_{base,qu}_{golden,traps}.json` |
+| Bật `HYBRID_ENABLED` | **Không khuyến nghị** (kết quả dưới) | `STATE.md` mục 6 |
+
+**Kết quả (30/10, GPU, cùng điều kiện):**
+| Cấu hình | 45 câu: Top 20 / Top 5 / đủ Điều Top 5 / trúng vị trí 1 | 15 câu bẫy số: Top 5 / vị trí 1 |
+|---|---|---|
+| Dense | 43 / 43 / 42 / **37** | 15 / 13 |
+| Dense + QU (Q1+Q2) | 43 / 43 / 42 / 36 | 15 / 13 |
+| Hybrid | 42 / 42 / 41 / 36 | 15 / 13 |
+| Hybrid + QU | 42 / 42 / 41 / 35 | 15 / 13 |
+
+- Hybrid **mất H02** (Điều 17 rơi khỏi cả Top 20) và **không cứu được câu nào**; trên 15 câu bẫy số kết quả **giống hệt**
+  dense (cùng trượt vị trí 1 ở RT10, RT15). Giả thuyết "sparse giúp số hiệu/con số" **không được xác nhận** trên các bộ này.
+- Thời gian truy xuất như nhau (~55 giây/45 câu khi rerank GPU). Kết luận: **giữ `HYBRID_ENABLED=0`**; collection
+  `legal_chunks_hybrid` giữ lại để thử sau (ví dụ trọng số RRF khác, hoặc làm nguồn ứng viên cho ColBERT).
+- Giới hạn: bộ 45 câu gần bão hòa và bộ bẫy chỉ 15 câu (dev); chênh 1 câu là dao động có thể có.
 
 ### 4.4 ColBERT / multi-vector (đã đánh giá, chủ dự án chọn phương án B — làm sau hybrid)
 **Là gì:** lưu **một vector cho mỗi token**; chấm bằng MaxSim. Chất lượng gần cross-encoder nhưng nhanh hơn hàng trăm lần
@@ -231,8 +255,12 @@ kỹ thuật không LLM; kết quả không dùng để trả lời hay tính; L
 | Đo | Kết quả | Ghi chú |
 |---|---|---|
 | Q3 nhận hỏi mẫu (`qu_intent.json`) | dev 31 → **39/40**; golden_forms 12/12; held-out 8/8; câu luật bắt nhầm **0/139**; 13 lần gọi LLM, ~3 nghìn token | Bộ dev đã dùng đặt ngưỡng → in-sample |
-| Độ phủ Điều, QU (Q1+Q2) | 25/45 câu đã chạy giống hệt bản không QU; lượt bị dừng | Chưa kết luận |
-| Hồi quy đầu-cuối với QU | **Chưa chạy** (~500 nghìn token, cần duyệt) | `QU_ENABLED` mặc định code = 0; máy dev đặt 1 |
+| Độ phủ Điều, QU (Q1+Q2), đủ 45 câu (`qu_retrieval_qu.json`, 23/10) | Top 20: **43/45**, Top 5: **43/45**, đủ mọi Điều ở Top 5: **42/45** — **bằng đúng** bản dense; vẫn trượt F01, H17 | Không cải thiện, không làm hỏng câu nào |
+| — chi tiết | Q1 **không kích hoạt câu nào** (45/45 đi đường `dense`: không câu nào nêu "Điều X + văn bản"); Q2 đổi thứ tự Top 5 ở 4 câu (H05, V03, V07, V09), Điều đúng vẫn trong Top 5; trung vị độ trễ 95,5 → 97,9 giây | Bộ 45 câu không đo được Q1; Q2 chưa có tác dụng đo được |
+| Đo lại trên GPU (30/10, `gpu_h0_{base,qu}_golden.json`) | Dense 43/43/42, vị trí 1: 37; QU 43/43/42, vị trí 1: 36 (V09 tụt khỏi vị trí 1, vẫn trong Top 5) | Q1+Q2 không cải thiện độ phủ |
+| Độ phủ Điều, Q5 multi-query (30/10, GPU, `qu_retrieval_qu_mq.json`) | Top 20 **44/45**, Top 5 **44/45**, đủ Điều **43/45**, vị trí 1: 37 — **cứu được H17** (Điều 27), không mất câu nào; 44 câu dùng multi-query, 1 câu fallback | 45 lần gọi LLM, 7.583 + 2.531 token (~225 token/câu) |
+| Hồi quy đầu-cuối với QU (30/10, `qu_e2e_*.json`; so `p8_*_forms1` = biểu mẫu bật, QU tắt) | golden: citation hợp lệ 14 → **16/16**, đúng 14 → **15/16**; held-out v2: citation hợp lệ 8 → **10/10**, đúng 8 → **9/10**, tính đúng 2/3 → **3/3**; golden_tools: giữ nguyên 100%; chặn nhầm 0 ở cả 3 bộ | Dấu vân tay khớp, `gpt-5.6-sol`; 131 lần gọi LLM (trước 135), ~496 nghìn token vào |
+| — ca trượt mới | held-out v2 W02: số "2028" bị chấm không có nguồn (`validator_miss` 12/13). Câu này **không qua bước QU nào** (không thuật ngữ, không tra thẳng, đường `dense`) → do truy xuất/LLM dao động, không do QU | Rerank GPU ở lượt QU, CPU ở lượt so sánh; chênh FP16 nhỏ hơn dao động LLM |
 
 ---
 
@@ -363,8 +391,8 @@ Word); chọn model chính/dự phòng; lịch sử ở trình duyệt. SSE lỗ
   | `USE_GRAPH` | 1 | 1 | Agent LangGraph |
   | `FORMS_ENABLED` | 0 | **1** | Nhánh biểu mẫu |
   | `FORMS_PHASE8` | 1 | 1 | Bản đọc/tải Word, trợ lý mẫu |
-  | `QU_ENABLED` | 0 | **1** | Hiểu câu hỏi Q1–Q4 |
-  | `QU_MULTIQUERY` | 0 | 0 | Q5 |
+  | `QU_ENABLED` | **1** | 1 | Hiểu câu hỏi Q1–Q4 |
+  | `QU_MULTIQUERY` | **1** | 1 | Q5 |
   | `HYBRID_ENABLED` | 0 | 0 | Hybrid search |
 - **An toàn index:** mọi thao tác index đều **sao lưu + checksum trước/sau** (`retrieval/checksum.py`). `legal_chunks`
   13.196 điểm, checksum `46dc7fb2…dc2e7` không đổi từ bản `final`. `legal_forms` 208 điểm (`143ce3f6…`), snapshot Qdrant
@@ -404,7 +432,11 @@ Word); chọn model chính/dự phòng; lịch sử ở trình duyệt. SSE lỗ
 | Đóng Pha 8 (24/10) | §10.3 | `phase8_results.md` |
 | QU Q3 (23/10) | §5.3 | `bao_cao_query_understanding.md` B.7 |
 | Độ phủ Điều, bản dense | Top 20: 43/45; Top 5: 43/45; đủ mọi Điều ở Top 5: 42/45 | `qu_retrieval_base.json` |
-| Hybrid, ColBERT, hồi quy đầu-cuối QU | **chưa đo** | `STATE.md` |
+| Độ phủ Điều, QU (Q1+Q2) | 43/45 / 43/45 / 42/45 — bằng bản dense (§5.3) | `qu_retrieval_qu.json` |
+| Độ phủ Điều, QU + Q5 (GPU) | 44/45 / 44/45 / 43/45 — +1 câu (H17) so với dense | `qu_retrieval_qu_mq.json` |
+| Hybrid (GPU, 4 cấu hình) | 42/45 (kém dense 1 câu, H02); bẫy số 15/15 như dense → không bật (§4.3) | `gpu_h1_*.json` |
+| Hồi quy đầu-cuối QU | citation tăng ở golden, held-out v2; tools giữ 100%; chặn nhầm 0 (§5.3) | `qu_e2e_*.json` |
+| ColBERT | **chưa đo** | `STATE.md` |
 
 ---
 
@@ -444,7 +476,7 @@ chấm lại (§4.4); gộp/song song các ý; GPU rời.
 | 8 | Tìm mẫu theo nhu cầu, bản đọc, tải Word | `65e869d` |
 | QU | Hiểu câu hỏi Q1–Q5 | nhánh `query-understanding`, từ `before-qu` |
 | 8 (mở rộng, đóng) | Sửa tên mẫu, trợ lý mẫu, 10 mẫu bổ sung, đo nghiệm thu | **`phase8-done`** |
-| Hybrid | Dense + sparse RRF (đang dựng dữ liệu) | từ `before-hybrid` |
+| Hybrid | Dense + sparse RRF (dựng 26/10, đo 30/10: không hơn dense → giữ tắt) | từ `before-hybrid` |
 | Bỏ | MongoDB (D), sửa rule (F), mở rộng lĩnh vực (G) — D31 | — |
 
 ---

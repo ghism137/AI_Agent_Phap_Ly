@@ -69,10 +69,11 @@ Mọi rẽ nhánh do code quyết định. Sơ đồ sinh từ mã: `docs/graph.
 | `USE_GRAPH` | `1` | `0` = pipeline một bước cũ |
 | `FORMS_ENABLED` | `0` | Nhánh biểu mẫu (Phần I) |
 | `FORMS_PHASE8` | `1` | Khi biểu mẫu bật: tìm theo tên, xem toàn văn, tải DOCX; `0` = hành vi Phần I |
-| `QU_ENABLED` | `0` | Node `understand` + lớp bọc retriever (Q1–Q4) |
-| `QU_MULTIQUERY` | `0` | Q5 multi-query + RRF (cần `QU_ENABLED=1`) |
+| `QU_ENABLED` | `1` (từ 30/10) | Node `understand` + lớp bọc retriever (Q1–Q4) |
+| `QU_MULTIQUERY` | `1` (từ 30/10) | Q5 multi-query + RRF (cần `QU_ENABLED=1`) |
 | `AGENT_TIMEOUT_S` | `900` | Trần thời gian mỗi câu |
 | `RERANK_URL` | rỗng | Rerank trên GPU từ xa (Kaggle, `docs/run.md` §5), lỗi → CPU; cần `RERANK_TOKEN`, `RERANK_TIMEOUT_S` (30) (D39) |
+| `RERANK_REQUIRE_REMOTE` | `0` | `1` = rerank GPU lỗi thì báo lỗi, không quay về CPU (dùng khi đo chỉ-GPU) |
 | `PRELOAD_MODELS` | `0` | `1` = nạp model khi khởi động backend thay vì ở câu đầu |
 
 Giá trị đang đặt trên máy dev: xem `STATE.md`. Mỗi công tắc tắt phải cho hành vi giống tag trước pha đó (có test).

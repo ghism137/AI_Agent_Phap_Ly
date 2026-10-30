@@ -95,6 +95,14 @@ class RemoteRerankTests(unittest.TestCase):
                 for secret in (TOKEN, QUERY, *DOCS):
                     self.assertNotIn(secret, text)
 
+    def test_require_remote_raises_instead_of_cpu(self):
+        self.env["RERANK_REQUIRE_REMOTE"] = "1"
+        with patch.dict(os.environ, self.env), patch("httpx.post", side_effect=httpx.ConnectError("c")):
+            with self.assertRaises(RuntimeError) as ctx:
+                self.reranker.score(QUERY, DOCS)
+        self.model.compute_score.assert_not_called()
+        self.assertNotIn(TOKEN, str(ctx.exception))
+
     def test_empty_contents_calls_nothing(self):
         with patch.dict(os.environ, self.env), patch("httpx.post") as post:
             self.assertEqual(self.reranker.score(QUERY, []), [])

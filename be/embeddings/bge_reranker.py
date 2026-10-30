@@ -46,6 +46,8 @@ class CrossEncoderReranker:
                 self.last_source = "remote"
                 return scores
             except Exception as exc:  # any remote problem: same model on CPU; never log the token or the texts
+                if os.getenv("RERANK_REQUIRE_REMOTE", "0") == "1":  # GPU-only measurements: fail, never mix in CPU scores
+                    raise RuntimeError(f"Remote rerank failed ({type(exc).__name__}) and RERANK_REQUIRE_REMOTE=1.") from None
                 logger.warning("Remote rerank failed (%s); using local CPU.", type(exc).__name__)
                 self.last_source = "cpu_fallback"
         else:

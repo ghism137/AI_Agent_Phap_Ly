@@ -24,6 +24,7 @@ trả lời; **agent LangGraph** tách câu nhiều ý, hỏi lại khi thiếu 
 | 7 | Kiểm tra trước khi trả lời | Mọi con số, tên văn bản, số Điều/Khoản phải có trong đoạn được trích; sai thì thay bằng "chưa đủ căn cứ"; hỏi Điều không tồn tại thì báo ngay | "Điều 500 Bộ luật Lao động quy định gì?" |
 | 8 | Biểu mẫu (tắt mặc định) | Tìm mẫu theo tên/nhu cầu, xem toàn văn, sao chép, tải DOCX gốc; liệt kê ô cần điền và hướng dẫn trích nguyên văn; **không điền hộ** | "Cho tôi xem hợp đồng lao động giúp việc gia đình" |
 | 9 | Giao diện web | Hiện tiến trình từng bước (SSE), nguồn trích dẫn, thẻ kết quả rule, ô điền dữ kiện thiếu, lịch sử hội thoại trên trình duyệt, chọn model chính/dự phòng | — |
+| 10 | Hiểu câu hỏi (bật mặc định từ 30/10; tắt bằng `QU_ENABLED=0`, riêng Q5 bằng `QU_MULTIQUERY=0`) | Q1 nêu "Điều X văn bản Y" → lấy thẳng Điều đó, bỏ rerank; Q2 nối thuật ngữ luật vào từ đời thường; Q3 nhận "hỏi mẫu" kể cả sai chính tả (từ khóa → embedding → LLM vùng xám); Q4 chủ đề đã biết là thiếu dữ liệu → báo ngay; Q5 multi-query + RRF. Chi tiết: [docs/bao_cao_query_understanding.md](docs/bao_cao_query_understanding.md) | "Nghỉ phép năm được mấy ngày?" → tìm kèm "nghỉ hằng năm" |
 
 ### Các phép tính (`be/rules/`)
 | Phép tính | Căn cứ | Tính được | Từ chối ("chưa hỗ trợ") |
@@ -200,6 +201,7 @@ be/                 backend Python
   embeddings/       BGE-M3, reranker bge-reranker-v2-m3
   ingestion/        đọc DATA/, tách Điều/Khoản, index
   router/           phân loại câu hỏi, bộ chọn tool
+  query/            hiểu câu hỏi (Pha QU): tra thẳng Điều, thuật ngữ, ý định biểu mẫu, ngoài dữ liệu, multi-query
   legal_tools/      đặc tả tool, trích dữ kiện, hiển thị kết quả
   rules/            rule pháp lý bằng code (lao động, dân sự)
   forms/            biểu mẫu: tách mẫu, nhận diện câu hỏi, tìm, dựng câu trả lời, index
@@ -214,6 +216,8 @@ docs/               kế hoạch, quyết định, tiến độ, kịch bản de
 
 ## Tài liệu khác
 - **Khả năng và hạn chế còn tồn đọng: [docs/han_che.md](docs/han_che.md).** Câu hỏi test: [docs/test_questions.md](docs/test_questions.md).
+- Báo cáo đồ án: [docs/cau_truc_du_an.md](docs/cau_truc_du_an.md), chương dữ liệu và chunking
+  [docs/bao_cao_du_lieu.md](docs/bao_cao_du_lieu.md), chương hiểu câu hỏi [docs/bao_cao_query_understanding.md](docs/bao_cao_query_understanding.md).
 - Tiến độ từng pha: [docs/progress.md](docs/progress.md); việc chưa làm: [docs/future_work.md](docs/future_work.md).
 - Vận hành chi tiết: [docs/run.md](docs/run.md).
 - Hướng dẫn cũ thời Pha 0 (Groq là model chính, chạy chatbot dòng lệnh, lỗi thường gặp):

@@ -1,8 +1,12 @@
 # Cấu trúc dự án — Trợ lý tra cứu pháp luật Việt Nam (RAG + Rule Engine + Agent LangGraph)
 
+> **Bản tổng hợp mới nhất:** `docs/bao_cao_tong_hop.md` (24/10/2026) gộp file này cùng các báo cáo khác; khi số liệu khác nhau, theo bản tổng hợp.
+
 Tài liệu tổng hợp phục vụ viết báo cáo đồ án cuối kỳ. Mỗi mục ghi rõ nguồn trong repo để đối chiếu.
 Số liệu lấy từ `docs/final_report_notes.md` (bản `final`, 2026-10-20) và phụ lục Phần I; không chạy lại eval.
 Sơ đồ viết bằng Mermaid (xem trong VS Code/GitHub; khi đưa vào Word cần xuất ảnh, ví dụ qua mermaid.live).
+Chương bổ sung chi tiết: **A** — dữ liệu, parser, chunking, metadata (`docs/bao_cao_du_lieu.md`); **B** — hiểu câu hỏi
+và query translation (`docs/bao_cao_query_understanding.md`).
 
 ## Chương 1. Tổng quan đề tài
 
@@ -26,6 +30,7 @@ Người dân khó tra cứu văn bản pháp luật: văn bản dài, nhiều c
 | F7. Kiểm tra căn cứ | Câu trả lời nháp | Đối chiếu số, tên văn bản, Điều/Khoản, ký tự lạ với đoạn được trích; Điều không tồn tại → báo ngay | Giữ câu trả lời, hoặc thay bằng "chưa đủ căn cứ" + trích dẫn hợp lệ |
 | F8. Biểu mẫu (tắt mặc định) | "Cho tôi xem mẫu…", số mẫu, tên giấy tờ | Từ khóa nhận diện → catalog/Qdrant `legal_forms` → dựng trả lời bằng code, không gọi LLM | Toàn văn mẫu, ô cần điền, hướng dẫn nguyên văn, tải DOCX gốc; "điền giúp" bị từ chối |
 | F9. Giao diện web | Thao tác người dùng | React + SSE | Tiến trình từng bước, nguồn, thẻ kết quả rule, lịch sử (lưu ở trình duyệt), chọn model |
+| F10. Hiểu câu hỏi (tắt mặc định, `QU_ENABLED`) | Câu hỏi sau khi viết lại | Q1 tra thẳng Điều được nêu; Q2 nối thuật ngữ pháp lý; Q3 nhận "hỏi mẫu" + sửa chính tả; Q4 chủ đề ngoài dữ liệu; Q5 multi-query + RRF | Truy vấn tốt hơn cho F1/F8, hoặc trả lời ngay "dữ liệu chưa có" (chương B) |
 
 **Các phép tính (F2/F4)**
 | Phép tính | Căn cứ | Tính được | Từ chối |
@@ -80,6 +85,7 @@ Giới hạn chung:
 - **Dense retrieval & embedding:** BGE-M3, độ tương đồng cosine; **cross-encoder reranking**: chấm cặp (câu hỏi, đoạn).
 - **Vector database:** Qdrant, lọc theo payload (lĩnh vực, loại văn bản, năm, trạng thái).
 - **Tool calling / Rule Engine:** LLM chỉ chọn công cụ và trích dữ kiện nguyên văn; code tính bằng `Decimal`.
+- **Query translation:** rewriting, decomposition, routing, query structuring, expansion, multi-query + RRF (chương B).
 - **Agent dạng đồ thị trạng thái (LangGraph):** node, cạnh có điều kiện, checkpoint, `interrupt`/resume.
 - **Kiểm chứng đầu ra (grounding/validation):** đối chiếu số, tên văn bản, Điều/Khoản với ngữ cảnh truy xuất.
 - **Đánh giá:** bộ câu vàng (golden set), tách in-sample / held-out, dấu vân tay model.
@@ -116,9 +122,11 @@ Sinh từ mã bằng `build_graph(...).get_graph().draw_mermaid()` (`docs/graph.
 graph TD;
   start([start]) --> rewrite --> route;
   route -.-> chitchat --> e([end]);
-  route -.-> form_lookup;
-  route -.-> split;
+  route -.-> understand;
   route -.-> e;
+  understand -.-> form_lookup;
+  understand -.-> split;
+  understand -.-> e;
   form_lookup -.-> split;
   form_lookup -.-> e;
   split --> tool;
@@ -136,6 +144,7 @@ graph TD;
 |---|---|
 | `rewrite` | Viết lại câu nối tiếp ("còn … thì sao?") thành câu độc lập; ngưỡng phủ từ 0,75 |
 | `route` | Phân loại intent (`legal_question`, `legal_tool`, `chitchat`) và lĩnh vực bằng câu ví dụ + BGE-M3; Điều không tồn tại → trả lời ngay |
+| `understand` | (khi `QU_ENABLED=1`) Q3 hỏi mẫu hay hỏi luật, Q4 chủ đề ngoài dữ liệu → kết thúc ngay; tắt thì không làm gì |
 | `split` | Câu nhiều ý → LLM tách tối đa 3 ý con; câu một ý không gọi LLM |
 | `tool` | Bộ chọn tool cho từng ý; chạy rule; thiếu dữ kiện → `need_more_info` |
 | `ask_user` | `interrupt`, chờ người dùng trả lời cùng `thread_id`, rồi quay lại `tool` |
@@ -147,16 +156,11 @@ graph TD;
 Giới hạn: tối đa 4 bước làm việc, `recursion_limit = 30`, hạn giờ `AGENT_TIMEOUT_S` = 900 giây.
 
 ### 3.3 Thiết kế dữ liệu
-**Chunk luật** (`be/ingestion/legal_parser.py`, 13.196 bản ghi, lưu cả ở `be/ingestion_output.json`):
-
-| Trường | Ý nghĩa |
-|---|---|
-| `chunk_id` | `lĩnh_vực:loại:tên:năm:id_văn_bản:số_thứ_tự` — ổn định, dùng sinh ID điểm Qdrant (index lại không nhân đôi) |
-| `domain`, `doc_type`, `doc_name`, `year` | Định danh văn bản, dùng để lọc |
-| `chapter`, `article`, `clause`, `point` | Locator Chương/Điều/Khoản/Điểm cho citation |
-| `content` | Nguyên văn đoạn luật |
-| `effective_date`, `status`, `document_role`, `related_documents` | Hiệu lực và quan hệ sửa đổi/thay thế |
-| `source_file`, `source_path`, `start_offset`, `end_offset` | Truy vết về file gốc |
+Chi tiết đầy đủ ở **chương A** (`docs/bao_cao_du_lieu.md`). Tóm tắt: DOCX đọc theo thứ tự đoạn/bảng → làm sạch thận
+trọng (NFC, xuống dòng) → parser regex nhận Chương/Điều/Khoản/Điểm → **1 chunk = 1 Điều** (≤ 2.000 ký tự), Điều dài tách
+theo Khoản → 13.196 chunk (`be/ingestion_output.json`), 18 trường metadata: định danh (`chunk_id` ổn định), văn bản
+(`domain`, `doc_type`, `doc_name`, `year`), locator (`chapter`, `article`, `clause`, `point`), `content` nguyên văn, hiệu
+lực, quan hệ, truy vết (`source_path`, offset). Qdrant lưu 12 trường payload, ID điểm `uuid5(chunk_id)`.
 
 **Collection Qdrant:** `legal_chunks` (13.196 điểm, vector BGE-M3, cosine); `legal_forms` (198 điểm, 156 khóa mẫu).
 Checksum collection (`be/retrieval/checksum.py`) dùng để chứng minh index không bị thay đổi giữa các bước.
@@ -189,6 +193,7 @@ Chatbot/
 │   ├── embeddings/      bge_m3.py, bge_reranker.py
 │   ├── retrieval/       qdrant_store.py, retriever.py (Top 20 → rerank Top 5), checksum.py
 │   ├── router/          semantic_router.py (intent/lĩnh vực), tool_router.py (chọn tool + trích dữ kiện)
+│   ├── query/           hiểu câu hỏi: refs (Q1), terms (Q2), intent (Q3), scope (Q4), retriever (Q5), understand
 │   ├── rag/             pipeline.py, prompt.py, system_instruction.py, reflection.py, doc_names.py
 │   ├── rules/           lao_dong/ (5 rule), dan_su/ (2 rule) — phép tính pháp lý thuần code
 │   ├── legal_tools/     specs.py (đặc tả tham số), runner.py (kiểm dữ kiện, gọi rule), render.py
@@ -212,6 +217,7 @@ Quy mô: khoảng 11.500 dòng mã Python/JSX; mỗi file dưới 300 dòng (quy
 | Ingestion | `ingestion/legal_parser.py`, `loader.py` | Tách cấu trúc Chương/Điều/Khoản/Điểm bằng mẫu văn bản; suy metadata từ đường dẫn; lỗi từng file được báo, không bỏ qua âm thầm |
 | Retrieval | `retrieval/retriever.py` | Embed câu hỏi → Qdrant Top 20 (có bộ lọc) → cross-encoder → Top 5 |
 | Router | `router/semantic_router.py` | So câu hỏi với câu ví dụ mỗi lĩnh vực/intent; ngưỡng tin cậy 0,75, biên 0,10 |
+| Hiểu câu hỏi | `query/*.py` | Bọc retriever cùng giao diện `search()`; LLM chỉ ở vùng xám Q3 và Q5, mọi đầu ra LLM qua bộ kiểm bằng code |
 | Tool router | `router/tool_router.py` | LLM trả JSON theo schema: tên tool + cụm từ **nguyên văn** của người dùng cho mỗi dữ kiện; code kiểm tra, sai thì thử lại |
 | Rule Engine | `rules/lao_dong/*.py`, `rules/dan_su/*.py` | Ví dụ làm thêm giờ (BLLĐ Điều 98): lương giờ × số giờ × hệ số 150%/200%/300% (+ ban đêm); dùng `Decimal` |
 | RAG | `rag/pipeline.py`, `rag/prompt.py` | Prompt chỉ chứa chunk có đủ locator; LLM trả JSON có câu trích; code dựng câu trả lời và citation |
@@ -252,8 +258,9 @@ Bảng tiến hóa Pha 0 → bản cuối: `docs/final_report_notes.md` §4. Pha
 nên không so trực tiếp. Bộ nhỏ (10–16 câu): chênh 1–2 câu giữa hai lượt chưa đủ kết luận.
 
 ### 5.4 Kiểm thử phần mềm
-`cd be; ..\venv\Scripts\python.exe -m unittest discover -s tests` — khoảng 143 hàm test offline (gồm 13 test Pha 8
-chưa commit), bao phủ ingestion, router, rule, validator, agent, API, biểu mẫu.
+`cd be; ..\venv\Scripts\python.exe -m unittest discover -s tests` — 156 test offline (theo commit `912466d`), bao phủ
+ingestion, router, rule, validator, agent, API, biểu mẫu, hiểu câu hỏi. Đánh giá riêng Pha QU (Q3 39/40 trên bộ dev,
+không bắt nhầm 139/139 câu luật; độ phủ Điều đang đo): chương B mục B.7.
 
 ## Chương 6. Quá trình phát triển (các pha)
 | Pha | Nội dung | Tag Git |
@@ -267,7 +274,8 @@ chưa commit), bao phủ ingestion, router, rule, validator, agent, API, biểu 
 | 7 (Phần E) | Frontend cho agent: SSE, `thread_id`, thẻ rule/hỏi lại | `phase7-ok` |
 | H | Eval cuối 8 bộ, báo cáo, README | `final` |
 | I | Biểu mẫu trống, collection `legal_forms` | `phase8-ok` |
-| 8 | Tìm mẫu theo nhu cầu, xem toàn văn, tải DOCX gốc (`docs/phase8_results.md`) | đang làm trên nhánh `post-final`, chưa commit |
+| 8 | Tìm mẫu theo nhu cầu, xem toàn văn, tải DOCX gốc (`docs/phase8_results.md`) | commit `65e869d` |
+| QU | Hiểu câu hỏi, query translation Q1–Q5 (chương B) | nhánh `query-understanding`, từ tag `before-qu` |
 | Bỏ | MongoDB (D), sửa rule (F), mở rộng lĩnh vực (G) — D31 | — |
 
 Khác biệt so với `kientruc.md`: chưa có MongoDB/`database/`; chỉ có rule cho Lao động và Dân sự; LLM là endpoint
@@ -289,4 +297,4 @@ sửa đổi/thay thế, biểu mẫu ngoài lĩnh vực lao động.
 ## Phụ lục — Tài liệu trong `docs/` nên đọc khi viết báo cáo
 `final_report_notes.md` (số liệu, hạn chế — nguồn chính); `graph.md` (sơ đồ agent); `decisions.md`, `decisions_2.md`
 (lý do thiết kế D1–D32); `progress.md` (dòng thời gian); `demo_script.md` (kịch bản demo); `test_questions.md` (159 câu
-đánh giá); `form_map.md`, `phase8_plan.md`, `phase8_results.md` (biểu mẫu); `performance_20261021.md` (hiệu năng).
+đánh giá); `form_map.md`, `phase8_plan.md`, `phase8_results.md` (biểu mẫu); `performance_20261021.md` (hiệu năng); `query_understanding_plan.md` (kế hoạch Pha QU); `han_che.md` (giới hạn).
