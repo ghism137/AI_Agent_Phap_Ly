@@ -72,6 +72,8 @@ Mọi rẽ nhánh do code quyết định. Sơ đồ sinh từ mã: `docs/graph.
 | `QU_ENABLED` | `0` | Node `understand` + lớp bọc retriever (Q1–Q4) |
 | `QU_MULTIQUERY` | `0` | Q5 multi-query + RRF (cần `QU_ENABLED=1`) |
 | `AGENT_TIMEOUT_S` | `900` | Trần thời gian mỗi câu |
+| `RERANK_URL` | rỗng | Rerank trên GPU từ xa (Kaggle, `docs/run.md` §5), lỗi → CPU; cần `RERANK_TOKEN`, `RERANK_TIMEOUT_S` (30) (D39) |
+| `PRELOAD_MODELS` | `0` | `1` = nạp model khi khởi động backend thay vì ở câu đầu |
 
 Giá trị đang đặt trên máy dev: xem `STATE.md`. Mỗi công tắc tắt phải cho hành vi giống tag trước pha đó (có test).
 

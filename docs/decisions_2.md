@@ -252,3 +252,16 @@ Dừng giữa chừng vì hết token của endpoint: xong multistep, tools, fol
 - Chủ dự án quyết định thêm hybrid search (24/10): dense + sparse BGE-M3 gộp RRF trong Qdrant, collection riêng
   `legal_chunks_hybrid` (không ghi `legal_chunks`), công tắc `HYBRID_ENABLED` (mặc định 0). ColBERT/multi-vector: đánh giá
   là tầng chấm lại (không thay dense); chọn **phương án B** — đo hybrid trước, làm ColBERT sau, chưa thực thi.
+
+### D39. Rerank GPU từ xa (Kaggle) sau `RERANK_URL`, nạp sẵn model sau `PRELOAD_MODELS` (26–30/10)
+- Chủ dự án đồng ý thử rerank trên GPU Kaggle (26/10). `RERANK_URL` (mặc định rỗng = tắt): `CrossEncoderReranker.score`
+  gửi câu hỏi (dạng reranker nhận: đã viết lại / mở rộng thuật ngữ / từng ý) + nội dung ứng viên (≤20 đoạn luật, hoặc mô
+  tả mẫu ≤800 ký tự) qua Cloudflare tunnel tới notebook `be/remote_rerank/` — **cùng model `bge-reranker-v2-m3`, FP16**.
+  Bảo vệ bằng `RERANK_TOKEN` (Kaggle Secrets). Mọi lỗi (quá `RERANK_TIMEOUT_S`, mặc định 30 giây; HTTP ≠ 200; JSON/số
+  lượng/điểm không hợp lệ) → chấm lại bằng CPU như cũ; log chỉ ghi loại lỗi. Model CPU luôn được nạp.
+- Lần gọi GPU đầu từng quá 10 giây (khởi động GPU) → notebook chấm thử một cặp ngay sau khi nạp model; thời gian chờ mặc
+  định nâng 10 → 30 giây (Kaggle tắt hẳn vẫn chuyển CPU sau ~1 giây vì tunnel trả lỗi ngay).
+- Kiểm nhanh 3 câu golden (chưa đủ bằng chứng): 2 câu Top 5 trùng tập và thứ tự, lệch điểm tối đa 4,9e-4 và 1,29e-3;
+  rerank 90–127 s → ~1,4 s. Còn phải so đủ 47 câu + ngưỡng biểu mẫu 0,3 trước khi đưa số vào báo cáo.
+- `PRELOAD_MODELS=1` (mặc định 0): nạp model/pipeline khi khởi động backend (luồng nền), câu đầu không chờ ~70 giây.
+- Kaggle chỉ cho demo/thử nghiệm (phiên giới hạn, URL đổi mỗi lần, cần mạng); bản nộp và số đo cũ vẫn là CPU.

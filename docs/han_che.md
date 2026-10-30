@@ -191,6 +191,9 @@ Chi tiết và ca trượt: [final_report_notes.md](final_report_notes.md). Danh
 - **Chỉ một người dùng thử nghiệm**; chưa đo tải đồng thời. Cần ~8 GB RAM, chạy CPU.
 - **Không lưu trữ phía server**: lịch sử chỉ ở trình duyệt (`localStorage`).
 - **Quyền riêng tư**: câu hỏi được gửi tới endpoint LLM bên ngoài; không nhập thông tin cá nhân.
+- **Rerank GPU qua Kaggle** (tùy chọn, `RERANK_URL`, D39): câu hỏi và đoạn luật đi qua Cloudflare tới Kaggle; URL đổi
+  mỗi lần chạy notebook, phiên Kaggle có giới hạn → chỉ hợp demo; Kaggle lỗi thì chấm lại bằng CPU (chậm như cũ). Mới
+  so CPU/GPU trên 2 câu.
 - **Model sau endpoint trung gian có thể đổi**; mỗi lượt đo ghi `served_models` nhưng không chứng minh được model thật.
 - **Token trả trước có thể hết**; Groq `gpt-oss-20b` chỉ là dự phòng và **chưa được đo** trên bộ đánh giá.
 - `DATA/word/` và catalog Pha 8 chưa được Git theo dõi: cần đóng gói kèm khi chuyển máy.

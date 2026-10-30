@@ -8,7 +8,8 @@ import logging
 import os
 import queue
 import threading
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
@@ -25,7 +26,15 @@ COLLECTION = os.getenv("QDRANT_COLLECTION", "legal_chunks")
 EMBEDDING_MODEL = "BAAI/bge-m3"
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
 
-app = FastAPI(title="Legal AI API")
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    if os.getenv("PRELOAD_MODELS", "0") == "1":  # load models at startup (background), not on the first question
+        threading.Thread(target=_preload, name="preload", daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Legal AI API", lifespan=_lifespan)
 app.include_router(forms_router)
 app.add_middleware(
     CORSMiddleware,
@@ -94,6 +103,14 @@ def get_pipeline() -> Any:
                 pipeline = AgentRunner(pipeline)
             _state["pipeline"] = pipeline
         return _state["pipeline"]
+
+
+def _preload() -> None:
+    try:
+        get_pipeline()
+        logger.info("models preloaded")
+    except Exception as exc:  # the first question loads them again and reports the error
+        logger.warning("preload failed: %s", type(exc).__name__)
 
 
 def to_sources(citations: list[dict[str, Any]]) -> list[dict[str, str]]:

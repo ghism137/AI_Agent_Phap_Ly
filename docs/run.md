@@ -54,3 +54,41 @@ Mở http://localhost:5173. `fe/.env`: `VITE_USE_MOCK=false`, `VITE_API_URL=http
 Lưu ý: `--rescore` ghi đè file kết quả đã chọn; đừng chạy trên `baseline.json` (file đã commit) trừ khi muốn cập nhật nó.
 
 Đánh giá đầy đủ (30 câu) cần khoảng 26–31 lần gọi LLM; với Groq mất khoảng 45 phút, với `gpt-5.6-sol` dự kiến lâu hơn (khoảng 90–100 giây mỗi câu).
+
+## 5. Rerank GPU qua Kaggle (tùy chọn, mặc định tắt)
+
+Khi đặt `RERANK_URL` trong `be/.env`, backend gửi **câu hỏi (đã viết lại/mở rộng) và nội dung các đoạn luật ứng viên
+(tối đa 20 đoạn mỗi lượt, cả đoạn biểu mẫu khi tìm mẫu)** qua Cloudflare tunnel tới notebook Kaggle để chấm điểm bằng
+cùng mô hình `BAAI/bge-reranker-v2-m3` trên GPU (FP16). Lỗi, quá thời gian hoặc kết quả sai → backend tự chấm lại bằng
+CPU như cũ. Không đặt `RERANK_URL` = hành vi cũ. Chỉ bật khi chủ dự án đã đồng ý gửi dữ liệu này ra ngoài.
+
+1. **Tạo token** (trên máy, một lần):
+   `..\venv\Scripts\python.exe -c "import secrets;print(secrets.token_urlsafe(32))"` — giữ chuỗi này, không commit.
+2. **Tạo notebook Kaggle**: kaggle.com → Create → New Notebook → File → Import Notebook → chọn
+   `be/remote_rerank/kaggle_server.ipynb` (hoặc dán 3 cell từ `kaggle_server.py`).
+3. **Settings** (cột phải): Accelerator = **GPU T4 x2** (hoặc P100); **Internet = On**. Tài khoản phải **xác minh số điện
+   thoại** thì mới bật được GPU và Internet.
+4. **Add-ons → Secrets → Add**: Label `RERANK_TOKEN`, Value = chuỗi ở bước 1; tích chọn để notebook dùng secret này.
+5. **Chạy lần lượt Cell 1, 2, 3.** Cell 2 tải mô hình (~2,2 GB, 1–2 phút). Cell 3 in `RERANK_URL = https://….trycloudflare.com`
+   và **phải tiếp tục chạy** (đừng dừng cell, đừng đóng tab quá lâu).
+6. **Trong `be/.env`** thêm (không commit, không in ra):
+   ```
+   RERANK_URL=https://….trycloudflare.com
+   RERANK_TOKEN=<chuỗi ở bước 1>
+   RERANK_TIMEOUT_S=30
+   ```
+   Khởi động lại backend (không dùng `--reload`).
+7. **Kiểm tra** (PowerShell):
+   ```powershell
+   curl.exe <RERANK_URL>/health                                   # {"ok":true,"model":"BAAI/bge-reranker-v2-m3","fp16":true}
+   curl.exe -s -o NUL -w "%{http_code}" -X POST <RERANK_URL>/score -H "Content-Type: application/json" -d "{\"query\":\"a\",\"contents\":[\"b\"]}"   # 401 (không token)
+   ```
+
+Lưu ý:
+- **URL đổi mỗi lần chạy lại Cell 3** → sửa `RERANK_URL` và khởi động lại backend.
+- Phiên Kaggle có giới hạn (khoảng 12 giờ mỗi phiên, quota GPU hằng tuần), để không lâu sẽ bị ngắt → backend tự quay về CPU
+  (chậm như cũ, không lỗi). Kaggle **không phù hợp chạy 24/7**; chỉ dùng cho demo/thử nghiệm.
+- Cell 2 tự chấm thử một cặp sau khi nạp model (khởi động GPU), để câu hỏi đầu không bị quá thời gian chờ.
+- Thêm `PRELOAD_MODELS=1` vào `be/.env` để backend nạp model ngay khi khởi động (câu đầu không chờ ~70 giây).
+- Dùng xong: **Stop session** trên Kaggle và xóa/để trống `RERANK_URL` trong `be/.env`.
+- Ai có URL và token đều gọi được server: không chia sẻ token; đặt notebook ở chế độ Private.
