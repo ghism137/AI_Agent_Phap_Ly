@@ -123,6 +123,8 @@ tổng hợp báo cáo).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên; cũ hơn: `docs/progress.md`)
 
+- 2026-10-30 — **Đóng Pha QU và hybrid**: `QU_ENABLED`, `QU_MULTIQUERY` mặc định 1; `HYBRID_ENABLED` giữ 0 (chủ dự án quyết). Commit `546940f`, tag `qu-ok`, `hybrid-done`, bundle `../backup-qu-hybrid.bundle` (nhắc chép ra ổ khác). Thay đổi `be/legal_tools/` đang dở trong thư mục làm việc **không** thuộc commit này.
+
 - 2026-10-30 — **Đo xong (chỉ GPU Kaggle, 0 lần rơi về CPU):** hybrid 42/45 (dense 43/45; mất H02), bẫy số giống dense
   → **khuyến nghị giữ `HYBRID_ENABLED=0`**. Q5 44/45 (+H17, ~225 token/câu). Hồi quy QU: citation golden 14→16/16, held-out
   v2 8→10/10, tools 100%, chặn nhầm 0. Kết quả: `bao_cao_tong_hop.md` §4.3, §5.3. Thêm công tắc `RERANK_REQUIRE_REMOTE`
