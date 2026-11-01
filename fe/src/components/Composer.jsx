@@ -24,7 +24,7 @@ export function Composer({ onSend, isLoading, model = 'sol', onModelChange }) {
     const el = textareaRef.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = Math.max(Math.min(el.scrollHeight, 216), 24) + 'px'
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px'
   }, [input])
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function Composer({ onSend, isLoading, model = 'sol', onModelChange }) {
     setMenuOpen(false)
     onSend(trimmed)
     setInput('')
-    if (textareaRef.current) textareaRef.current.style.height = '24px'
+    if (textareaRef.current) textareaRef.current.style.height = 'auto'
   }
 
   const handleKeyDown = (event) => {

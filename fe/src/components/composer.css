@@ -2,10 +2,10 @@
 .composer-refined { gap: 10px; min-width: 0; }
 
 .composer-refined .composer-box {
-  flex-direction: column;
-  align-items: stretch;
+  flex-direction: row;
+  align-items: flex-end;
   gap: 10px;
-  padding: 16px 14px 12px 18px;
+  padding: 8px 10px 8px 16px;
   border-radius: 20px;
   background: var(--bg-surface);
   box-shadow: 0 2px 8px rgb(24 24 27 / 4%);
@@ -16,11 +16,12 @@
 }
 .composer-refined .composer-textarea {
   display: block;
-  flex: none;
-  width: 100%;
-  min-height: 24px;
-  max-height: 216px;
-  padding: 0;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  min-height: 0;
+  max-height: 200px;
+  padding: 4px 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -32,7 +33,7 @@
   scrollbar-color: var(--border-color) transparent;
 }
 .composer-refined .composer-textarea:disabled { opacity: 0.6; }
-.composer-refined .composer-actions { justify-content: flex-end; padding: 0; }
+.composer-refined .composer-actions { flex-shrink: 0; justify-content: flex-end; padding: 0; }
 .composer-refined .composer-send-btn {
   width: 32px;
   height: 32px;
@@ -140,7 +141,7 @@
   outline-offset: 3px;
 }
 @media (max-width: 480px) {
-  .composer-refined .composer-box { padding: 14px 12px 10px 14px; border-radius: 18px; }
+  .composer-refined .composer-box { padding: 8px 10px 8px 14px; border-radius: 18px; }
   .composer-refined .composer-footer { gap: 8px; padding: 0 1px; }
   .composer-refined .composer-disclaimer { font-size: 10px; }
   .composer-footer-controls { gap: 5px; }
