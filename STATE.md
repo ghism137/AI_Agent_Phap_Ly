@@ -5,7 +5,7 @@
 > theo thời gian: `docs/progress.md`. Quyết định: `docs/decisions.md`, `docs/decisions_2.md` (D1–D38). Hạn chế:
 > `docs/han_che.md`.
 
-**Cập nhật lần cuối:** 2026-10-30.
+**Cập nhật lần cuối:** 2026-11-01.
 
 ## 1. Vị trí hiện tại
 
@@ -71,6 +71,10 @@ Sao lưu index luật: `../backup-index-20261021/`. Dữ liệu biểu mẫu b�
 - Chỉ làm tài liệu/QA trình chiếu; không đổi công tắc, dữ liệu hoặc tiến trình hybrid. Kết quả QA: mục 5.
 - Sửa phím S: presenter từng lỗi khi có bố cục lưu; thêm bản vá khởi tạo cục bộ, đóng gói ZIP và kiểm HTTP/file với cache cũ.
 
+### 4.4 Chat input — hoàn thành 01/11
+- Khung nhập bo 20px, textarea tự giãn tối đa 9 dòng, menu model tùy chỉnh dưới khung; giữ cảnh báo quyền riêng tư.
+- Không đổi API/agent; backend chưa hủy request nên nút gửi chỉ bị khóa khi chờ. Kiểm tra: mục 5.
+
 ## 5. Số đo gần nhất
 
 | Đo | Kết quả | File |
@@ -89,7 +93,11 @@ Sao lưu index luật: `../backup-index-20261021/`. Dữ liệu biểu mẫu b�
 | Q3 nhận "hỏi mẫu" | dev 39/40 (in-sample); golden_forms 12/12; held-out 8/8; bắt nhầm 0/139 | `qu_intent.json` |
 | Bản `final` (20/10) | citation golden 15/16, follow-up 8/14, held-out v2 8/10; tool 100%; chặn nhầm 0 | `final_report_notes.md` |
 
+Kiểm tra chat input (01/11): build đạt; lint không có cảnh báo mới; 212/212 test offline đạt. Chrome với API giả lập: Enter/Shift+Enter, chọn model, menu bàn phím, loading và giới hạn 9 dòng đạt; bố cục 320/390/1365px ở cả light/dark không chồng lấn.
+
 ## 6. Chờ chủ dự án quyết định
+
+Chat input (01/11): không phát sinh quyết định chờ duyệt.
 
 Bộ slide v2 không phát sinh quyết định kỹ thuật mới; các mục chờ dưới đây giữ nguyên.
 
@@ -122,6 +130,8 @@ dẫn tới báo cáo tổng hợp ở đầu `cau_truc_du_an.md`, `bao_cao_du_l
 tổng hợp báo cáo).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên; cũ hơn: `docs/progress.md`)
+
+- 2026-11-01 — Thiết kế lại Composer theo bố cục Claude: placeholder trống, menu model ở footer, giữ icon quyền riêng tư; có light/dark và mobile. Build/lint + Chrome UI đạt, 212/212 test offline; commit local riêng frontend và ghi chú này, không push. Thay đổi backend có sẵn không thuộc commit.
 
 - 2026-10-30 — **Đóng Pha QU và hybrid**: `QU_ENABLED`, `QU_MULTIQUERY` mặc định 1; `HYBRID_ENABLED` giữ 0 (chủ dự án quyết). Commit `546940f`, tag `qu-ok`, `hybrid-done`, bundle `../backup-qu-hybrid.bundle` (nhắc chép ra ổ khác). Thay đổi `be/legal_tools/` đang dở trong thư mục làm việc **không** thuộc commit này.
 
