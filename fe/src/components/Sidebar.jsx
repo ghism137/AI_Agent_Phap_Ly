@@ -16,7 +16,8 @@ export function Sidebar({
   onOpenIndexInfo,
   isOpen,
   onToggleSidebar,
-  isMobile
+  isMobile,
+  pendingIds
 }) {
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -106,6 +107,7 @@ export function Sidebar({
           <ConversationList
             conversations={conversations}
             activeId={activeId}
+            pendingIds={pendingIds}
             onSelect={onSelectConversation}
             onRename={onRenameConversation}
             onDelete={onDeleteConversation}

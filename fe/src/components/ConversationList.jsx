@@ -1,13 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import {
-  MessageSquare,
-  MoreHorizontal,
-  Edit2,
-  Trash2,
-  Search,
-  X,
-  Check
-} from 'lucide-react'
+import { MessageSquare, MoreHorizontal, Edit2, Trash2, Search, X, Check, Loader2 } from 'lucide-react'
 
 function getGroupKey(dateStr) {
   if (!dateStr) return 'Cũ hơn'
@@ -38,6 +30,7 @@ function getGroupKey(dateStr) {
 export function ConversationList({
   conversations = [],
   activeId,
+  pendingIds, // đoạn chat đang chờ câu trả lời: hiện vòng xoay nhỏ
   onSelect,
   onRename,
   onDelete,
@@ -247,6 +240,9 @@ export function ConversationList({
                     <span className="conversation-title truncate flex-1">
                       {conv.title || 'Cuộc trò chuyện'}
                     </span>
+                    {pendingIds?.has(conv.id) && (
+                      <Loader2 size={13} className="conversation-pending flex-shrink-0" aria-label="Đang xử lý" />
+                    )}
 
                     {/* Nút 3 chấm mở action menu */}
                     <div className="conversation-item-actions">

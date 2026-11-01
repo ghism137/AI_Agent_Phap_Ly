@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useConversations } from './hooks/useConversations'
 import { sendChatMessage } from './api'
 import { Sidebar } from './components/Sidebar'
@@ -25,8 +25,19 @@ export default function App() {
     clearAllConversations
   } = useConversations()
 
-  const [isLoading, setIsLoading] = useState(false)
-  const [progress, setProgress] = useState([]) // các bước agent đang/đã chạy (SSE)
+  // Câu đang xử lý theo từng đoạn chat: pending[convId] = { query, progress } (progress: các bước agent qua SSE).
+  // Một đoạn chat đang chờ không khóa và không hiện "Đang tra cứu" ở đoạn chat khác.
+  const [pending, setPending] = useState({})
+  const pendingRef = useRef({}) // bản đồng bộ để chặn gửi trùng trong cùng một đoạn chat trước khi state kịp cập nhật
+  const updatePending = useCallback((convId, value) => {
+    setPending((prev) => {
+      const next = { ...prev }
+      if (value === null) delete next[convId]
+      else next[convId] = typeof value === 'function' ? value(prev[convId]) : value
+      pendingRef.current = next
+      return next
+    })
+  }, [])
   const [model, setModel] = useState(() => {
     try { return localStorage.getItem('legal-ai-model') === 'groq' ? 'groq' : 'sol' } catch { return 'sol' }
   })
@@ -101,11 +112,13 @@ export default function App() {
   const handleSendMessage = useCallback(
     async (text, existingConvId = null) => {
       const trimmedText = text?.trim()
-      if (!trimmedText || isLoading) return
+      if (!trimmedText) return
 
-      // 1. Xác định convId đồng bộ
+      // 1. Xác định convId đồng bộ; chỉ chặn khi CHÍNH đoạn chat này đang chờ câu trả lời
       const isNew = !existingConvId && activeId === 'draft'
       const convId = existingConvId || (isNew ? generateConversationId() : activeId)
+      if (pendingRef.current[convId]) return
+      pendingRef.current = { ...pendingRef.current, [convId]: { query: trimmedText, progress: [] } }
 
       // 2. Thêm tin nhắn người dùng vào đúng convId
       addUserMessage(convId, trimmedText)
@@ -115,8 +128,7 @@ export default function App() {
         setActiveId(convId)
       }
 
-      setIsLoading(true)
-      setProgress([])
+      updatePending(convId, { query: trimmedText, progress: [] })
 
       try {
         // Lấy lịch sử hội thoại của đúng cuộc trò chuyện convId nếu cần
@@ -126,7 +138,8 @@ export default function App() {
         const res = await sendChatMessage(trimmedText, history, {
           threadId: convId, // trả lời câu hỏi lại → agent chạy tiếp đúng chỗ đã dừng
           model,
-          onStep: (step) => setProgress((prev) => [...prev, step])
+          // các bước agent luôn ghi vào đoạn chat đã gửi (convId), không phải đoạn chat đang mở
+          onStep: (step) => updatePending(convId, (cur) => ({ ...cur, progress: [...(cur?.progress || []), step] }))
         })
 
         // 3. Luôn ghi câu trả lời AI vào đúng convId đã gửi
@@ -143,18 +156,18 @@ export default function App() {
             'Đã xảy ra sự cố khi xử lý câu hỏi pháp lý'
         })
       } finally {
-        setIsLoading(false)
+        updatePending(convId, null)
       }
     },
     [
       model,
       activeId,
       conversations,
-      isLoading,
       generateConversationId,
       addUserMessage,
       addAssistantMessage,
-      setActiveId
+      setActiveId,
+      updatePending
     ]
   )
 
@@ -183,6 +196,9 @@ export default function App() {
     }
   }, [activeId, conversations, handleSendMessage, removeLastMessage])
 
+  const activePending = pending[activeId] // chỉ trạng thái của đoạn chat đang mở được hiển thị
+  const pendingIds = new Set(Object.keys(pending))
+
   return (
     <div className="app-container">
       {/* Thanh bên trái */}
@@ -200,6 +216,7 @@ export default function App() {
         isOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         isMobile={isMobile}
+        pendingIds={pendingIds}
       />
 
       {/* Vùng chat chính bên phải */}
@@ -208,8 +225,8 @@ export default function App() {
         userName={userName}
         onSendMessage={handleSendMessage}
         onRetryLastMessage={handleRetryLastMessage}
-        isLoading={isLoading}
-        progress={progress}
+        isLoading={Boolean(activePending)}
+        progress={activePending?.progress || []}
         model={model}
         onModelChange={changeModel}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}

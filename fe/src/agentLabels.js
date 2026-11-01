@@ -10,6 +10,8 @@ export const NODE_LABELS = {
   execute: 'Tra cứu',
   retrieve: 'Tra cứu',
   retrieve_again: 'Tra cứu lại',
+  retrieve_related: 'Tra cứu câu gần nhất',
+  clarify: 'Gợi ý làm rõ câu hỏi',
   check: 'Kiểm tra kết quả tra cứu',
   synthesize: 'Ghép câu trả lời',
   final_check: 'Kiểm tra căn cứ lần cuối',
