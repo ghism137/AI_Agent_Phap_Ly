@@ -23,8 +23,11 @@ export function Composer({ onSend, isLoading, model = 'sol', onModelChange }) {
   useEffect(() => {
     const el = textareaRef.current
     if (!el) return
+    el.style.overflowY = 'hidden'
     el.style.height = 'auto'
-    el.style.height = Math.min(el.scrollHeight, 200) + 'px'
+    const contentHeight = el.scrollHeight
+    el.style.height = Math.min(contentHeight, 200) + 'px'
+    el.style.overflowY = contentHeight > 200 ? 'auto' : 'hidden'
   }, [input])
 
   useEffect(() => {

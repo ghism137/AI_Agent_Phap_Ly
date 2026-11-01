@@ -3,9 +3,9 @@
 
 .composer-refined .composer-box {
   flex-direction: row;
-  align-items: flex-end;
+  align-items: center;
   gap: 10px;
-  padding: 8px 10px 8px 16px;
+  padding: 8px 10px 8px 0;
   border-radius: 20px;
   background: var(--bg-surface);
   box-shadow: 0 2px 8px rgb(24 24 27 / 4%);
@@ -21,19 +21,21 @@
   width: auto;
   min-height: 0;
   max-height: 200px;
-  padding: 4px 0;
+  padding: 4px 8px 4px 16px;
   border: 0;
   border-radius: 0;
   background: transparent;
   font: inherit;
   font-size: 16px;
   line-height: 24px;
-  overflow-y: auto;
+  overflow-y: hidden;
+  resize: none;
   scrollbar-width: thin;
   scrollbar-color: var(--border-color) transparent;
 }
 .composer-refined .composer-textarea:disabled { opacity: 0.6; }
-.composer-refined .composer-actions { flex-shrink: 0; justify-content: flex-end; padding: 0; }
+.composer-refined .composer-textarea::-webkit-scrollbar-button { display: none; }
+.composer-refined .composer-actions { align-self: flex-end; flex-shrink: 0; justify-content: flex-end; padding: 0; }
 .composer-refined .composer-send-btn {
   width: 32px;
   height: 32px;
@@ -55,7 +57,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 0 4px;
+  padding: 0 11px 0 17px;
   text-align: left;
 }
 .composer-refined .composer-disclaimer {
@@ -141,8 +143,8 @@
   outline-offset: 3px;
 }
 @media (max-width: 480px) {
-  .composer-refined .composer-box { padding: 8px 10px 8px 14px; border-radius: 18px; }
-  .composer-refined .composer-footer { gap: 8px; padding: 0 1px; }
+  .composer-refined .composer-box { padding: 8px 10px 8px 0; border-radius: 18px; }
+  .composer-refined .composer-footer { gap: 8px; }
   .composer-refined .composer-disclaimer { font-size: 10px; }
   .composer-footer-controls { gap: 5px; }
 }

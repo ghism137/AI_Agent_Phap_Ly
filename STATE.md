@@ -72,10 +72,13 @@ Sao lưu index luật: `../backup-index-20261021/`. Dữ liệu biểu mẫu b�
 - Sửa phím S: presenter từng lỗi khi có bố cục lưu; thêm bản vá khởi tạo cục bộ, đóng gói ZIP và kiểm HTTP/file với cache cũ.
 
 ### 4.4 Chat input — hoàn thành 01/11
+- Căn lề chữ và footer, padding textarea 16px; chỉ bật cuộn khi vượt 8 dòng, ẩn mũi tên scrollbar; giữ màu sắc/kích thước và logic.
 - Khung trống cao 50px, bo 20px; textarea và nút gửi 32px cùng hàng, tự giãn tối đa 8 dòng rồi cuộn. Menu model, chú thích và cảnh báo quyền riêng tư giữ nguyên.
 - Không đổi API/agent; backend chưa hủy request nên nút gửi chỉ bị khóa khi chờ. Kiểm tra: mục 5.
 
 ## 5. Số đo gần nhất
+
+Căn lề Composer (01/11): padding trái textarea 16px; chữ/nút gửi căn giữa, footer thẳng lề hai bên; khung giữ 50px. Chrome kiểm 1/8/9 dòng và xóa bớt: hidden/hidden/auto rồi hidden; 320/390/1365px light/dark đạt. Build đạt, lint không cảnh báo mới, offline 212/212.
 
 Thu gọn Composer (01/11): Chrome đo khung trống 50px ở 320/390/1365px, light/dark; nút 32px cùng hàng và bám đáy khi nhiều dòng, cuộn sau 8 dòng. Enter/Shift+Enter và chọn model đạt với API giả lập. Build đạt, lint không cảnh báo mới, offline 212/212.
 
@@ -132,6 +135,8 @@ dẫn tới báo cáo tổng hợp ở đầu `cau_truc_du_an.md`, `bao_cao_du_l
 tổng hợp báo cáo).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên; cũ hơn: `docs/progress.md`)
+
+- 2026-11-01 — Căn lề chat input/footer, căn giữa dòng đơn, chỉ cuộn khi vượt 8 dòng; khung vẫn 50px. Chrome light/dark + mobile và 1/8/9 dòng đạt; build/lint, 212 test offline đạt. Commit local riêng UI/ghi chú, không push.
 
 - 2026-11-01 — Thu gọn chat input theo yêu cầu: khung trống 50px, textarea/nút gửi 32px cùng hàng, tối đa 8 dòng; không đổi logic và footer. Chrome light/dark + mobile, build/lint và 212 test offline đạt; commit local, không push.
 
