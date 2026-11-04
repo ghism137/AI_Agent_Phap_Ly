@@ -129,7 +129,9 @@ class AgentTests(unittest.TestCase):
                 self.assertNotIn("Chưa đủ căn cứ trong dữ liệu đã truy xuất", out["answer"])
                 self.assertNotIn("con số", out["answer"])
                 self.assertLessEqual(out["answer"].count(agent_nodes.PART_MISSING), 1)
-                self.assertEqual(out["steps"][-1]["node"], "final_check")
+                nodes = [s["node"] for s in out["steps"]]  # only D43's self-checked clarify may follow final_check
+                self.assertEqual(nodes[nodes.index("final_check") + 1:], ["clarify"] if name == "no tool, all blocked" else [])
+        self.assertIn("Để tìm đúng căn cứ", outs["no tool, all blocked"]["answer"])
         self.assertEqual(outs["D01"]["status"], "tool_declined")
         self.assertIn(agent_nodes.PART_MISSING, outs["D01"]["answer"])
         self.assertIn('"Nội dung điều luật"', outs["D05"]["answer"])  # the one grounded lookup is kept

@@ -6,17 +6,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from legal_tools.lao_dong.insurance import run as insurance
-from legal_tools.lao_dong.job_loss import run as job_loss
-from legal_tools.lao_dong.leave import run as leave
-from legal_tools.lao_dong.overtime import run as overtime
-from legal_tools.lao_dong.severance import run as severance
+from rules.lao_dong.insurance import calculate as insurance
+from rules.lao_dong.job_loss import calculate as job_loss
+from rules.lao_dong.leave import calculate as leave
+from rules.lao_dong.overtime import calculate as overtime, calculate_night as night_overtime
+from rules.lao_dong.severance import calculate as severance
 
 
 class LabourToolTests(unittest.TestCase):
     def test_tools_return_versioned_rule_results_and_legal_bases(self):
         cases = (
-            (overtime(hourly_wage="100000", hours=2, day_type="weekday", night=True), "400000"),
+            (night_overtime(hourly_wage="100000", hours=2, day_type="weekday", day_overtime=False), "400000"),
             (insurance(contribution_base="10000000", employee_rate="0.105", employer_rate="0.215"), "3200000"),
         )
         for output, expected in cases:

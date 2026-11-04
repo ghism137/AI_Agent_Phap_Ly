@@ -31,14 +31,17 @@ Chatbot/
 ├── DATA/                     văn bản luật .docx theo lĩnh vực/loại; legal_forms/ (mẫu trống v1, v1.1); word/ (DOCX mẫu)
 ├── be/                       backend — CHẠY MỌI LỆNH PYTHON TRONG THƯ MỤC NÀY
 │   ├── api/                  main.py (/api/chat, /api/chat/stream, health), forms.py (/api/forms/{id}, /download)
-│   ├── agent/                graph.py (đồ thị + AgentRunner + công tắc), nodes.py, planner.py, state.py
+│   ├── agent/                graph.py (đồ thị + AgentRunner + công tắc), nodes.py, planner.py, state.py,
+│   │                         fallback.py (D43: câu tra cứu gần nhất, câu hỏi làm rõ)
 │   ├── query/                hiểu câu hỏi (Pha QU): refs Q1, terms Q2, intent Q3, scope Q4, retriever Q1/Q2/Q5, understand
-│   ├── router/               semantic_router.py (intent/lĩnh vực, BGE-M3), tool_router.py (LLM chọn tool + chép dữ kiện)
+│   ├── router/               semantic_router.py (intent/lĩnh vực, BGE-M3), tool_router.py (LLM chọn tool + chép dữ kiện),
+│   │                         tool_consolidator.py (TOOL_CONSOLIDATE: chọn tool → ghép dữ kiện)
 │   ├── rag/                  pipeline.py, prompt.py, system_instruction.py, reflection.py (viết lại câu), doc_names.py
 │   ├── retrieval/            qdrant_store.py, retriever.py (Top 20 → rerank Top 5), checksum.py
 │   ├── embeddings/           bge_m3.py, bge_reranker.py (CPU)
-│   ├── rules/                lao_dong/ (5 rule), dan_su/ (2 rule) — tính bằng Decimal, có rule_id/rule_version
-│   ├── legal_tools/          specs.py (tham số), runner.py (kiểm dữ kiện, từ chối, gọi rule), render.py
+│   ├── rules/                lao_dong/ (9 rule + wage_basis), dan_su/ (2 rule) — tính bằng Decimal, có rule_id/rule_version
+│   ├── legal_tools/          base.py (Param, LegalTool), lao_dong/ dan_su/ (mỗi tool một lớp), specs.py (sổ đăng ký,
+│   │                         TOOLS_V2), parsing.py (đọc số từ lời người dùng), runner.py, render.py
 │   ├── validator/            checks.py (số, tên văn bản, Điều/Khoản, trích dẫn, biểu mẫu), numbers.py
 │   ├── forms/                biểu mẫu: detect (nhận diện), parse, lookup, answer, documents, catalog, docx_reader, index
 │   ├── ingestion/            loader → cleaner → legal_parser → chunker → indexer
@@ -58,7 +61,8 @@ Chatbot/
 rewrite → route → chitchat | (Điều không tồn tại → END) | understand
 understand → (chủ đề ngoài dữ liệu → END) | form_lookup | split
 form_lookup → END | split (không thấy mẫu)
-split → tool → [ask_user ↔ tool] → plan → execute* (RAG từng ý) → check → synthesize → final_check → END
+split → tool → [ask_user ↔ tool] → plan → execute* (RAG từng ý) → check [→ retrieve_related] → synthesize
+  → final_check → [clarify] → END
 ```
 LLM chỉ được gọi ở: viết lại câu nối tiếp, tách ý, chọn tool, sinh câu trả lời RAG, (QU) vùng xám Q3 và multi-query Q5.
 Mọi rẽ nhánh do code quyết định. Sơ đồ sinh từ mã: `docs/graph.md`.
@@ -75,6 +79,11 @@ Mọi rẽ nhánh do code quyết định. Sơ đồ sinh từ mã: `docs/graph.
 | `RERANK_URL` | rỗng | Rerank trên GPU từ xa (Kaggle, `docs/run.md` §5), lỗi → CPU; cần `RERANK_TOKEN`, `RERANK_TIMEOUT_S` (30) (D39) |
 | `RERANK_REQUIRE_REMOTE` | `0` | `1` = rerank GPU lỗi thì báo lỗi, không quay về CPU (dùng khi đo chỉ-GPU) |
 | `PRELOAD_MODELS` | `0` | `1` = nạp model khi khởi động backend thay vì ở câu đầu |
+| `TOOLS_V2` | `0` | Tính làm thêm ban đêm (NĐ 145 Điều 57) + tool làm ca đêm, lương thử việc, lương tối thiểu vùng (D40), bồi thường Điều 40/41 (D41) |
+| `TOOL_CONSOLIDATE` | `0` | Bộ chọn tool 2 bước: chọn tool → ghép dữ kiện theo schema riêng, nhớ qua lượt hỏi lại, hỏi lại khi mâu thuẫn, gợi ý từ QU (D42) |
+| `CLARIFY_TOOL` | `1` | Muốn tính mà không tool nào khớp → liệt kê phép tính hỗ trợ (cần `TOOL_CONSOLIDATE=1`, D43) |
+| `RELATED_LOOKUP` | `1` | Không trả lời được → tra cứu thêm "câu gần nhất", ghi rõ là câu gần nhất (D43) |
+| `CLARIFY_LOOKUP` | `1` | Vẫn không trả lời được → câu hỏi làm rõ + Điều gần nhất tìm thấy (D43) |
 
 Giá trị đang đặt trên máy dev: xem `STATE.md`. Mỗi công tắc tắt phải cho hành vi giống tag trước pha đó (có test).
 

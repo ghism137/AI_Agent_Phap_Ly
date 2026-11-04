@@ -8,8 +8,8 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from legal_tools.runner import parse_fact
-from legal_tools.specs import TOOL_SPECS
+from legal_tools.parsing import parse_fact
+from legal_tools.specs import tool_specs
 
 NO_TOOL = "none"
 RETRYABLE = {"ungrounded", "ambiguous"}  # the LLM quoted badly; unit/range problems are the user's to fix
@@ -39,7 +39,7 @@ không chép "cho vay". Không tự đặt lý do chấm dứt hợp đồng, lo
 
 def _all_params() -> dict[str, dict]:
     merged: dict[str, dict] = {}
-    for spec in TOOL_SPECS.values():
+    for spec in tool_specs().values():
         for name, param in spec["params"].items():
             if param["kind"] != "config":
                 merged.setdefault(name, param)
@@ -56,14 +56,14 @@ def response_schema() -> dict:
         facts[name] = {"type": ["object", "null"], "properties": props, "required": list(props),
                        "additionalProperties": False}
     return {"type": "object", "additionalProperties": False, "required": ["tool", "facts"],
-            "properties": {"tool": {"type": "string", "enum": [*TOOL_SPECS, NO_TOOL]},
+            "properties": {"tool": {"type": "string", "enum": [*tool_specs(), NO_TOOL]},
                            "facts": {"type": "object", "properties": facts, "required": list(facts),
                                      "additionalProperties": False}}}
 
 
 def build_prompt(question: str, user_texts: list[str], feedback: str = "") -> str:
     tools = []
-    for name, spec in TOOL_SPECS.items():
+    for name, spec in tool_specs().items():
         params = []
         for p, param in spec["params"].items():
             if param["kind"] == "config":
@@ -82,14 +82,14 @@ def build_prompt(question: str, user_texts: list[str], feedback: str = "") -> st
 
 def check(response: Any, user_texts: list[str]) -> tuple[str | None, dict, list[str]]:
     """Return (tool, facts of that tool, problems that justify one retry)."""
-    if not isinstance(response, dict) or response.get("tool") not in (*TOOL_SPECS, NO_TOOL):
+    if not isinstance(response, dict) or response.get("tool") not in (*tool_specs(), NO_TOOL):
         return None, {}, ["invalid_output"]
     tool = response["tool"]
     if tool == NO_TOOL:
         return None, {}, []
     raw = response.get("facts") if isinstance(response.get("facts"), dict) else {}
     facts, problems = {}, []
-    for name, spec in TOOL_SPECS[tool]["params"].items():
+    for name, spec in tool_specs()[tool]["params"].items():
         if spec["kind"] == "config":
             continue
         value = raw.get(name) if isinstance(raw.get(name), dict) else None

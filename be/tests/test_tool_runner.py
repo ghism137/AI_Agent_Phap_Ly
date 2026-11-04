@@ -8,7 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from legal_tools.render import render_outcome
-from legal_tools.runner import parse_fact, parse_quantity, parse_rate, run_tool
+from legal_tools.parsing import parse_fact, parse_quantity, parse_rate
+from legal_tools.runner import run_tool
 
 
 def facts(**pairs):

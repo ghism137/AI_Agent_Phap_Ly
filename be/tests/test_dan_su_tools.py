@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from legal_tools.dan_su.deposit import run as deposit
-from legal_tools.dan_su.late_payment import run as late_payment
+from rules.dan_su.deposit import calculate as deposit
+from rules.dan_su.late_payment import calculate as late_payment
 
 
 class CivilMoneyToolTests(unittest.TestCase):

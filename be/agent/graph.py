@@ -1,7 +1,8 @@
 """LangGraph wiring and the runner used by the API / eval (default; USE_GRAPH=0 turns it off, D28).
 
 Flow: rewrite -> route -> (chitchat | understand [Phase QU] -> form_lookup | split -> tool -> [ask_user (interrupt) -> tool] -> plan -> execute* -> check
--> synthesize -> final_check).
+-> synthesize -> final_check [-> clarify]). D43: check may add one closest-question lookup (retrieve_related); a final
+answer with nothing grounded gets clarifying questions (clarify).
 All branching is plain Python on the state; the LLM only fills steps that code then validates.
 """
 
@@ -19,6 +20,7 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import StateGraph
 from langgraph.types import Command
 
+from agent.fallback import clarify_enabled
 from agent.nodes import Nodes
 from forms.detect import is_form_question
 from agent.state import AgentState
@@ -69,11 +71,20 @@ def _after_check(state: AgentState) -> str:
     return "execute" if state["cursor"] < len(state["plan"]) else "synthesize"
 
 
+def _after_final(state: AgentState) -> str:
+    """D43 layer 1: a lookup ran, nothing answered the question (ungrounded, blocked, insufficient) and no rule answered
+    -> clarifying questions."""
+    answered = state["final"].get("status") in ("answered", "answered_related")
+    if clarify_enabled() and state.get("parts") and state.get("tool_result") is None and not answered:
+        return "clarify"
+    return END
+
+
 def build_graph(pipeline: Any, checkpointer: Any = None):
     nodes = Nodes(pipeline)
     g = StateGraph(AgentState)
     for name in ("rewrite", "route", "understand", "chitchat", "split", "tool", "ask_user", "plan", "execute", "check",
-                 "synthesize", "final_check", "form_lookup"):
+                 "synthesize", "final_check", "form_lookup", "clarify"):
         g.add_node(name, getattr(nodes, name))
     g.add_edge(START, "rewrite")
     g.add_edge("rewrite", "route")
@@ -88,7 +99,8 @@ def build_graph(pipeline: Any, checkpointer: Any = None):
     g.add_conditional_edges("execute", _after_execute, ["execute", "check"])
     g.add_conditional_edges("check", _after_check, ["execute", "synthesize"])
     g.add_edge("synthesize", "final_check")
-    g.add_edge("final_check", END)
+    g.add_conditional_edges("final_check", _after_final, ["clarify", END])
+    g.add_edge("clarify", END)
     return g.compile(checkpointer=checkpointer or InMemorySaver())
 
 

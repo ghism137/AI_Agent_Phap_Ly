@@ -124,8 +124,8 @@ def validate_final(result: dict, sources: dict[str, dict], user_texts: list[str]
     """Agent's last step: re-check the joined answer against everything its parts were grounded on (Part C fix a)."""
     explanation, _, evidence = result["answer"].partition(evidence_header)
     corpus = [*user_texts, *rag_corpus(result.get("citations") or [], sources)]
-    if result.get("tool_call"):
-        corpus += [json.dumps(result["tool_call"], ensure_ascii=False), json.dumps(specs, ensure_ascii=False)]
+    if result.get("tool_call") or result.get("status") == "clarify_tool":  # the menu lists tool descriptions
+        corpus += [json.dumps(result.get("tool_call"), ensure_ascii=False), json.dumps(specs, ensure_ascii=False)]
     verdict = check(explanation, corpus)
     result = {**result, "final_validation": verdict}
     if verdict["ok"]:

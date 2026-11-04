@@ -1,11 +1,14 @@
-"""Input/output boundary for the job-loss allowance rule."""
+"""Job-loss allowance tool (BLLĐ Điều 47)."""
 
 from __future__ import annotations
 
-from typing import Any
-
+from legal_tools.lao_dong._benefit import TerminationBenefit
 from rules.lao_dong.job_loss import calculate
 
 
-def run(**inputs: Any) -> dict[str, Any]:
-    return {"tool": "lao_dong.job_loss", **calculate(**inputs)}
+class JobLoss(TerminationBenefit):
+    name = "lao_dong.job_loss"
+    description = "Trợ cấp mất việc làm (BLLĐ Điều 47)."
+    article, label = "Điều 47", "trợ cấp mất việc làm"
+    formula = "× một tháng lương, ít nhất bằng {min_months} tháng lương"
+    rule = staticmethod(calculate)

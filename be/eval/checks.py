@@ -28,9 +28,10 @@ def preflight() -> None:
 def observe(question: str, llm: Any, user_texts: list[str] | None = None) -> dict:
     """What the tool path decides for one question (no retrieval), in the form fingerprint.json stores."""
     from legal_tools.runner import run_tool
+    from router.tool_consolidator import consolidate, consolidate_enabled
     from router.tool_router import route_tool
     user_texts = user_texts or [question]
-    route = route_tool(question, user_texts, llm)
+    route = consolidate(question, user_texts, llm) if consolidate_enabled() else route_tool(question, user_texts, llm)
     if route["error"]:
         raise RuntimeError(route["error"])
     if not route["tool"]:

@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from legal_tools.specs import TOOL_SPECS
+from legal_tools.specs import tool_specs
 from retrieval.qdrant_store import QdrantStore  # also loads .env
 from api.forms import router as forms_router
 
@@ -139,7 +139,7 @@ def _tool_view(call: dict[str, Any] | None) -> dict[str, Any] | None:
     """Parameters used and legal bases of a rule result, labelled from legal_tools.specs (written by code, not LLM)."""
     if not call:
         return None
-    params = TOOL_SPECS.get(call["name"], {}).get("params", {})
+    params = tool_specs().get(call["name"], {}).get("params", {})
 
     def shown(name: str, value: Any) -> Any:  # choice codes and flags in the user's words, not "public_holiday"/False
         value = value.get("text") if isinstance(value, dict) else value
@@ -150,7 +150,7 @@ def _tool_view(call: dict[str, Any] | None) -> dict[str, Any] | None:
     inputs = [{"name": k, "label": params.get(k, {}).get("ask", k), "value": shown(k, v)}
               for k, v in (call.get("inputs") or {}).items() if params.get(k, {}).get("kind") != "config"]
     bases = [*((call.get("output") or {}).get("legal_bases") or []), *(call.get("extra_bases") or [])]
-    return {"name": call["name"], "description": TOOL_SPECS.get(call["name"], {}).get("description", call["name"]),
+    return {"name": call["name"], "description": tool_specs().get(call["name"], {}).get("description", call["name"]),
             "inputs": [i for i in inputs if i["value"] not in (None, "")],
             "bases": [{k: b.get(k) for k in ("document", "article", "clause")} for b in bases]}
 
@@ -159,7 +159,7 @@ def _missing_fields(result: dict[str, Any]) -> list[dict[str, Any]]:
     """Form fields for the facts an ask-back needs: the question and, for choices, the allowed labels."""
     if result.get("status") != "need_more_info" or not result.get("tool_call"):
         return []
-    params = TOOL_SPECS.get(result["tool_call"]["name"], {}).get("params", {})
+    params = tool_specs().get(result["tool_call"]["name"], {}).get("params", {})
     fields = []
     for name in result.get("missing") or []:
         spec = params.get(name, {})

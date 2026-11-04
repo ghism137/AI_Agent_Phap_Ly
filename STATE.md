@@ -5,7 +5,7 @@
 > theo thời gian: `docs/progress.md`. Quyết định: `docs/decisions.md`, `docs/decisions_2.md` (D1–D38). Hạn chế:
 > `docs/han_che.md`.
 
-**Cập nhật lần cuối:** 2026-11-01.
+**Cập nhật lần cuối:** 2026-11-03.
 
 ## 1. Vị trí hiện tại
 
@@ -33,6 +33,8 @@
 | `QU_ENABLED` | **1** (từ 30/10) | 1 | Bật mặc định sau hồi quy đầu-cuối 30/10 |
 | `QU_MULTIQUERY` | **1** (từ 30/10) | 1 | Q5 đo 44/45 (+H17), ~225 token/câu |
 | `HYBRID_ENABLED` | **0** | (chưa đặt) | Đo 30/10: không hơn dense → chủ dự án quyết giữ 0 |
+| `CLARIFY_TOOL`, `RELATED_LOOKUP`, `CLARIFY_LOOKUP` | **1** (31/10, chủ dự án quyết) | (mặc định) | D43; **chưa đo hồi quy đầu-cuối** |
+| `TOOLS_V2` | **0** | (chưa đặt) | Ca đêm + 3 tool mới (D40); chưa đo bộ chọn tool (tốn token) |
 
 Backend phải **khởi động lại** sau khi đổi `.env` hoặc code (không dùng `--reload`).
 
@@ -48,6 +50,13 @@ Sao lưu index luật: `../backup-index-20261021/`. Dữ liệu biểu mẫu b�
 `sources.json`, file gốc), Word `DATA/word/extra/`.
 
 ## 4. Đang làm
+
+### 4.0 Tool tính toán: tái cấu trúc OOP + `TOOLS_V2` (từ tag `before-tools-oop`, 31/10) — code xong, **chưa commit**
+- Mỗi tool là một lớp con `LegalTool` (`be/legal_tools/base.py`); tương đương từng byte trên 471 lượt đã ghi (D40).
+- `TOOLS_V2=1`: ca đêm tính theo NĐ 145 Điều 57 (công thức +0,5 cũ sai), tool `night_work`, `probation`, `minimum_wage`, `unlawful_termination` (Điều 40/41, người dùng chọn 1 trong 4 cách tính lương, D41).
+- Còn: (a) bộ câu dev cho 4 trường hợp mới + đo bộ chọn tool khi bật (~25–30 lượt gọi LLM, hỏi trước); (b) chủ dự án
+  quyết `termination_reason` (đang hỏi nhưng không dùng); (c) schema `facts` nhóm theo tool (đổi hành vi LLM, phải đo);
+  (d) lỗi có sẵn: số tháng BHTN + đã nhận trợ cấp > số tháng làm việc → rule ném `ValueError` thay vì hỏi lại.
 
 ### 4.1 Hybrid search — **dựng xong 26/10** (13.196 điểm, checksum `legal_chunks` trước = sau); việc còn lại: đo
 - Lệnh (trong `be/`, chạy tiếp được nếu bị dừng): `..\venv\Scripts\python.exe -m retrieval.hybrid --build`
@@ -76,7 +85,13 @@ Sao lưu index luật: `../backup-index-20261021/`. Dữ liệu biểu mẫu b�
 - Khung trống cao 50px, bo 20px; textarea và nút gửi 32px cùng hàng, tự giãn tối đa 8 dòng rồi cuộn. Menu model, chú thích và cảnh báo quyền riêng tư giữ nguyên.
 - Không đổi API/agent; backend chưa hủy request nên nút gửi chỉ bị khóa khi chờ. Kiểm tra: mục 5.
 
+### 4.5 Báo cáo đồ án — hoàn thành 03/11
+- Đã cập nhật nguồn và PDF trong `baocao/legal-ai`: tăng chiều sâu phương pháp, thêm sơ đồ, sắp lại kiến trúc/dữ liệu/kết quả và chỉnh bảy nhóm vấn đề nội dung đã rà soát. Giữ font; bản cũ có sao lưu. Chi tiết sửa và QA: `baocao/legal-ai/REVISION.md`.
+- Không thay mã ứng dụng hoặc cấu hình; các việc kỹ thuật đang dở ở trên được giữ nguyên.
+
 ## 5. Số đo gần nhất
+
+Báo cáo `baocao/legal-ai` (03/11): đã sắp lại mạch năm chương, thêm bốn sơ đồ phương pháp và ví dụ RRF, rút dữ liệu/ảnh phụ sang phụ lục, chỉnh kết luận theo số đo đã lưu. XeLaTeX exit 0, PDF 68 trang; kiểm 18 tệp TeX, font giữ nguyên, không thiếu ảnh/tham chiếu hoặc Overfull. Không đo mới ứng dụng; chi tiết `baocao/legal-ai/REVISION.md`.
 
 Căn lề Composer (01/11): padding trái textarea 16px; chữ/nút gửi căn giữa, footer thẳng lề hai bên; khung giữ 50px. Chrome kiểm 1/8/9 dòng và xóa bớt: hidden/hidden/auto rồi hidden; 320/390/1365px light/dark đạt. Build đạt, lint không cảnh báo mới, offline 212/212.
 
@@ -90,7 +105,10 @@ Thu gọn Composer (01/11): Chrome đo khung trống 50px ở 320/390/1365px, li
 | QA slide v2 (24/10) | 20/20 trang render; script đồng bộ; presenter hai chiều và ZIP độc lập đạt; lịch nói dự kiến 17 phút | `docs/legal-ai-slide-v2/qa.md` |
 | Đóng Pha 8 (24/10, forms + QU bật) | golden_forms 12/12, held-out 8/8, Pha 8 dev 12/12 đúng loại; đúng mẫu 22/22; validator 32/32; nhãn mẫu tham khảo 3/3 | `be/eval/results/p8close_*.json`, `docs/phase8_results.md` |
 | Câu luật bị bắt nhầm sang biểu mẫu | 0/139 | `eval.run_forms --misused` |
-| Test offline | 160/160 | `python -m unittest discover -s tests` |
+| TOOLS_V2 bộ chọn tool (31/10, gpt-5.6-sol, 1 lượt) | dev mới 24/24; golden_tools 18/21 (T05, D05 dao động — chạy lại đúng; **T06 hồi quy: bỏ trống annual_rate 4/5 lần khi bật, đúng khi tắt**); ~300k token | `tools_v2_dev_on.json`, `tools_v2_t06_stability.json` |
+| TOOL_CONSOLIDATE + TOOLS_V2 (31/10, 1 lượt) | dev 33/34 (V31 dao động, chạy lại 2/2 đúng); **golden_tools 21/21 (T06 hết lỗi)**; câu rời rạc V25–V34: 1 bước cũ 7/10 (lặng lẽ chọn 1 trong 2 giá trị mâu thuẫn V28, V33) vs 2 bước 10/10; hỏi lại 2 lượt 2/3 → sửa prompt (in-sample) → 3/3; ~250k token | `tools_consolidate_on.json`, `tools_scattered_single.json`, `tools_consolidate_fix.json`, `tools_consolidate_memory*.log` |
+| D43 đầu-cuối (31/10, CPU, TOOLS_V2+TOOL_CONSOLIDATE bật) | golden: citation 16/16, đúng Điều 15/16, từ chối 4/4, tool 10/10, calc 2/5 (C02/C03 như cũ; **C05 hồi quy do prompt ghép dữ kiện → đã sửa, 2/2**); held-out v2: 9/10 citation (W09 lượt tra gốc bị chặn → lớp 2 trả lời có nhãn `answered_related`), từ chối 2/2; 8 câu mơ hồ: menu 2/2, ngoài dữ liệu không bịa 2/2; câu thất bại chậm 200–240 s trên CPU; ~290k token. Cảnh báo FP6 là do TOOLS_V2 (làm thêm ban đêm nay được tính), không phải đổi model | `d43_golden.json`, `d43_heldout_v2.json`, `d43_vague.json`, `d43_avg_salary_fix.json` |
+| Test offline | 212/212 (31/10); run_forms --misused 139/139 | `python -m unittest discover -s tests` |
 | Độ phủ Điều, bản dense (QU tắt) | Top 20: 43/45; Top 5: 43/45 (trượt F01, H17); đủ mọi Điều ở Top 5: 42/45 | `qu_retrieval_base.json` |
 | Độ phủ Điều, QU Q1+Q2 (23/10) | 43/45; 43/45; 42/45 — bằng dense; Q1 0/45 câu kích hoạt; Q2 đổi thứ tự Top 5 ở 4 câu | `qu_retrieval_qu.json` |
 | Độ phủ Điều, QU + Q5 | Hỏng ở câu 5/45 (Qdrant ngắt) | `qu_retrieval_qu_mq.log` |
@@ -101,6 +119,8 @@ Thu gọn Composer (01/11): Chrome đo khung trống 50px ở 320/390/1365px, li
 Kiểm tra chat input (01/11): build đạt; lint không có cảnh báo mới; 212/212 test offline đạt. Chrome với API giả lập: Enter/Shift+Enter, chọn model, menu bàn phím, loading và giới hạn 9 dòng đạt; bố cục 320/390/1365px ở cả light/dark không chồng lấn.
 
 ## 6. Chờ chủ dự án quyết định
+
+Báo cáo (03/11): không phát sinh quyết định kỹ thuật; bản PDF đã cập nhật để chủ dự án đọc lại. Không đổi công tắc hoặc số liệu đánh giá gốc.
 
 Chat input (01/11): không phát sinh quyết định chờ duyệt.
 
@@ -120,6 +140,8 @@ Bộ slide v2 không phát sinh quyết định kỹ thuật mới; các mục c
 
 ## 7. Vấn đề đã biết (chưa sửa)
 
+- **D43 bật mặc định trước khi đo** (chủ dự án quyết 31/10): rủi ro câu ngoài phạm vi nhận "nội dung gần nhất" thay vì
+  từ chối; câu gần nhất có thể lệch ý; thêm thời gian cho câu không trả lời được. Chi tiết: `docs/han_che.md`, D43.
 - Q1 không nhận viết tắt "BLLĐ"/"BLDS" không kèm năm; Q2 chưa xử lý phủ định ("không phải tăng ca").
 - Câu vừa hỏi mẫu vừa hỏi thủ tục chỉ nhận phần mẫu; mỗi câu chỉ 1 kết quả tool; các ý tra lần lượt.
 - HF02, HF06 không còn là held-out độc lập (đã xem trước khi sửa).
@@ -136,11 +158,44 @@ tổng hợp báo cáo).
 
 ## 9. Nhật ký gần đây (mới nhất ở trên; cũ hơn: `docs/progress.md`)
 
+- 2026-11-03 — Chỉnh `baocao/legal-ai` theo mạch báo cáo mẫu, giữ font: thêm sơ đồ RAG/RRF/phương pháp/dữ kiện, kết quả biểu mẫu và cấu hình đo; đưa chi tiết dữ liệu, ảnh phụ vào phụ lục. PDF 68 trang biên dịch đạt và được render kiểm; sửa cách diễn giải chỉ số/kết luận. Không sửa ứng dụng, không chạy eval mới, chưa commit/push.
+
+- 2026-11-01 — Sửa giao diện: trạng thái "Đang tra cứu"/bước agent/khóa ô nhập theo từng đoạn chat (`pending[convId]`),
+  vòng xoay cạnh đoạn chat đang chờ. Kiểm bằng Edge headless + backend SSE giả: 16/16 (code cũ trượt 7). Commit `4e1ba75`
+  (chỉ frontend; thay đổi backend D40–D43 vẫn chưa commit).
+
 - 2026-11-01 — Căn lề chat input/footer, căn giữa dòng đơn, chỉ cuộn khi vượt 8 dòng; khung vẫn 50px. Chrome light/dark + mobile và 1/8/9 dòng đạt; build/lint, 212 test offline đạt. Commit local riêng UI/ghi chú, không push.
 
 - 2026-11-01 — Thu gọn chat input theo yêu cầu: khung trống 50px, textarea/nút gửi 32px cùng hàng, tối đa 8 dòng; không đổi logic và footer. Chrome light/dark + mobile, build/lint và 212 test offline đạt; commit local, không push.
 
 - 2026-11-01 — Thiết kế lại Composer theo bố cục Claude: placeholder trống, menu model ở footer, giữ icon quyền riêng tư; có light/dark và mobile. Build/lint + Chrome UI đạt, 212/212 test offline; commit local riêng frontend và ghi chú này, không push. Thay đổi backend có sẵn không thuộc commit.
+
+- 2026-10-31 — Đo D43 đầu-cuối (CPU, Kaggle tắt): không giảm chỉ số từ chối; menu đúng; C05 hồi quy (lớp ghép dữ kiện
+  không nhận "lương bình quân 6 tháng cuối") → sửa prompt (in-sample), kiểm C05/A05/T04/V23 2/2. Việc tiếp: lọc "Điều
+  gần nhất" theo điểm rerank (đang có Điều không liên quan); câu hỏi làm rõ cho chủ đề ngoài dữ liệu (thuế) nên nói rõ
+  dữ liệu có thể không có.
+
+- 2026-10-31 — D43: menu phép tính (lớp 0), tra cứu câu gần nhất có nhãn (lớp 2), câu hỏi làm rõ + Điều gần nhất (lớp 1),
+  bật mặc định theo chủ dự án; `agent/fallback.py`, node `clarify`, `docs/graph.md` sinh lại. 212/212 test, misused
+  139/139. Chưa đo hồi quy đầu-cuối; chưa commit.
+
+- 2026-10-31 — `TOOL_CONSOLIDATE` (D42): chọn tool → ghép dữ kiện theo schema riêng, nhớ qua lượt hỏi lại, hỏi lại khi
+  mâu thuẫn, gợi ý QU. Đo: golden_tools 21/21 (T06 hết), dev 33/34, câu rời rạc 10/10 (một bước cũ 7/10). Sửa prompt
+  "một cụm cho nhiều dữ kiện" sau khi xem R1 (in-sample). 205/205 test. Chưa commit; chưa bật.
+
+- 2026-10-31 — Lương tối thiểu vùng: không nêu vùng → mặc định Vùng I, nói rõ giả định + bảng 4 vùng (chủ dự án quyết).
+  196/196 test. Chờ thảo luận: lớp LLM trước tool (QU → tool).
+
+- 2026-10-31 — Đo bộ chọn tool với `TOOLS_V2=1` (`eval/golden_tools_v2.json`, 24 câu dev): 24/24; bộ cũ 18/21, trong đó
+  T06 hồi quy thật (LLM bỏ trống lãi suất khi schema facts phẳng ~30 trường). Chưa bật; hướng sửa: nhóm facts theo tool.
+
+- 2026-10-31 — Tool `lao_dong.unlawful_termination` (Điều 40/41) sau `TOOLS_V2`: 4 cách tính lương do người dùng chọn
+  (`WageBasis`), thời hạn báo trước do code tính, hỏi theo vòng có dòng tham khảo; hook `cross_check`, `context` trong
+  `LegalTool`. 195/195 test; tắt công tắc vẫn giống từng byte. D41. Chưa commit.
+
+- 2026-10-31 — **Tool OOP + `TOOLS_V2`** (tag `before-tools-oop`): `LegalTool`/`Param`, mỗi tool một lớp, runner/render
+  chung; snapshot 471 lượt giống từng byte khi tắt; 183/183 test đạt (thêm `tests/test_tools_v2.py`). Phát hiện công thức
+  làm thêm ban đêm cũ sai (Điều 57). Chưa commit, chưa đo LLM. D40.
 
 - 2026-10-30 — **Đóng Pha QU và hybrid**: `QU_ENABLED`, `QU_MULTIQUERY` mặc định 1; `HYBRID_ENABLED` giữ 0 (chủ dự án quyết). Commit `546940f`, tag `qu-ok`, `hybrid-done`, bundle `../backup-qu-hybrid.bundle` (nhắc chép ra ổ khác). Thay đổi `be/legal_tools/` đang dở trong thư mục làm việc **không** thuộc commit này.
 

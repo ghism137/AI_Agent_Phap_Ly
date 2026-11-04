@@ -7,9 +7,10 @@ import json
 import sys
 from typing import Any
 
-from legal_tools.render import render_outcome
-from legal_tools.specs import TOOL_SPECS
+from legal_tools.render import render_menu, render_outcome
+from legal_tools.specs import tool_specs
 from legal_tools.runner import run_tool
+from router.tool_consolidator import consolidate, consolidate_enabled
 from validator.checks import validate_rag, validate_tool
 from rag.prompt import INSUFFICIENT, RESPONSE_SCHEMA, SYSTEM_INSTRUCTION, build_prompt, render_answer
 from rag.reflection import EVIDENCE_HEADER, clean_history, reflect_question, reflect_route, retrieve_with_reflection, rewrite_followup
@@ -20,13 +21,22 @@ class RagPipeline:
         self.router, self.retriever, self.llm, self.tool_router = router, retriever, llm, tool_router
 
     def answer_with_tool(self, query: str, question: str, history: Any, base: dict,
-                         extra_user_texts: list[str] | None = None) -> dict[str, Any] | None:
+                         extra_user_texts: list[str] | None = None, known: dict | None = None,
+                         hints: list[str] | None = None) -> dict[str, Any] | None:
         """Decision D7: every legal question may need a rule; None means 'no tool', continue with RAG.
-        extra_user_texts: the user's answers to an ask-back (agent resume), read as the user's own words."""
+        extra_user_texts: the user's answers to an ask-back (agent resume), read as the user's own words.
+        known/hints (TOOL_CONSOLIDATE only): the previous round's tool_route and the QU legal terms."""
         user_texts = [m["content"] for m in clean_history(history) if m["role"] == "user"] + [question]
         user_texts += extra_user_texts or []
-        route = self.tool_router(query, user_texts, self.llm)
+        if consolidate_enabled():  # D42: two-step selector with memory and conflicts
+            route = consolidate(query, user_texts, self.llm, known, hints)
+        else:
+            route = self.tool_router(query, user_texts, self.llm)
         base["tool_route"] = {k: route[k] for k in ("tool", "facts", "attempts", "problems", "error", "latency_s")}
+        if route.get("clarify"):  # D43 layer 0: a computation request no tool matches
+            result = {**base, "answer": render_menu(), "citations": [], "status": "clarify_tool", "tool_call": None,
+                      "missing": [], "decline_reason": None}
+            return validate_tool(result, user_texts, tool_specs())
         if not route["tool"]:
             return None
         outcome = run_tool(route["tool"], route["facts"], user_texts)
@@ -36,7 +46,7 @@ class RagPipeline:
                                                  "legal_bases": outcome.get("legal_bases", [])}
         result = {**base, "answer": answer, "citations": [], "status": outcome["status"], "tool_call": tool_call,
                   "missing": outcome.get("missing", []), "decline_reason": outcome.get("reason")}
-        return validate_tool(result, user_texts, TOOL_SPECS)
+        return validate_tool(result, user_texts, tool_specs())
 
     def answer(self, question: str, history: list[dict[str, Any]] | None = None, **filters: Any) -> dict[str, Any]:
         rewrite = rewrite_followup(reflect_question(question), history, self.llm)

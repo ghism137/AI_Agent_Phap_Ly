@@ -31,3 +31,19 @@ be/eval/results/*
 # Full third-party pages fetched only to find template links (not redistributed); templates live in extra/original and DATA/word/extra
 DATA/legal_forms/extra/raw/
 be/embeddings_output/sparse_*.jsonl
+
+# Không đưa lên git
+baocao/
+report/
+docs/
+tmp/
+.agents/
+skills-lock.json
+/index.html
+AGENTS.md
+STATE.md
+kientruc.md
+
+.env.*
+!.env.example
+*.bundle

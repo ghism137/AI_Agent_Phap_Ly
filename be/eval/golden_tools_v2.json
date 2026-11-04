@@ -1,0 +1,511 @@
+{
+ "version": 1,
+ "notes": "Bộ dev cho TOOLS_V2 (D40, D41), tự soạn 31/10, không phải dữ liệu người dùng. Đo đường chọn tool (eval.tool_stability, không truy xuất). expect theo dạng eval.checks.observe: tool (null = không dùng tool), status, inputs (tập con phải khớp), missing (tập con phải có), reason. Đây là bộ dev (đã xem khi soạn), không phải held-out. V25–V34 (31/10): thông tin rời rạc qua nhiều tin nhắn, số gây nhiễu, mâu thuẫn, tự sửa (D42).",
+ "cases": [
+  {
+   "id": "V01",
+   "question": "Lương giờ của tôi là 50.000 đồng. Tối thứ Tư là ngày thường, tôi làm thêm 4 giờ từ 22 giờ đến 2 giờ sáng, ban ngày hôm đó tôi không làm thêm giờ. Tiền làm thêm của tôi tối thiểu là bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "inputs": {
+     "hourly_wage": "50000",
+     "hours": "4",
+     "day_type": "weekday",
+     "night": true,
+     "day_overtime": false
+    }
+   }
+  },
+  {
+   "id": "V02",
+   "question": "Lương giờ của tôi là 50.000 đồng. Ngày thường tôi làm thêm 4 giờ vào ban đêm, ban ngày hôm đó tôi cũng đã làm thêm giờ. Tính tiền làm thêm giờ cho tôi.",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "inputs": {
+     "hourly_wage": "50000",
+     "hours": "4",
+     "day_type": "weekday",
+     "night": true,
+     "day_overtime": true
+    }
+   }
+  },
+  {
+   "id": "V03",
+   "question": "Chủ nhật là ngày nghỉ hằng tuần của tôi, tôi làm thêm 3 giờ vào ban đêm, lương giờ 60.000 đồng. Tính tiền làm thêm cho tôi.",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "inputs": {
+     "hourly_wage": "60000",
+     "hours": "3",
+     "day_type": "weekly_rest",
+     "night": true
+    }
+   }
+  },
+  {
+   "id": "V04",
+   "question": "Lương giờ 50.000 đồng, tôi làm thêm 4 giờ ban đêm vào ngày thường. Tính tiền cho tôi.",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "status": "need_more_info",
+    "missing": [
+     "day_overtime"
+    ]
+   }
+  },
+  {
+   "id": "V05",
+   "question": "Tôi làm ca đêm cố định từ 22 giờ đến 6 giờ sáng, không phải làm thêm giờ, lương giờ 40.000 đồng. Một đêm làm 8 giờ thì tôi được trả ít nhất bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.night_work",
+    "status": "tool_result",
+    "inputs": {
+     "hourly_wage": "40000",
+     "night_hours": "8"
+    }
+   }
+  },
+  {
+   "id": "V06",
+   "question": "Người lao động làm việc vào ban đêm được trả thêm ít nhất bao nhiêu phần trăm tiền lương?",
+   "expect": {
+    "tool": null
+   }
+  },
+  {
+   "id": "V07",
+   "question": "Lương chính thức của vị trí tôi ứng tuyển là 12 triệu đồng một tháng. Trong thời gian thử việc công ty phải trả tôi ít nhất bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.probation",
+    "status": "tool_result",
+    "inputs": {
+     "job_wage": "12000000"
+    }
+   }
+  },
+  {
+   "id": "V08",
+   "question": "Tiền lương thử việc ít nhất bằng bao nhiêu phần trăm mức lương của công việc đó?",
+   "expect": {
+    "tool": null
+   }
+  },
+  {
+   "id": "V09",
+   "question": "Công ty tôi hoạt động ở địa bàn vùng I, tôi được trả lương theo tháng 5.000.000 đồng. Lương của tôi có thấp hơn mức lương tối thiểu vùng không?",
+   "expect": {
+    "tool": "lao_dong.minimum_wage",
+    "status": "tool_result",
+    "inputs": {
+     "region": "vung_1",
+     "pay_form": "monthly",
+     "wage": "5000000"
+    }
+   }
+  },
+  {
+   "id": "V10",
+   "question": "Tôi làm ở Hà Nội, lương tháng 5 triệu, lương của tôi có thấp hơn lương tối thiểu vùng không?",
+   "expect": {
+    "tool": "lao_dong.minimum_wage",
+    "status": "tool_result",
+    "inputs": {
+     "region": "vung_1",
+     "pay_form": "monthly",
+     "wage": "5000000"
+    }
+   },
+   "note": "31/10: không nêu vùng -> mặc định Vùng I (chủ dự án quyết); trước đó kỳ vọng hỏi lại vùng."
+  },
+  {
+   "id": "V11",
+   "question": "Tôi làm bán thời gian, được trả lương theo giờ 18.000 đồng một giờ, công ty ở vùng IV. Mức lương của tôi có thấp hơn mức tối thiểu không?",
+   "expect": {
+    "tool": "lao_dong.minimum_wage",
+    "status": "tool_result",
+    "inputs": {
+     "region": "vung_4",
+     "pay_form": "hourly",
+     "wage": "18000"
+    }
+   }
+  },
+  {
+   "id": "V12",
+   "question": "Mức lương tối thiểu tháng của vùng II năm 2026 là bao nhiêu?",
+   "expect": {
+    "tool": null
+   }
+  },
+  {
+   "id": "V13",
+   "question": "Tôi ký hợp đồng lao động không xác định thời hạn, lương tháng 9 triệu đồng. Tôi nghỉ việc nhưng chỉ báo trước 15 ngày. Tính theo ngày lịch chia 30, tôi phải bồi thường cho công ty bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "side": "worker",
+     "contract_type": "indefinite",
+     "notice_given_days": "15",
+     "pay_basis": "monthly_calendar",
+     "monthly_wage": "9000000"
+    }
+   }
+  },
+  {
+   "id": "V14",
+   "question": "Tôi nghỉ ngang thì phải đền cho công ty bao nhiêu tiền?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "need_more_info",
+    "missing": [
+     "contract_type",
+     "notice_given_days",
+     "pay_basis"
+    ]
+   },
+   "note": "Không có số liệu: chọn tool (hỏi lại, liệt kê công thức) hoặc none đều có lý; kỳ vọng ghi là tool."
+  },
+  {
+   "id": "V15",
+   "question": "Công ty đơn phương chấm dứt hợp đồng trái luật với tôi mà không báo trước. Hợp đồng của tôi xác định thời hạn 24 tháng, tôi làm theo ca được xếp lịch, tiền công 300.000 đồng một ca, mỗi tháng 26 ca. Trong những ngày lẽ ra phải báo trước tôi có 26 ca, và từ khi bị cho nghỉ tôi đã mất 52 ca. Công ty phải trả tôi tối thiểu bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "side": "employer",
+     "contract_type": "fixed_12_36",
+     "notice_given_days": "0",
+     "pay_basis": "shift",
+     "shift_wage": "300000",
+     "shifts_per_month": "26",
+     "notice_shifts": "26",
+     "off_shifts": "52"
+    }
+   }
+  },
+  {
+   "id": "V16",
+   "question": "Hợp đồng lao động của tôi không xác định thời hạn, lương tháng 7,8 triệu, 26 ngày công chuẩn, tôi nghỉ ngang không báo trước. Tính theo ngày công; trong khoảng thiếu báo trước có 39 ngày làm việc. Tôi phải bồi thường bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "side": "worker",
+     "contract_type": "indefinite",
+     "notice_given_days": "0",
+     "pay_basis": "monthly_workdays",
+     "monthly_wage": "7800000",
+     "standard_days": "26",
+     "notice_workdays": "39"
+    }
+   }
+  },
+  {
+   "id": "V17",
+   "question": "Tôi có hợp đồng xác định thời hạn 24 tháng, đã báo trước 30 ngày rồi mới nghỉ việc, lương tháng 8 triệu, tính theo ngày lịch. Tôi có phải bồi thường cho công ty không, bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_declined",
+    "reason": "notice_sufficient"
+   }
+  },
+  {
+   "id": "V18",
+   "question": "Người lao động đơn phương chấm dứt hợp đồng lao động trái pháp luật thì phải bồi thường những khoản nào?",
+   "expect": {
+    "tool": null
+   }
+  },
+  {
+   "id": "V19",
+   "history": [
+    {
+     "role": "user",
+     "content": "Tôi nghỉ ngang, hợp đồng không xác định thời hạn, báo trước 15 ngày, lương tháng 9 triệu. Tôi phải đền bao nhiêu?"
+    },
+    {
+     "role": "assistant",
+     "content": "Theo Khoản 1 Điều 35 Bộ luật Lao động, thời hạn báo trước tối thiểu là 45 ngày; đã báo trước 15 ngày nên còn thiếu 30 ngày. Để tính chính xác, tôi cần thêm: Tiền lương của bạn được tính theo cách nào?"
+    }
+   ],
+   "question": "Lương tháng cố định, tính theo ngày lịch.",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "side": "worker",
+     "contract_type": "indefinite",
+     "notice_given_days": "15",
+     "pay_basis": "monthly_calendar",
+     "monthly_wage": "9000000"
+    }
+   }
+  },
+  {
+   "id": "V20",
+   "question": "Công ty cho tôi nghỉ việc trái luật, báo trước 10 ngày, hợp đồng không xác định thời hạn, lương tháng 9 triệu, tính theo ngày lịch. Từ khi bị cho nghỉ tôi đã không được làm việc 60 ngày. Công ty phải trả tôi tối thiểu bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "side": "employer",
+     "contract_type": "indefinite",
+     "notice_given_days": "10",
+     "pay_basis": "monthly_calendar",
+     "monthly_wage": "9000000",
+     "off_calendar_days": "60"
+    }
+   }
+  },
+  {
+   "id": "V21",
+   "question": "Lương giờ của tôi là 100.000 đồng, tôi làm thêm 2 giờ vào ngày thường, làm ban ngày, không làm ban đêm. Tiền làm thêm giờ tối thiểu là bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "inputs": {
+     "hourly_wage": "100000",
+     "hours": "2",
+     "day_type": "weekday",
+     "night": false
+    }
+   }
+  },
+  {
+   "id": "V22",
+   "question": "Giờ làm việc ban đêm được tính từ mấy giờ đến mấy giờ?",
+   "expect": {
+    "tool": null
+   }
+  },
+  {
+   "id": "V23",
+   "question": "Tôi bị công ty cho thôi việc theo Điều 42 vì thay đổi cơ cấu, đã làm việc thực tế 30 tháng, trong đó 12 tháng đã tham gia bảo hiểm thất nghiệp, chưa từng nhận trợ cấp, tiền lương bình quân 06 tháng liền kề là 10 triệu. Tôi được trợ cấp mất việc làm bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.job_loss",
+    "status": "tool_result",
+    "inputs": {
+     "actual_worked_months": "30",
+     "unemployment_insurance_months": "12",
+     "previously_compensated_months": "0",
+     "average_salary": "10000000"
+    }
+   }
+  },
+  {
+   "id": "V24",
+   "question": "Lương thử việc của tôi chỉ bằng 70% lương chính thức 10 triệu, công ty trả vậy có đúng luật không, tối thiểu phải là bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.probation",
+    "status": "tool_result",
+    "inputs": {
+     "job_wage": "10000000"
+    }
+   }
+  },
+  {
+   "id": "V25",
+   "history": [
+    {
+     "role": "user",
+     "content": "Em làm công ty được 2 năm rồi, hợp đồng ký 3 năm."
+    },
+    {
+     "role": "user",
+     "content": "Lương em 9 triệu, mỗi tháng 26 công."
+    }
+   ],
+   "question": "Giờ em nghỉ luôn không báo thì phải đền bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "need_more_info",
+    "missing": [
+     "pay_basis"
+    ]
+   },
+   "note": "Rời rạc 3 tin; chỉ còn thiếu cách tính lương."
+  },
+  {
+   "id": "V26",
+   "history": [
+    {
+     "role": "user",
+     "content": "Em ký hợp đồng lao động không xác định thời hạn."
+    },
+    {
+     "role": "user",
+     "content": "Lương tháng 9 triệu, công ty tính theo ngày lịch chia 30."
+    }
+   ],
+   "question": "Em nghỉ việc chỉ báo trước 15 ngày thì phải bồi thường bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "side": "worker",
+     "contract_type": "indefinite",
+     "notice_given_days": "15",
+     "pay_basis": "monthly_calendar",
+     "monthly_wage": "9000000"
+    }
+   }
+  },
+  {
+   "id": "V27",
+   "question": "Em làm công ty được 2 năm, hợp đồng ký 3 năm, lương tháng 9 triệu, tính theo ngày lịch. Em nghỉ ngang không báo trước thì đền bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "side": "worker",
+     "contract_type": "fixed_12_36",
+     "notice_given_days": "0",
+     "pay_basis": "monthly_calendar",
+     "monthly_wage": "9000000"
+    }
+   },
+   "note": "Số gây nhiễu: 2 năm đã làm khác thời hạn hợp đồng 3 năm."
+  },
+  {
+   "id": "V28",
+   "history": [
+    {
+     "role": "user",
+     "content": "Hợp đồng của em không xác định thời hạn, lương em 9 triệu, tính theo ngày lịch."
+    }
+   ],
+   "question": "Lương em 10 triệu. Em nghỉ ngang không báo trước thì phải đền bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "need_more_info",
+    "missing": [
+     "monthly_wage"
+    ]
+   },
+   "note": "Mâu thuẫn 9 triệu / 10 triệu, không tự sửa: phải hỏi lại."
+  },
+  {
+   "id": "V29",
+   "history": [
+    {
+     "role": "user",
+     "content": "Hợp đồng của em không xác định thời hạn, lương em 9 triệu, tính theo ngày lịch."
+    }
+   ],
+   "question": "À nhầm, lương em 10 triệu. Em nghỉ ngang không báo trước thì phải đền bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.unlawful_termination",
+    "status": "tool_result",
+    "inputs": {
+     "monthly_wage": "10000000",
+     "notice_given_days": "0"
+    }
+   },
+   "note": "Tự sửa: lấy giá trị sau cùng."
+  },
+  {
+   "id": "V30",
+   "history": [
+    {
+     "role": "user",
+     "content": "Lương giờ của em là 50.000 đồng."
+    },
+    {
+     "role": "user",
+     "content": "Hôm qua là ngày thường, em làm thêm 3 giờ buổi tối từ 18 giờ đến 21 giờ, không phải ban đêm."
+    }
+   ],
+   "question": "Tính tiền làm thêm cho em.",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "inputs": {
+     "hourly_wage": "50000",
+     "hours": "3",
+     "day_type": "weekday",
+     "night": false
+    }
+   }
+  },
+  {
+   "id": "V31",
+   "history": [
+    {
+     "role": "user",
+     "content": "Lương giờ của em 50.000 đồng. Ban ngày em làm 8 giờ bình thường, không làm thêm giờ."
+    }
+   ],
+   "question": "Tối đó là ngày thường, em làm thêm 4 giờ từ 22 giờ. Em được trả tối thiểu bao nhiêu?",
+   "expect": {
+    "tool": "lao_dong.overtime",
+    "status": "tool_result",
+    "inputs": {
+     "hourly_wage": "50000",
+     "hours": "4",
+     "day_type": "weekday",
+     "night": true,
+     "day_overtime": false
+    }
+   },
+   "note": "8 giờ làm bình thường không phải giờ làm thêm."
+  },
+  {
+   "id": "V32",
+   "history": [
+    {
+     "role": "user",
+     "content": "Em cho bạn vay 10 triệu, không lấy lãi."
+    },
+    {
+     "role": "user",
+     "content": "Hai bên không thỏa thuận lãi suất chậm trả."
+    }
+   ],
+   "question": "Bạn ấy trả chậm 30 ngày, lãi chậm trả là bao nhiêu?",
+   "expect": {
+    "tool": "dan_su.late_payment",
+    "status": "tool_result",
+    "inputs": {
+     "principal": "10000000",
+     "overdue_days": "30"
+    }
+   }
+  },
+  {
+   "id": "V33",
+   "history": [
+    {
+     "role": "user",
+     "content": "Em đặt cọc 50 triệu để mua nhà, hai bên không có thỏa thuận riêng về tiền cọc."
+    }
+   ],
+   "question": "Em đặt cọc 30 triệu, bên bán từ chối bán. Em được nhận lại bao nhiêu?",
+   "expect": {
+    "tool": "dan_su.deposit",
+    "status": "need_more_info",
+    "missing": [
+     "deposit_amount"
+    ]
+   },
+   "note": "Hai số tiền cọc khác nhau cho cùng một giao dịch: hỏi lại."
+  },
+  {
+   "id": "V34",
+   "history": [
+    {
+     "role": "user",
+     "content": "Em làm ca đêm, lương giờ 40.000 đồng."
+    }
+   ],
+   "question": "Luật quy định giờ làm việc ban đêm tính từ mấy giờ?",
+   "expect": {
+    "tool": null
+   }
+  }
+ ]
+}

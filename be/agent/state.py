@@ -23,6 +23,7 @@ class AgentState(TypedDict, total=False):
     cursor: int                                 # index of the next plan step
     parts: Annotated[list[dict[str, Any]], add]  # one grounded RAG result per retrieve step
     retried: bool                               # retrieve_again already used
+    related_tried: bool                         # D43 layer 2: the closest-question lookup already tried
     timed_out: bool
     final: dict[str, Any]                       # the answer returned to the caller
     understanding: dict[str, Any]               # Phase QU: query.understand result (QU_ENABLED only)

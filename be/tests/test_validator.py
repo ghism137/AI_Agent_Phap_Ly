@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from legal_tools.render import render_outcome
 from legal_tools.runner import run_tool
-from legal_tools.specs import TOOL_SPECS
+from legal_tools.specs import tool_specs
 from rag.reflection import EVIDENCE_HEADER
 from validator.checks import check, doc_mentions, unknown_articles, validate_rag, validate_tool
 from validator.numbers import references
@@ -121,7 +121,7 @@ class ToolBranchTests(unittest.TestCase):
         o = run_tool(tool, facts, [question])
         call = o.get("tool_call") or {"name": o["tool"], "inputs": o.get("facts", {}), "output": None,
                                       "display": o.get("display", {}), "legal_bases": o.get("legal_bases", [])}
-        return validate_tool({"status": o["status"], "answer": render_outcome(o), "tool_call": call}, [question], TOOL_SPECS)
+        return validate_tool({"status": o["status"], "answer": render_outcome(o), "tool_call": call}, [question], tool_specs())
 
     def test_code_written_tool_answers_pass(self):
         q = ("Cho vay 10.000.000 đồng không lấy lãi, trễ 30 ngày, không thỏa thuận lãi suất chậm trả. "
@@ -136,7 +136,7 @@ class ToolBranchTests(unittest.TestCase):
 
     def test_a_number_the_code_did_not_produce_is_blocked(self):
         result = {"status": "tool_result", "answer": "Tiền làm thêm: 999.000 đồng.", "tool_call": {"name": "x", "display": {}}}
-        self.assertEqual(validate_tool(result, ["q"], TOOL_SPECS)["status"], "validation_failed")
+        self.assertEqual(validate_tool(result, ["q"], tool_specs())["status"], "validation_failed")
 
 
 if __name__ == "__main__":

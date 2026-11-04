@@ -220,5 +220,3 @@ docs/               kế hoạch, quyết định, tiến độ, kịch bản de
   [docs/bao_cao_du_lieu.md](docs/bao_cao_du_lieu.md), chương hiểu câu hỏi [docs/bao_cao_query_understanding.md](docs/bao_cao_query_understanding.md).
 - Tiến độ từng pha: [docs/progress.md](docs/progress.md); việc chưa làm: [docs/future_work.md](docs/future_work.md).
 - Vận hành chi tiết: [docs/run.md](docs/run.md).
-- Hướng dẫn cũ thời Pha 0 (Groq là model chính, chạy chatbot dòng lệnh, lỗi thường gặp):
-  [docs/README_cu.md](docs/README_cu.md) — một số bước đã cũ.
