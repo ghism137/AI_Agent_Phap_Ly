@@ -15,7 +15,7 @@ python-docx==1.2.0
 httpx==0.28.1
 typing_extensions==4.16.0
 # LangGraph and its direct deps, each >= 2 weeks old when pinned (D22)
-langgraph==1.2.12
+langgraph==1.2.14
 langchain-core==1.6.6
 langgraph-checkpoint==4.2.0
 langgraph-prebuilt==1.1.0
