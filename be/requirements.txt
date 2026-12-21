@@ -19,4 +19,4 @@ langgraph==1.2.12
 langchain-core==1.6.6
 langgraph-checkpoint==4.2.0
 langgraph-prebuilt==1.1.0
-langgraph-sdk==0.4.5
+langgraph-sdk==0.4.6
